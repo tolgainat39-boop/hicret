@@ -1,0 +1,2 @@
+Laravel, PHP 8.4, MariaDB, Blade, Tailwind, Alpine, Vite. Yönetici yetkileri ve finans işlemleri sunucuda doğrulanır.
+routes/web.php HTTP girişlerini, routes/console.php yönetici komutunu tanımlar. AdminController ayarlar ve banka izinlerini, Shop katalog ve siparişleri, Finance WhatsApp komutlarını yönetir. Blade bileşenleri resources/views altındadır. Süper Yönetici ayarları değiştirir. Muhasebe Yetkilisi dekontları inceler. Sipariş hesabı sabitlenir. Ödeme adımları docs/PAYMENT_FLOW.md içindedir.

@@ -1,0 +1,2 @@
+<b class="text-xl">{{number_format($p->price/100,2,',','.')}} ₺</b><p class="text-xs my-2">%{{$p->vat}} KDV dahil · Stok {{$p->stock}}</p>
+@if($p->stock)<form method="post" action="/sepet">@csrf<input type="hidden" name="id" value="{{$p->id}}"><input class="w-20" aria-label="Adet" type="number" name="qty" min="1" max="{{$p->stock}}" value="1"><button name="add" value="1">Sepete ekle</button></form>@endif

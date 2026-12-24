@@ -1,0 +1,1 @@
+settings satır 1 aktif banka kimliğini taşır. switches talep ve onay veren kullanıcıları, audit yönetici işlemlerini tutar. categories kendi üst kategorisine, products kategoriye, orders bankaya bağlıdır. Sipariş kalemleri JSON, fiyatlar kuruş olarak saklanır.

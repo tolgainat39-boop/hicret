@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+@layer base{
+ body{font-family:'Manrope Variable',sans-serif;color:#17212b;background:#f4f6f8}
+ input,select,textarea{padding:12px;background:white;color:#17212b;border:1px solid #cbd5e1;max-width:100%;border-radius:5px}
+ h1,h2,h3{font-weight:800;line-height:1.14}
+ h1{font-size:clamp(32px,4vw,56px)}h2{font-size:24px;margin:20px 0}
+ button,.btn{display:inline-block;padding:13px 20px;background:#f97316;color:#17212b;font-weight:800;cursor:pointer;border-radius:5px}
+ button:hover,.btn:hover{background:#ea580c}
+ form{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+ article{background:white;padding:22px;margin:14px 0;border:1px solid #e5e7eb}
+ nav a:hover,footer a:hover{color:#f97316}
+ [x-cloak]{display:none!important}
+}
+.wrap{width:min(1200px,92%);margin:auto}
