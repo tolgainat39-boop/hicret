@@ -11,6 +11,9 @@ class AdminController
 {
     public function index(Request $r)
     {
+        if (in_array($r->user()->role, ['Yönetici', 'Müşteri Destek Yetkilisi'])) {
+            return redirect('/panel/talepler');
+        }
         if ($r->user()->role === 'Ürün Yetkilisi') {
             return redirect('/panel/katalog');
         }

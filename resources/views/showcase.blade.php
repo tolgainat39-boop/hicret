@@ -18,7 +18,7 @@
 @elseif($kind==='categories')
 <section class="wrap section"><h2>{{$section->title}}</h2><div class="grid md:grid-cols-3 gap-4">
 @foreach($cats->whereNull('parent_id') as $category)
-<a class="category-card" href="/katalog?category={{$category->slug}}"><span class="flex justify-between text-orange-700">0{{$loop->iteration}} <span>→</span></span>
+<a class="category-card" href="/kategori/{{$category->slug}}"><span class="flex justify-between text-orange-700">0{{$loop->iteration}} <span>→</span></span>
 @if($category->photo)<img src="/storage/{{$category->photo}}" alt="" class="h-32 object-contain" loading="lazy">@endif
 <h3>{{$category->name}}</h3><p>{{$cats->where('parent_id',$category->id)->take(3)->pluck('name')->implode(' · ')}}</p></a>
 @endforeach</div></section>
@@ -26,7 +26,7 @@
 <section class="wrap section"><h2>{{$section->title}}</h2><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
 @foreach($blocks[$kind] as $p)<article><a href="/urun/{{$p->slug}}"><img class="aspect-square object-contain" src="/storage/{{$p->photo}}" alt="{{$p->alt?:$p->name}}" loading="lazy"><small>{{$p->brand}}</small><h3 class="my-4">{{$p->name}}</h3></a>@include('buy')</article>@endforeach</div></section>
 @elseif($kind==='brands'&&$brands->count())
-<section class="wrap section"><h2>{{$section->title}}</h2><div class="flex flex-wrap gap-5">@foreach($brands as $b)<a class="bg-white p-4 font-bold" href="/katalog?brand={{urlencode($b->name)}}">@if($b->logo)<img loading="lazy" src="/storage/{{$b->logo}}" class="h-12" alt="">@endif{{$b->name}}</a>@endforeach</div></section>
+<section class="wrap section"><h2>{{$section->title}}</h2><div class="flex flex-wrap gap-5">@foreach($brands as $b)<a class="bg-white p-4 font-bold" href="/marka/{{$b->slug}}">@if($b->logo)<img loading="lazy" src="/storage/{{$b->logo}}" class="h-12" alt="">@endif{{$b->name}}</a>@endforeach</div></section>
 @elseif(isset($pages[$kind])||$section->content)
 <section class="wrap section"><h2>{{$section->title}}</h2><p class="whitespace-pre-line">{{$section->content?:Str::limit($pages[$kind]->body,350)}}</p>@if(isset($pages[$kind]))<a href="/bilgi/{{$kind}}" class="underline">Devamını oku</a>@endif</section>
 @endif

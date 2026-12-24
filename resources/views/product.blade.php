@@ -12,7 +12,7 @@ if($p->purchasable)$schema['offers']=['@type'=>'Offer','url'=>url()->current(),'
 @endsection
 @section('content')
 <div class="wrap py-8">
-<nav class="text-sm mb-5"><a href="/">Ana sayfa</a> / <a href="/katalog?category={{$category->slug}}">{{$category->name}}</a> / {{$p->name}}</nav>
+<nav class="text-sm mb-5"><a href="/">Ana sayfa</a> / <a href="/kategori/{{$category->slug}}">{{$category->name}}</a> / {{$p->name}}</nav>
 <div class="grid md:grid-cols-2 gap-8">
 <div x-data="{src:@js(asset('storage/'.$p->photo))}" class="min-w-0">
 <a :href="src" target="_blank" rel="noopener"><img class="bg-white aspect-square object-contain w-full" :src="src" src="/storage/{{$p->photo}}" alt="{{$p->alt?:$p->name}}"></a>
@@ -26,6 +26,7 @@ if($p->purchasable)$schema['offers']=['@type'=>'Offer','url'=>url()->current(),'
 @if($p->manual)<a class="underline" href="/storage/{{$p->manual}}" download>Kılavuz (PDF)</a>@endif
 </div></div>
 @if($specs->count())<h2>Teknik özellikler</h2><table class="w-full bg-white text-left">@foreach($specs as $spec)<tr class="border-b border-gray-200"><th class="p-4">{{$spec->name}}</th><td>{{$spec->value}}</td></tr>@endforeach</table>@endif
+@include('feedback')
 @foreach(['Benzer ürünler'=>$related,'Son görüntülenenler'=>$recent] as $label=>$items)
 @if($items->count())<h2>{{$label}}</h2><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">@foreach($items as $item)<a class="p-4 bg-white font-bold" href="/urun/{{$item->slug}}"><img class="h-36 object-contain" loading="lazy" src="/storage/{{$item->photo}}" alt="{{$item->name}}">{{$item->name}}</a>@endforeach</div>@endif
 @endforeach</div>

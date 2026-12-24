@@ -67,4 +67,30 @@ class CommerceTest extends TestCase
         $this->assertDatabaseHas('products', ['id' => 1, 'stock' => 2]);
         $this->assertDatabaseCount('orders', 1);
     }
+
+    public function test_quote_order_and_moderation()
+    {
+        $admin = User::factory()->create(['role' => 'Süper Yönetici']);
+        $buyer = User::factory()->create();
+        DB::table('products')->where('id', 1)->update(['quotable' => true, 'purchasable' => false]);
+        DB::table('banks')->insert(['bank' => 'Test', 'holder' => 'Test', 'iban' => 'TR330006100519786457841326', 'approved' => true]);
+        DB::table('settings')->update(['bank_id' => 1]);
+        DB::table('pages')->whereIn('id', [1, 2])->update(['published' => true, 'body' => 'Test']);
+        $this->actingAs($buyer);
+        $url = $this->post('/talep', ['kind' => 'Teklif', 'name' => 'Test', 'company' => 'Test', 'city' => 'Tokat', 'phone' => '905551234567', 'email' => $buyer->email, 'product_id' => 1, 'qty' => 2])->assertSessionDoesntHaveErrors()->headers->get('Location');
+        $this->get($url)->assertOk();
+        $this->get($url.'?pdf=1')->assertNotFound();
+        $this->post('/yorum/1', ['rating' => 4, 'body' => 'Deneme yorumu'])->assertRedirect();
+        $this->get('/urun/test1')->assertDontSee('Deneme yorumu');
+        $this->actingAs($admin)->get('/panel/talepler')->assertOk();
+        $this->post('/panel/yorum/1', ['state' => 'Yayında'])->assertRedirect();
+        $this->get('/urun/test1')->assertSee('Deneme yorumu')->assertDontSee('Doğrulanmış alışveriş');
+        $this->post('/panel/talepler/1', ['unit' => '99', 'fee' => 25, 'discount' => 13, 'expires' => today()->addDay()->toDateString(), 'answer' => 'Test'])->assertSessionDoesntHaveErrors();
+        $this->actingAs($buyer)->get($url.'?pdf=1')->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->post($url, ['decision' => 'accept'])->assertRedirect('/sepet');
+        $this->get('/sepet')->assertSee('210,00');
+        $this->post('/siparis', ['phone' => '905551234567', 'customer' => 'Test', 'email' => $buyer->email, 'invoice' => 'Bireysel', 'city' => 'Tokat', 'district' => 'Merkez', 'postal' => '60100', 'neighborhood' => 'Test', 'checkout_id' => session('checkout_id'), 'address' => 'Test', 'accepted' => '1'])->assertSessionDoesntHaveErrors();
+        $this->assertDatabaseHas('orders', ['total' => 21000]);
+        $this->post($url, ['decision' => 'accept'])->assertStatus(409);
+    }
 }

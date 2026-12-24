@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\Finance;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
+
+class Notifications
+{
+    private function check(Request $r): void
+    {
+        abort_unless($r->user()->role === 'Süper Yönetici', 403);
+    }
+
+    public function index(Request $r)
+    {
+        $this->check($r);
+        $settings = DB::table('settings')->find(1);
+        $smtp = $settings->smtp ? decrypt($settings->smtp) : [];
+        unset($smtp['secret']);
+        $alerts = DB::table('alerts')->latest('id')->paginate(30);
+        $templates = DB::table('templates')->get();
+
+        return view('notifications', compact('alerts', 'templates', 'smtp', 'settings'));
+    }
+
+    public function save(Request $r, string $op)
+    {
+        $this->check($r);
+        if ($op === 'read') {
+            DB::table('alerts')->whereNull('read_at')->when($r->filled('id'), fn ($q) => $q->where('id', $r->integer('id')))->update(['read_at' => now()]);
+
+            return back();
+        }
+        $r->validate(['password' => 'required|current_password']);
+        switch ($op) {
+            case 'smtp':
+                $data = $r->validate(['host' => 'required|string|max:180|regex:/^[a-zA-Z0-9.-]+$/D', 'port' => 'required|integer|in:465,587', 'username' => 'required|string|max:150', 'secret' => 'nullable|string|max:500', 'sender' => 'required|email|max:150', 'label' => 'required|string|max:150']);
+                $old = DB::table('settings')->value('smtp');
+                $old = $old ? decrypt($old) : [];
+                if (! $r->filled('secret')) {
+                    if (! $old || $old['host'] !== $data['host'] || $old['username'] !== $data['username']) {
+                        throw ValidationException::withMessages(['secret' => 'Yeni bağlantı için SMTP parolası gereklidir.']);
+                    }
+                    $data['secret'] = $old['secret'];
+                }
+                DB::table('settings')->update(['smtp' => encrypt($data)]);
+                break;
+            case 'test':
+                if (config('mail.default') !== 'smtp') {
+                    return back()->withErrors(['smtp' => 'SMTP yapılandırılmadı.']);
+                }
+                Mail::raw('SMTP bağlantısı doğrulandı.', fn ($mail) => $mail->to($r->user()->email)->subject('Mağaza e-posta testi'));
+                break;
+            case 'template':
+                $data = $r->validate(['subject' => ['required', 'string', 'max:160', 'not_regex:/[\r\n]/'], 'body' => 'required|string|max:5000']);
+                DB::table('templates')->where('id', $r->integer('id'))->update($data);
+                break;
+            case 'analytics': DB::table('settings')->update(['analytics' => $r->boolean('analytics')]);
+                break;
+            default:abort(404);
+        }
+        Finance::audit($r->user()->id, "Bildirim ayarı · $op");
+
+        return back()->with('ok', 'İşlem tamamlandı.');
+    }
+
+    public function stats(Request $r)
+    {
+        $this->check($r);
+        $visits = DB::table('visits')->where('seen', '>=', now()->subMinutes(5))->latest('seen')->limit(100)->get(['page', 'browser', 'device', 'source', 'seen']);
+        if ($r->expectsJson()) {
+            return response()->json($visits);
+        }
+        $summary = [];
+        foreach (['Bugün' => today(), 'Bu hafta' => now()->startOfWeek(), 'Bu ay' => now()->startOfMonth(), 'Bu yıl' => now()->startOfYear()] as $title => $since) {
+            $q = DB::table('orders')->where('created_at', '>=', $since);
+            $summary[$title] = ['orders' => $q->count(), 'sales' => $q->where('status', 'Ödeme Onaylandı')->where('delivery', '!=', 'İade Edildi')->sum('total')];
+        }
+        $daily = DB::table('visits')->where('day', today()->toDateString())->count();
+        $baskets = DB::table('baskets')->leftJoin('users', 'users.id', '=', 'baskets.user_id')->select('baskets.*', 'users.name', 'users.email', 'users.marketing_consent', 'users.email_verified_at')->where('baskets.updated_at', '<', now()->subHour())->latest('baskets.updated_at')->paginate(30);
+        $waiting = DB::table('orders')->where('status', 'Ödeme Bekleniyor')->where('delivery', 'Beklemede')->latest('id')->paginate(30, ['id', 'email', 'customer', 'total', 'created_at'], 'orders');
+
+        return view('stats', compact('summary', 'daily', 'visits', 'baskets', 'waiting'));
+    }
+
+    public function remind(Request $r, string $reference)
+    {
+        $this->check($r);
+        if (config('mail.default') !== 'smtp') {
+            return back()->withErrors(['smtp' => 'Önce SMTP ayarlarını tamamlayın.']);
+        }
+        $cart = DB::table('baskets')->where('reference', $reference)->where('updated_at', '<', now()->subHour())->whereNull('reminded')->first();
+        abort_unless($cart && $cart->user_id, 409);
+        $buyer = DB::table('users')->whereNotNull('marketing_consent')->whereNotNull('email_verified_at')->find($cart->user_id);
+        abort_unless($buyer, 403);
+        abort_unless(DB::table('baskets')->where('reference', $reference)->whereNull('reminded')->where('updated_at', $cart->updated_at)->update(['reminded' => now()]), 409);
+        Mail::raw('Sepetinizi aynı cihazdan inceleyebilirsiniz. '.url('/sepet').' İletişim tercihleriniz için '.url('/hesabim'), fn ($m) => $m->to($buyer->email)->subject('Sepet hatırlatması'));
+        Finance::audit($r->user()->id,"Sepet hatırlatması #$buyer->id");
+
+        return back()->with('ok','Hatırlatma gönderildi.');
+    }
+}

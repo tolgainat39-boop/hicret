@@ -1,4 +1,7 @@
 @if($root)
+<a class="btn" href="/panel/bildirim">Bildirimler ve SMTP</a>
+<a class="btn" href="/panel/rapor">Raporlar</a>
+<a href="/panel/talepler" class="btn">Talepler ve yorumlar</a>
 <a class="btn" href="/panel/vitrin">Vitrin ayarları</a>
 <a class="btn" href="/panel/roller">Roller ve kullanıcılar</a>
 <a class="btn" href="/panel/isletme">Kargo, kupon ve içerikler</a>

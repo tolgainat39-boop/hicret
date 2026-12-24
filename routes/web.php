@@ -94,3 +94,40 @@ Route::middleware('auth')->group(function () {
 });
 Route::get('/liste/{list}', [Account::class, 'listing']);
 Route::post('/liste/{list}/{id}', [Account::class, 'toggle'])->whereNumber('id');
+
+use App\Http\Controllers\Relations;
+
+Route::post('/talep', [Relations::class, 'start'])->middleware('throttle:4,5,contact');
+Route::match(['get', 'post'], '/talep/{token}', [Relations::class, 'view'])->where('token', '[0-9a-f]{64}')->middleware('throttle:25,1,inquiry');
+Route::view('/iletisim', 'contact');
+Route::middleware('auth')->group(function () {
+    Route::post('/yorum/{id}', [Relations::class, 'review'])->middleware('throttle:5,1,reviews');
+    Route::get('/panel/talepler', [Relations::class, 'inbox']);
+    Route::post('/panel/talepler/{id}', [Relations::class, 'answer']);
+    Route::post('/panel/gonder/{id}', [Relations::class, 'send'])->middleware('throttle:5,1,send');
+    Route::post('/panel/yorum/{id}', [Relations::class, 'moderate']);
+});
+
+use App\Http\Controllers\Notifications;
+
+Route::middleware('auth')->group(function () {
+    Route::get('/panel/bildirim', [Notifications::class, 'index']);
+    Route::post('/panel/bildirim/{op}', [Notifications::class, 'save'])->middleware('throttle:12,1,settings');
+    Route::get('/panel/rapor', [Notifications::class, 'stats']);
+    Route::post('/panel/hatirlat/{reference}', [Notifications::class, 'remind'])->middleware('throttle:5,1,reminders');
+});
+
+use App\Http\Controllers\Discovery;
+
+Route::get('/kategori/{slug}', [Discovery::class, 'category']);
+Route::get('/marka/{slug}', [Discovery::class, 'brand']);
+Route::get('/sitemap.xml', [Discovery::class, 'feed']);
+Route::get('/merchant.xml', [Discovery::class, 'feed']);
+
+use App\Http\Controllers\Transfer;
+
+Route::middleware(['auth', 'throttle:10,1,transfer'])->group(function () {
+    Route::match(['get', 'post'], '/panel/aktar', [Transfer::class, 'preview']);
+    Route::post('/panel/aktar/onay', [Transfer::class, 'commit']);
+    Route::get('/panel/aktar/{ext}',[Transfer::class, 'export']);
+});

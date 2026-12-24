@@ -1,2 +1,10 @@
 User-agent: *
-Disallow:
+Disallow: /panel
+Disallow: /sepet
+Disallow: /hesabim
+Disallow: /parola/
+Disallow: /siparis/
+Disallow: /talep/
+Disallow: /liste/
+Disallow: /api/
+Sitemap: https://hicretendustri.com/sitemap.xml

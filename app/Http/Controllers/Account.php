@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Communications;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
@@ -29,6 +30,7 @@ class Account
         Auth::login($u);
         $r->session()->regenerate();
         self::merge($u);
+        Communications::alert("Yeni müşteri #$u->id", '/panel/roller');
         event(new Registered($u));
 
         return redirect('/hesabim');
@@ -38,13 +40,14 @@ class Account
     {
         $orders = DB::table('orders')->where('user_id', $r->user()->id)->latest('id')->paginate(20);
 
-        return response()->view('account', compact('orders'))->header('Cache-Control', 'private, no-store');
+        return response()->view('account', compact('orders') + ['inquiries' => DB::table('inquiries')->where('user_id', $r->user()->id)->latest('id')->limit(50)->get()])->header('Cache-Control', 'private, no-store');
     }
 
     public function update(Request $r)
     {
         $data = $r->validate(['name' => 'required|string|max:120', 'current_password' => 'required|current_password', 'password' => 'nullable|min:12|max:72|confirmed']);
         $u = $r->user();
+        $u->marketing_consent = $r->boolean('consent') ? ($u->marketing_consent ?? now()) : null;
         $u->name = $data['name'];
         if ($r->filled('password')) {
             $u->password = $data['password'];

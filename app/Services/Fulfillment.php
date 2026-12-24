@@ -28,6 +28,7 @@ class Fulfillment
     public static function record(int $order, ?string $previous, string $state, ?int $actor = null, ?string $note = null): void
     {
         $event = DB::table('order_events')->insertGetId(compact('previous', 'state', 'actor', 'note') + ['order_id' => $order, 'created_at' => now()]);
+        Communications::alert("Sipariş #$order · $state");
         OrderNotice::dispatch($event)->afterCommit();
     }
 

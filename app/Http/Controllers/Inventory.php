@@ -68,7 +68,7 @@ class Inventory
             'sale' => 'nullable|numeric|decimal:0,2|min:0.01|lt:price', 'starts' => 'nullable|required_with:sale|date_format:Y-m-d', 'ends' => 'nullable|required_with:sale|date_format:Y-m-d|after_or_equal:starts',
             'model' => 'nullable|string|max:120', 'barcode' => 'nullable|string|max:120', 'variant' => 'nullable|required_with:family|string|max:120', 'family' => 'nullable|required_with:variant|string|max:120',
             'seo_title' => 'nullable|string|max:160', 'meta' => 'nullable|string|max:250', 'alt' => 'nullable|string|max:200', 'warranty' => 'nullable|string|max:3000', 'service' => 'nullable|string|max:3000', 'lead_time' => 'nullable|string|max:500']);
-        $r->validate(['photo' => ($id ? 'nullable' : 'required').'|image|mimes:jpg,png,webp|max:4096', 'gallery' => 'nullable|array|max:20', 'gallery.*' => 'image|mimes:jpg,png,webp|max:4096', 'manual' => 'nullable|file|mimes:pdf|max:10240', 'specs' => 'nullable|string|max:8000', 'previous' => ($id ? 'required' : 'nullable').'|integer']);
+        $r->validate(['photo' => ($id && DB::table('products')->where('id', $id)->value('photo') ? 'nullable' : 'required').'|image|mimes:jpg,png,webp|max:4096', 'gallery' => 'nullable|array|max:20', 'gallery.*' => 'image|mimes:jpg,png,webp|max:4096', 'manual' => 'nullable|file|mimes:pdf|max:10240', 'specs' => 'nullable|string|max:8000', 'previous' => ($id ? 'required' : 'nullable').'|integer']);
         $specs = [];
         foreach (preg_split('/\R/', $r->input('specs') ?? '') as $line) {
             if (! trim($line)) {
@@ -130,6 +130,6 @@ class Inventory
             throw $e;
         }
 
-        return redirect('/panel/katalog')->with('ok','Ürün kaydedildi.');
+        return redirect('/panel/katalog')->with('ok', 'Ürün kaydedildi.');
     }
 }

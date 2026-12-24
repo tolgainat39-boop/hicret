@@ -90,8 +90,8 @@ class Showcase
         } else {
             $id = DB::table($type)->insertGetId($data);
         }
-        Finance::audit($r->user()->id,"Görünüm $type #$id");
+        Finance::audit($r->user()->id, "Görünüm $type #$id");
 
-        return back()->with('ok','Görünüm güncellendi.');
+        return back()->with('ok', 'Görünüm güncellendi.');
     }
 }

@@ -1,6 +1,6 @@
 @extends('layout')
 @section('content')
-<div class="wrap py-8"><a href="/panel">← Yönetim</a><h1>Katalog yönetimi</h1>
+<div class="wrap py-8"><a href="/panel">← Yönetim</a><h1>Katalog yönetimi</h1><a class="btn my-3" href="/panel/aktar">Toplu ürün işlemleri</a>
 <div class="grid md:grid-cols-2 gap-4">
 @foreach(['brands'=>'Marka','categories'=>'Kategori'] as $type=>$name)
 <article><details><summary class="font-bold cursor-pointer">{{$name}} ekle</summary>

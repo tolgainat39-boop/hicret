@@ -6,3 +6,6 @@ Kurumsal fatura, il ve ilçe, kargo ücreti, kupon, yasal metinler, stok iadesi,
 
 ## Katalog ve güvenlik
 Ürün ve kategori yönetimi, varyasyon grupları, fiyat ve stok geçmişi, planlı indirimler, canlı arama, vitrin, rol atama ve isteğe bağlı TOTP eklendi.
+
+## Teklif, pazarlama ve işletim
+Tek ürün için teklif PDF ve sipariş dönüşümü, yorum denetimi, destek, şifreli SMTP, sipariş bildirimleri, satış ve ziyaret raporları, CSV/XLSX/XML önizleme, XML yayınları ve kurulum sağlık kontrolü eklendi.

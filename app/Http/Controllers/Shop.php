@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Checkout;
 use App\Services\Catalog;
+use App\Services\Communications;
 use App\Services\Finance;
 use App\Services\Fulfillment;
 use Illuminate\Http\Request;
@@ -86,14 +87,23 @@ class Shop
         session(['recent' => array_slice(array_unique([$p->id, ...session('recent', [])]), 0, 6)]);
         $contact = DB::table('settings')->value('whatsapp');
 
-        return view('product', compact('p', 'specs', 'variants', 'photos', 'category', 'related', 'recent', 'contact'));
+        $reviews = DB::table('reviews')->join('users', 'users.id', '=', 'reviews.user_id')->where('product_id', $p->id)->where('state', 'Yayında')->select('reviews.*', 'users.name')->latest('reviews.id')->paginate(10);
+
+        return view('product', compact('reviews', 'p', 'specs', 'variants', 'photos', 'category', 'related', 'recent', 'contact'));
     }
 
     public function add(Request $r)
     {
+        if (session('offer') && $r->integer('qty') !== 0) {
+            return back()->withErrors(['cart' => 'Teklif sepetindeki adet değiştirilemez. Önce teklif satırını kaldırın.']);
+        }
         $v = $r->validate(['id' => 'required|integer|min:1', 'qty' => 'required|integer|min:0|max:10000']);
         if (! $v['qty']) {
+            if (session('offer') && isset(session('cart', [])[$v['id']])) {
+                session()->forget('offer');
+            }
             session()->forget('cart.'.$v['id']);
+            Communications::basket();
 
             return redirect('/sepet');
         }
@@ -115,6 +125,7 @@ class Shop
             unset($cart[$p->id]);
         }
         session(['cart' => $cart]);
+        Communications::basket();
 
         return redirect('/sepet');
     }
@@ -123,15 +134,21 @@ class Shop
     {
         $cart = session('cart', []);
         $q = DB::table('products')->whereIn('id', array_keys($cart))->orderBy('id');
+        $offer = session('offer');
+        $query = DB::table('inquiries')->where('state', 'Teklif Hazır')->where('expires', '>=', today()->toDateString());
+        $deal = $offer ? ($lock ? $query->lockForUpdate() : $query)->find($offer) : null;
+        if ($deal && $cart !== [$deal->product_id => $deal->qty]) {
+            $deal = null;
+        }
         $items = [];
         $total = 0;
         foreach (($lock ? $q->lockForUpdate() : $q)->get() as $p) {
             $qty = $cart[$p->id];
-            if ($lock && (! $p->active || $p->stock < $qty || ! $p->purchasable || $qty < $p->minimum || $qty > $p->maximum)) {
+            if ($lock && (! $p->active || $p->stock < $qty || (! $deal && (! $p->purchasable || $qty < $p->minimum || $qty > $p->maximum)))) {
                 throw ValidationException::withMessages(['cart' => 'Stok değişti. Sepeti kontrol edin.']);
             }
-            $items[] = ['id' => $p->id, 'name' => $p->name, 'sku' => $p->sku, 'price' => Catalog::price($p), 'qty' => $qty, 'vat' => $p->vat];
-            $total += $qty * Catalog::price($p);
+            $items[] = ['id' => $p->id, 'name' => $p->name, 'sku' => $p->sku, 'price' => $deal?->unit ?? Catalog::price($p), 'qty' => $qty, 'vat' => $p->vat];
+            $total += $qty * ($deal?->unit ?? Catalog::price($p));
         }
 
         $coupon = session('coupon');
@@ -162,6 +179,15 @@ class Shop
                 };
             }
         }
+        if ($offer) {
+            if (! $deal) {
+                $warnings[] = 'Teklif artık geçerli değil. Satırı kaldırın.';
+            } else {
+                $discount = $deal->discount;
+                $fee = $deal->fee;
+                $method = 'Teklif nakliyesi · '.$deal->city;
+            }
+        }
         $subtotal = $total;
         $total = $subtotal + $fee - $discount;
         $q = DB::table('pages')->whereIn('slug', ['mesafeli-satis', 'on-bilgilendirme'])->where('published', true)->orderBy('id');
@@ -170,11 +196,12 @@ class Shop
             $warnings[] = 'Satış sözleşmesi ve ön bilgilendirme yayımlandıktan sonra sipariş alınacaktır.';
         }
 
-        return compact('items', 'subtotal', 'total', 'fee', 'discount', 'coupon', 'method', 'shipping', 'warnings', 'terms');
+        return compact('offer', 'items', 'subtotal', 'total', 'fee', 'discount', 'coupon', 'method', 'shipping', 'warnings', 'terms');
     }
 
     public function options(Request $r)
     {
+        abort_if(session('offer'), 409);
         $v = $r->validate(['coupon' => 'nullable|string|max:40', 'shipping' => 'required|integer|min:0']);
         session(['coupon' => strtoupper($v['coupon'] ?? ''), 'shipping' => (int) $v['shipping']]);
 
@@ -219,10 +246,19 @@ class Shop
             $id = DB::table('orders')->insertGetId(Arr::only($data, $base) + Arr::only($summary, ['fee', 'discount', 'total', 'coupon']) + [
                 'user_id' => $r->user()?->id, 'details' => json_encode($details), 'token' => hash('sha256', $token), 'access' => encrypt($token), 'bank_id' => $s->bank_id, 'items' => json_encode($summary['items']), 'created_at' => now(), 'updated_at' => now(),
             ]);
+            if ($summary['offer']) {
+                $item = DB::table('inquiries')->find($summary['offer']);
+                if ($data['city'] !== $item->city || strcasecmp($data['email'], $item->email) !== 0) {
+                    throw ValidationException::withMessages(['offer' => 'Teklifteki il ve e-posta ile devam edin.']);
+                }
+                DB::table('inquiries')->where('id', $item->id)->update(['state' => 'Siparişe Dönüştü', 'order_id' => $id, 'updated_at' => now()]);
+            }
             Fulfillment::move($id, $summary['items'], -1, 'Sipariş rezervasyonu');
             Fulfillment::record($id, null, 'Ödeme Bekleniyor');
         }, 3);
-        session()->forget(['cart', 'review', 'coupon', 'shipping', 'checkout_id']);
+        session()->forget(['offer', 'cart', 'review', 'coupon', 'shipping', 'checkout_id']);
+
+        Communications::basket();
 
         return redirect('/siparis/'.$token);
     }
@@ -285,7 +321,7 @@ class Shop
             $status = $r->decision === 'approve' ? 'Ödeme Onaylandı' : 'Ödeme Reddedildi';
             abort_unless(DB::table('orders')->where('id', $id)->where('status', 'Dekont Yüklendi')->update(['status' => $status, 'reason' => $r->reason, 'updated_at' => now()]), 409);
             Fulfillment::record($id, 'Dekont Yüklendi', $status, $r->user()->id, $r->reason);
-            Finance::audit($r->user()->id,"Sipariş #$id · $status");
+            Finance::audit($r->user()->id, "Sipariş #$id · $status");
         });
 
         return back();

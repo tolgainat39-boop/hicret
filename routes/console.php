@@ -2,10 +2,32 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('hicret:admin', function () {
+    if (User::where('role', 'Süper Yönetici')->exists() && ! $this->confirm('Başka bir süper yönetici oluşturulsun mu?')) {
+        return 0;
+    }
     $email = $this->ask('Yönetici e-postası');
     $password = $this->secret('Parola (en az 14 karakter)');
     validator(compact('email', 'password'), ['email' => 'required|email|unique:users', 'password' => 'required|min:14|max:72'])->validate();
     User::forceCreate(compact('email', 'password') + ['name' => 'Yönetici', 'role' => 'Süper Yönetici']);
+});
+
+Schedule::call(function () {
+    DB::table('visits')->where('day', '<', today()->subDays(31))->delete();
+    DB::table('baskets')->where('updated_at', '<', now()->subDays(30))->delete();
+})->name('gecici-kayitlar')->daily();
+
+Artisan::command('hicret:health', function () {
+    $db = DB::connection();
+    if (! $db->getPdo() || ! $db->table('settings')->where('id', 1)->exists() || ! is_readable(public_path('build/manifest.json')) || ! is_writable(storage_path('app/private')) || ! is_link(public_path('storage')) || ! config('app.key') || (app()->isProduction() && config('app.debug'))) {
+        $this->error('Kurulum kontrolleri başarısız.');
+
+        return 1;
+    }
+    $this->info('Veritabanı, anahtar, ön yüz ve depolama hazır.');
+
+    return 0;
 });

@@ -96,6 +96,6 @@ class Security
             Finance::audit($r->user()->id, "Kullanıcı #$target->id · $target->role → $r->role");
         });
 
-        return back()->with('ok','Yetki değişti. Kullanıcının finans bağlantısı kaldırıldı.');
+        return back()->with('ok', 'Yetki değişti. Kullanıcının finans bağlantısı kaldırıldı.');
     }
 }

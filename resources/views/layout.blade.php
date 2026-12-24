@@ -1,13 +1,16 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>@yield('title',$company->title) | {{$company->title}}</title>
 @yield('meta')
-@if(request()->is('/','urun/*','bilgi/*')||request()->is('katalog')&&!request()->query())
+@if(request()->is('/'))
+<script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'Organization','name'=>$company->company,'url'=>url('/'),'address'=>$company->address],JSON_HEX_TAG|JSON_UNESCAPED_UNICODE) !!}</script>
+@endif
+@if(request()->is('/','urun/*','bilgi/*','iletisim')||request()->is('kategori/*','marka/*')&&!request()->getQueryString()||request()->is('katalog')&&!request()->query())
 <link rel="canonical" href="{{url()->current()}}">
 @else<meta name="robots" content="noindex,follow">@endif
 <link rel="icon"  href="{{$company->favicon?asset('storage/'.$company->favicon):'/mark.svg'}}" >
 @vite(['resources/css/app.css','resources/js/app.js'])</head>
 <body>
-<div class="bg-[#17212b] text-white text-xs"><div class="wrap py-2 flex gap-6 max-sm:hidden"><span>{{$company->slogan}}</span><a class="ml-auto" href="/takip">Sipariş takibi</a><a href="#iletisim">İletişim</a>@if($company->phone)<span>{{$company->phone}}</span>@endif</div></div>
+<div class="bg-[#17212b] text-white text-xs"><div class="wrap py-2 flex gap-6 max-sm:hidden"><span>{{$company->slogan}}</span><a class="ml-auto" href="/takip">Sipariş takibi</a><a href="/iletisim">İletişim</a>@if($company->phone)<span>{{$company->phone}}</span>@endif</div></div>
 <header class="bg-white sticky top-0 z-10 border-b border-gray-200"><div class="wrap flex items-center gap-3 py-4 flex-wrap">
 <a href="/" class="brand"><picture>@if($company->mobile_logo)<source media="(max-width:740px)" srcset="/storage/{{$company->mobile_logo}}">@endif<img height="44" src="{{$company->logo?asset('storage/'.$company->logo):'/mark.svg'}}" alt="{{$company->logo?$company->title:''}}"></picture>@unless($company->logo)<b @class(['max-md:hidden'=>$company->mobile_logo])>{{$company->title}}</b>@endunless</a>
 @hasSection('store')
@@ -20,10 +23,10 @@
 <nav class="wrap flex items-center flex-wrap gap-4 pb-3 text-sm font-bold relative" x-data="{open:false}" @keydown.escape="open=false" @click.outside="open=false">
 <button @click="open=!open" :aria-expanded="open" class="py-2 px-3">☰ Kategoriler</button>
 <div x-cloak x-show="open" class="absolute top-full w-full bg-white shadow-lg grid md:grid-cols-3 gap-6 p-6 max-h-[60vh] overflow-y-auto">
-@foreach($menu->whereNull('parent_id') as $item)<div><a href="/katalog?category={{$item->slug}}">{{$item->name}}</a>@foreach($menu->where('parent_id',$item->id) as $sub)<a class="block py-2 font-normal" href="/katalog?category={{$sub->slug}}">{{$sub->name}}</a>@endforeach</div>@endforeach
+@foreach($menu->whereNull('parent_id') as $item)<div><a href="/kategori/{{$item->slug}}">{{$item->name}}</a>@foreach($menu->where('parent_id',$item->id) as $sub)<a class="block py-2 font-normal" href="/kategori/{{$sub->slug}}">{{$sub->name}}</a>@endforeach</div>@endforeach
 </div>
 <a class="max-md:hidden" href="/katalog">Tüm ürünler</a>
-@foreach($menu->whereNull('parent_id')->take(3) as $item)<a class="max-lg:hidden" href="/katalog?category={{$item->slug}}">{{$item->name}}</a>@endforeach
+@foreach($menu->whereNull('parent_id')->take(3) as $item)<a class="max-lg:hidden" href="/kategori/{{$item->slug}}">{{$item->name}}</a>@endforeach
 <a class="ml-auto" href="/liste/favorites">Favoriler</a><a href="/liste/compare">Karşılaştır</a><a href="{{auth()->check()?'/hesabim':'/giris'}}">Hesabım</a>@if(auth()->check()&&auth()->user()->role!=='Müşteri')<a href="/panel">Yönetim</a>@endif
 </nav></header>
 <main class="min-h-[62vh]">
@@ -33,9 +36,9 @@
 </main>
 <footer id="iletisim" class="mt-16 bg-[#17212b] text-white pb-16"><div class="wrap py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
 <div>@if($company->white_logo)<img class="max-h-16" src="/storage/{{$company->white_logo}}" alt="{{$company->title}}">@else<strong class="text-xl">{{$company->title}}</strong>@endif<p class="mt-4">{{$company->slogan}}</p></div>
-<div><h3>Ürünler</h3>@foreach($menu->whereNull('parent_id') as $item)<a class="block mt-3" href="/katalog?category={{$item->slug}}">{{$item->name}}</a>@endforeach<a class="block mt-3" href="/katalog?sale=1">Kampanyalar</a></div>
+<div><h3>Ürünler</h3>@foreach($menu->whereNull('parent_id') as $item)<a class="block mt-3" href="/kategori/{{$item->slug}}">{{$item->name}}</a>@endforeach<a class="block mt-3" href="/katalog?sale=1">Kampanyalar</a></div>
 <div><h3>Kurumsal</h3><a class="block mt-3" href="/takip">Sipariş takibi</a>@foreach($links as $link)<a class="block mt-3" href="/bilgi/{{$link->slug}}">{{$link->title}}</a>@endforeach</div>
-<div class="grid gap-3 content-start"><h3>İletişim</h3><p>{{$company->address}}</p><p>{{$company->hours}}</p><p>{{$company->email}} {{$company->phone}}</p>@if($company->whatsapp)<a href="https://wa.me/{{$company->whatsapp}}">WhatsApp</a>@endif</div></div>
+<div class="grid gap-3 content-start"><a href="/iletisim">İletişim ve destek</a><p>{{$company->address}}</p><p>{{$company->hours}}</p><p>{{$company->email}} {{$company->phone}}</p>@if($company->whatsapp)<a href="https://wa.me/{{$company->whatsapp}}">WhatsApp</a>@endif</div></div>
 <div class="wrap border-t border-slate-600 py-6 text-xs">© {{date('Y')}} {{$company->company}} · Vergi dairesi ve no {{$company->tax}} · MERSİS {{$company->mersis}}</div></footer>
 @if($company->mobile_nav)<nav class="mobile-bar md:hidden"><a href="/">Ana sayfa</a><a href="/katalog">Kategoriler</a><a href="/liste/favorites">Favoriler</a><a href="{{auth()->check()?'/hesabim':'/giris'}}">Hesabım</a><a href="/sepet">Sepet</a></nav>@endif
 </body></html>
