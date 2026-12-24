@@ -65,6 +65,6 @@ class CommerceTest extends TestCase
         $this->post('/panel/siparis/1', ['delivery' => 'İptal Edildi', 'password' => 'password'])->assertRedirect();
         $this->assertDatabaseHas('coupons', ['remaining' => 1]);
         $this->assertDatabaseHas('products', ['id' => 1, 'stock' => 2]);
-        $this->assertDatabaseCount('orders',1);
+        $this->assertDatabaseCount('orders', 1);
     }
 }

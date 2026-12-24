@@ -11,9 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->validateCsrfTokens(except: ["api/cinar"]);
+        $middleware->validateCsrfTokens(except: ['api/cinar']);
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->dontFlash(['otp', 'password', 'current_password', 'password_confirmation']);
     })->create();

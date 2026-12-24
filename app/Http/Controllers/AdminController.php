@@ -11,6 +11,12 @@ class AdminController
 {
     public function index(Request $r)
     {
+        if ($r->user()->role === 'Ürün Yetkilisi') {
+            return redirect('/panel/katalog');
+        }
+        if ($r->user()->role === 'Sipariş Yetkilisi') {
+            return view('dispatch', ['orders' => DB::table('orders')->latest('id')->paginate(20)]);
+        }
         abort_unless(in_array($r->user()->role, Finance::ROLES, true), 403);
 
         return view('panel', ['orders' => DB::table('orders')->latest('id')->paginate(20, ['*'], 'orders'), 'categories' => DB::table('categories')->get(), 'settings' => DB::table('settings')->find(1), 'banks' => DB::table('banks')->get(), 'logs' => DB::table('audit')->latest('id')->paginate(25), 'users' => DB::table('users')->whereIn('role', Finance::ROLES)->get()]);

@@ -38,7 +38,7 @@ class Account
     {
         $orders = DB::table('orders')->where('user_id', $r->user()->id)->latest('id')->paginate(20);
 
-        return view('account', compact('orders'));
+        return response()->view('account', compact('orders'))->header('Cache-Control', 'private, no-store');
     }
 
     public function update(Request $r)
@@ -128,6 +128,6 @@ class Account
     {
         $products = DB::table('products')->where('active', true)->whereIn('id', $this->ids($list))->get();
 
-        return view('listing',compact('products','list'));
+        return view('listing', compact('products', 'list'));
     }
 }

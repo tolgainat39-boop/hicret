@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Checkout;
+use App\Services\Catalog;
 use App\Services\Finance;
 use App\Services\Fulfillment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class Shop
@@ -25,31 +25,88 @@ class Shop
             } while (count($ids) > $count);
             $q->whereIn('category_id', $ids);
         }
+        $r->validate(['category' => 'nullable|string|max:150', 'brand' => 'nullable|string|max:120', 'q' => 'nullable|string|max:100', 'spec' => 'nullable|array|max:30', 'spec.*' => 'nullable|string|max:150', 'min' => 'nullable|numeric|min:0|max:99999999', 'max' => 'nullable|numeric|min:0|max:99999999']);
+        $brands = DB::table('brands')->orderBy('name')->get();
+        $specs = DB::table('specs')->whereIn('product_id', (clone $q)->select('id'))->select('name', 'value')->distinct()->orderBy('name')->get()->groupBy('name');
+        foreach ($r->input('spec', []) as $hash => $value) {
+            if ($value === null) {
+                continue;
+            }
+            $name = $specs->keys()->first(fn ($name) => md5($name) === $hash);
+            if (! $name) {
+                continue;
+            }
+            $q->whereIn('id', DB::table('specs')->select('product_id')->where(compact('name', 'value')));
+        }
+        if ($r->filled('brand')) {
+            $q->where('brand', $r->brand);
+        }
         if ($r->filled('q')) {
-            $term = '%'.$r->string('q').'%';
-            $q->where(fn ($w) => $w->where('name', 'like', $term)->orWhere('sku', 'like', $term)->orWhere('brand', 'like', $term));
+            Catalog::search($q, $r->q);
         }
         if ($r->filled('stock')) {
             $q->where('stock', '>', 0);
         }
-        $products = $q->orderBy(...match ($r->sort) {
-            'low' => ['price', 'asc'],'high' => ['price', 'desc'],default => ['id', 'desc']
-        })->paginate(16)->withQueryString();
+        $price = Catalog::priceSql();
+        if ($r->boolean('sale')) {
+            $q->whereRaw("$price < price");
+        }
+        if ($r->filled('min')) {
+            $q->whereRaw("$price >= ?", [round($r->min * 100)]);
+        }
+        if ($r->filled('max')) {
+            $q->whereRaw("$price <= ?", [round($r->max * 100)]);
+        }
+        $products = $q->orderByRaw(match ($r->sort) {
+            'low' => "$price ASC",'high' => "$price DESC",'popular' => 'views DESC','new' => 'id DESC',default => 'featured DESC'
+        })->orderByDesc('id')->paginate(16)->withQueryString();
+        $highlights = DB::table('specs')->whereIn('product_id', $products->pluck('id'))->get()->groupBy('product_id');
 
-        return view('home', compact('categories', 'products'));
+        return view('home', compact('categories', 'products', 'brands', 'specs', 'highlights'));
+    }
+
+    public function suggestions(Request $r)
+    {
+        $r->validate(['q' => 'required|string|min:2|max:100']);
+
+        return Catalog::search(DB::table('products')->where('active', true), $r->q)->limit(6)->get()->map(fn ($p) => ['name' => $p->name, 'slug' => $p->slug, 'photo' => $p->photo, 'price' => number_format(Catalog::price($p) / 100, 2, ',', '.').' ₺']);
+    }
+
+    public function detail(string $slug)
+    {
+        $q = DB::table('products')->where('active', true);
+        $p = (clone $q)->where('slug', $slug)->firstOrFail();
+        DB::table('products')->where('id', $p->id)->increment('views');
+        $variants = $p->family ? (clone $q)->where('family', $p->family)->where('brand', $p->brand)->get() : collect();
+        $photos = DB::table('photos')->where('product_id', $p->id)->pluck('path')->prepend($p->photo);
+        $specs = DB::table('specs')->where('product_id', $p->id)->get();
+        $category = DB::table('categories')->find($p->category_id);
+        $related = (clone $q)->where('id', '!=', $p->id)->where('category_id', $p->category_id)->limit(4)->get();
+        $recent = (clone $q)->where('id', '!=', $p->id)->whereIn('id', session('recent', []))->get();
+        session(['recent' => array_slice(array_unique([$p->id, ...session('recent', [])]), 0, 6)]);
+        $contact = DB::table('settings')->value('whatsapp');
+
+        return view('product', compact('p', 'specs', 'variants', 'photos', 'category', 'related', 'recent', 'contact'));
     }
 
     public function add(Request $r)
     {
         $v = $r->validate(['id' => 'required|integer|min:1', 'qty' => 'required|integer|min:0|max:10000']);
-        $p = DB::table('products')->where('active', true)->find($v['id']);
+        if (! $v['qty']) {
+            session()->forget('cart.'.$v['id']);
+
+            return redirect('/sepet');
+        }
+        $p = DB::table('products')->where('active', true)->where('purchasable', true)->find($v['id']);
         abort_unless($p, 404);
         $cart = session('cart', []);
         $n = (int) $v['qty'];
         if ($r->boolean('add')) {
             $n += $cart[$p->id] ?? 0;
         }
-        if ($n > $p->stock) {
+        if ($n < $p->minimum || $n > $p->maximum) {
+            return back()->withErrors(['qty' => 'Sipariş adedi izin verilen aralığın dışında.']);
+        }         if ($n > $p->stock) {
             return back()->withErrors(['qty' => 'Yeterli stok bulunmuyor.']);
         }
         if ($n) {
@@ -70,11 +127,11 @@ class Shop
         $total = 0;
         foreach (($lock ? $q->lockForUpdate() : $q)->get() as $p) {
             $qty = $cart[$p->id];
-            if ($lock && (! $p->active || $p->stock < $qty)) {
+            if ($lock && (! $p->active || $p->stock < $qty || ! $p->purchasable || $qty < $p->minimum || $qty > $p->maximum)) {
                 throw ValidationException::withMessages(['cart' => 'Stok değişti. Sepeti kontrol edin.']);
             }
-            $items[] = ['id' => $p->id, 'name' => $p->name, 'sku' => $p->sku, 'price' => $p->price, 'qty' => $qty, 'vat' => $p->vat];
-            $total += $qty * $p->price;
+            $items[] = ['id' => $p->id, 'name' => $p->name, 'sku' => $p->sku, 'price' => Catalog::price($p), 'qty' => $qty, 'vat' => $p->vat];
+            $total += $qty * Catalog::price($p);
         }
 
         $coupon = session('coupon');
@@ -215,20 +272,6 @@ class Shop
         return response()->view('track', compact('o', 'bank', 'events'))->withHeaders(['Cache-Control' => 'private, no-store', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex']);
     }
 
-    public function product(Request $r)
-    {
-        abort_unless($r->user()->role === 'Süper Yönetici', 403);
-        $data = $r->validate(['name' => 'required|string|max:140', 'brand' => 'required|string|max:80', 'sku' => 'required|alpha_dash:ascii|max:60|unique:products', 'description' => 'required|string|max:10000', 'category_id' => 'required|integer|exists:categories,id', 'price' => 'required|decimal:0,2|min:0.01|max:99999999', 'stock' => 'required|integer|min:0|max:1000000', 'vat' => 'required|integer|min:0|max:100', 'photo' => 'required|image|mimes:jpg,png,webp|max:4096']);
-        $data['photo'] = $r->file('photo')->store('products', 'public');
-        abort_unless($data['photo'], 500);
-        $data['slug'] = Str::slug($data['name']).'-'.bin2hex(random_bytes(4));
-        $data['price'] = bcmul($data['price'], '100', 0);
-        $id = DB::table('products')->insertGetId($data);
-        Finance::audit($r->user()->id, "Ürün eklendi #$id");
-
-        return back()->with('ok', 'Ürün yayımlandı.');
-    }
-
     public function review(Request $r, int $id)
     {
         abort_unless(in_array($r->user()->role, Finance::ROLES, true), 403);
@@ -241,7 +284,7 @@ class Shop
         DB::transaction(function () use ($r, $id) {
             $status = $r->decision === 'approve' ? 'Ödeme Onaylandı' : 'Ödeme Reddedildi';
             abort_unless(DB::table('orders')->where('id', $id)->where('status', 'Dekont Yüklendi')->update(['status' => $status, 'reason' => $r->reason, 'updated_at' => now()]), 409);
-            Fulfillment::record($id,'Dekont Yüklendi',$status,$r->user()->id,$r->reason);
+            Fulfillment::record($id, 'Dekont Yüklendi', $status, $r->user()->id, $r->reason);
             Finance::audit($r->user()->id,"Sipariş #$id · $status");
         });
 

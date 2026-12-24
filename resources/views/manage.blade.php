@@ -1,9 +1,8 @@
 @if($root)
+<a class="btn" href="/panel/vitrin">Vitrin ayarları</a>
+<a class="btn" href="/panel/roller">Roller ve kullanıcılar</a>
 <a class="btn" href="/panel/isletme">Kargo, kupon ve içerikler</a>
-<article><details><summary class="font-bold cursor-pointer">Yeni ürün ekle</summary><form method="post" enctype="multipart/form-data" action="/panel/urun">@csrf
-@foreach(['name'=>'Ürün adı','brand'=>'Marka','sku'=>'SKU','price'=>'KDV dahil fiyat (₺)','vat'=>'KDV (%)','stock'=>'Stok'] as $key=>$name)<label class="grid">{{$name}}<input name="{{$key}}" required></label>@endforeach
-<select name="category_id">@foreach($categories as $cat)<option value="{{$cat->id}}">{{$cat->name}}</option>@endforeach</select>
-<textarea name="description" required placeholder="Açıklama ve teknik özellikler"></textarea><input type="file" name="photo" required><button>Yayımla</button></form></details></article>
+<a class="btn" href="/panel/katalog">Yeni ürün ekle ve kataloğu yönet</a>
 @endif
 <h2>Siparişler</h2>
 @forelse($orders as $o)

@@ -1,1 +1,1 @@
-Katalog /katalog yolunda kategori, arama, stok ve fiyat sıralaması sunar. Ürün detayından /sepet yoluna eklenir. Tek teslimat seçeneği depodan alımdır.
+/katalog kategori, marka, teknik özellik, fiyat, stok ve kampanya filtrelerini sunar. Ürünler aynı marka ve family koduyla varyasyon olarak bağlanır. Her varyasyonun stok ve fiyatı ayrıdır. Ürün ekranı /urun/{slug}, öneriler /oneri yolundadır. Depodan teslim dışındaki sabit yöntemleri /panel/isletme üzerinden oluşturun. Varsayılan jeneratör ve kompresör görseli temsili olarak üretildi.

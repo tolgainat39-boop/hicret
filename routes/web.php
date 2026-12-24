@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Account;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Inventory;
 use App\Http\Controllers\Operations;
+use App\Http\Controllers\Security;
 use App\Http\Controllers\Shop;
+use App\Http\Controllers\Showcase;
 use App\Services\Finance;
 use App\Services\Fulfillment;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -19,16 +22,9 @@ Route::post('/api/cinar', function (Request $r, Finance $finance) {
     return response()->json($finance->command($r->validate(['action' => 'required|string', 'phone' => 'sometimes|string', 'members' => 'sometimes|string|max:4096', 'group' => 'sometimes|string', 'arg' => 'sometimes|nullable|string|max:100'])))->header('Cache-Control', 'no-store');
 })->middleware('throttle:60,1,bot');
 Route::view('/giris', 'login')->name('login');
-Route::post('/giris', function (Request $r) {
-    if (! Auth::attempt($r->validate(['email' => 'required|email', 'password' => 'required|string']))) {
-        return back()->withErrors(['email' => 'Giriş bilgileri geçersiz.']);
-    }
-    $r->session()->regenerate();
-
-    Account::merge($r->user());
-
-    return redirect($r->user()->role === 'Müşteri' ? '/hesabim' : '/panel');
-})->middleware('throttle:5,1,login');
+Route::post('/giris', [Security::class, 'login'])->middleware(['guest', 'throttle:5,1,login']);
+Route::post('/guvenlik', [Security::class, 'otp'])->middleware(['auth', 'throttle:6,1,otp']);
+Route::match(['get', 'post'], '/panel/roller', [Security::class, 'roles'])->middleware(['auth', 'throttle:15,1,roles']);
 Route::post('/cikis', function (Request $r) {
     Auth::logout();
     $r->session()->invalidate();
@@ -41,14 +37,21 @@ Route::middleware('auth')->group(function () {
     Route::post('/panel', [AdminController::class, 'save'])->middleware('throttle:10,1,panel');
 });
 
-Route::get('/', [Shop::class, 'catalog']);
+Route::get('/', [Showcase::class, 'home']);
+Route::get('/panel/vitrin', [Showcase::class, 'edit'])->middleware('auth');
+Route::post('/panel/vitrin/{type}', [Showcase::class, 'save'])->middleware('auth');
 Route::get('/katalog', [Shop::class, 'catalog']);
-Route::get('/urun/{slug}', fn (string $slug) => view('product', ['p' => DB::table('products')->where('active', true)->where('slug', $slug)->firstOrFail()]));
+Route::get('/urun/{slug}', [Shop::class, 'detail']);
 Route::get('/sepet', [Shop::class, 'cart']);
 Route::post('/sepet', [Shop::class, 'add']);
 Route::post('/siparis', [Shop::class, 'order'])->middleware('throttle:5,1,checkout');
 Route::match(['get', 'post'], '/siparis/{token}', [Shop::class, 'track'])->where('token', '[0-9a-f]{64}')->middleware('throttle:30,1,track');
-Route::post('/panel/urun', [Shop::class, 'product'])->middleware('auth');
+Route::get('/oneri', [Shop::class, 'suggestions'])->middleware('throttle:90,1,suggest');
+Route::middleware('auth')->group(function () {
+    Route::get('/panel/katalog/{id?}', [Inventory::class, 'index'])->whereNumber('id');
+    Route::post('/panel/urun/{id?}', [Inventory::class, 'save'])->whereNumber('id');
+    Route::post('/panel/tanim/{type}', [Inventory::class, 'taxonomy']);
+});
 Route::match(['get', 'post'], '/panel/dekont/{id}', [Shop::class, 'review'])->middleware(['auth', 'throttle:10,1,receipt']);
 
 Route::post('/sepet/secim', [Shop::class, 'options']);
@@ -90,4 +93,4 @@ Route::middleware('auth')->group(function () {
     })->middleware('throttle:2,5,verify');
 });
 Route::get('/liste/{list}', [Account::class, 'listing']);
-Route::post('/liste/{list}/{id}',[Account::class, 'toggle'])->whereNumber('id');
+Route::post('/liste/{list}/{id}', [Account::class, 'toggle'])->whereNumber('id');

@@ -31,7 +31,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $hidden = [
         'password',
-        'remember_token',
+        'remember_token', 'otp_secret', 'otp_step',
     ];
 
     /**

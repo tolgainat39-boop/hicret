@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('layout', function ($v) {
+            $v->with('menu', DB::table('categories')->select('id', 'name', 'slug', 'parent_id')->get());
             $v->with('links', DB::table('pages')->where('published', true)->get(['title', 'slug']));
             $v->with('company', DB::table('settings')->find(1));
         });
