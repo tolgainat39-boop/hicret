@@ -2,6 +2,7 @@
 
 use App\Jobs\Backup;
 use App\Jobs\Outreach;
+use App\Jobs\StockNotice;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -42,3 +43,13 @@ Schedule::call(function () {
         Outreach::awaiting($hours);
     }
 })->name('odeme-hatirlatmalari')->hourly()->withoutOverlapping();
+
+Schedule::call(function () {
+    DB::table('stock_alerts')->join('products', 'stock_alerts.product_id', '=', 'products.id')
+        ->whereNull('stock_alerts.sent_at')->where('products.active', true)->where('products.purchasable', true)->whereColumn('products.stock', '>=', 'products.minimum')
+        ->select('stock_alerts.id')->chunkById(100, function ($rows) {
+            foreach ($rows as $row) {
+                StockNotice::dispatch($row->id);
+            }
+        }, 'stock_alerts.id', 'id');
+})->name('stok-bildirimleri')->everyFifteenMinutes()->withoutOverlapping();

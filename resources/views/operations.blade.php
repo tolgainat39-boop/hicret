@@ -5,7 +5,8 @@
 <div class="grid md:grid-cols-3 gap-4">
 @foreach(['Onaylı satışlar (₺)'=>number_format($sales/100,2,',','.'),'Ödeme bekleyen'=>$waiting,'Yeni dekontlar'=>$pending] as $k=>$value)<article>{{$k}}<h2>{{$value}}</h2></article>@endforeach</div>
 <h2>Kargo yöntemleri</h2>
-<article><form method="post" action="/panel/isletme/shipping">@csrf<label>Yöntem <input name="name" required></label><label>Ücret (₺) <input type="number" min="0" step=".01" name="fee" required></label><label>Alt sınır (₺) <input type="number" min="0" name="minimum" value="0"></label><button>Ekle</button></form></article>
+<article><form method="post" action="/panel/isletme/shipping">@csrf<label>Yöntem <input name="name" required></label><label>Ücret (₺) <input type="number" min="0" step=".01" name="fee" required></label><label>Alt sınır (₺) <input type="number" min="0" name="minimum" value="0"></label><label>Başlayan kg başına ₺ <input name="per_kg" type="number" step="0.01" min="0"></label><select name="city"><option value="">Tüm iller</option>@foreach(array_keys(\App\Http\Requests\Checkout::cities()) as $city)<option>{{$city}}</option>@endforeach</select>
+<input name="eta" placeholder="Teslimat süresi"><input name="tracking_url" placeholder="HTTPS takip URL, kod alanı {code}"><button>Ekle</button></form></article>
 @foreach($shipping as $m)<article>{{$m->name}} · {{$m->fee/100}} ₺ @include('toggle',['type'=>'shipping','record'=>$m])</article>@endforeach
 @endif
 <h2>Kuponlar</h2><article>

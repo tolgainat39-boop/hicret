@@ -17,6 +17,7 @@ class Shop
 {
     public function catalog(Request $r)
     {
+        $r->validate(['category' => 'nullable|string|max:150']);
         $categories = DB::table('categories')->get();
         $q = DB::table('products')->where('active', true);
         if ($r->filled('category')) {
@@ -30,7 +31,7 @@ class Shop
         $r->validate(['category' => 'nullable|string|max:150', 'brand' => 'nullable|string|max:120', 'q' => 'nullable|string|max:100', 'spec' => 'nullable|array|max:30', 'spec.*' => 'nullable|string|max:150', 'min' => 'nullable|numeric|min:0|max:99999999', 'max' => 'nullable|numeric|min:0|max:99999999']);
         $brands = DB::table('brands')->orderBy('name')->get();
         $specs = DB::table('specs')->whereIn('product_id', (clone $q)->select('id'))->select('name', 'value')->distinct()->orderBy('name')->get()->groupBy('name');
-        foreach ($r->input('spec', []) as $hash => $value) {
+        foreach (($r->input('spec') ?? []) as $hash => $value) {
             if ($value === null) {
                 continue;
             }
@@ -103,6 +104,7 @@ class Shop
             if (session('offer') && isset(session('cart', [])[$v['id']])) {
                 session()->forget('offer');
             }
+            session()->forget('draft');
             session()->forget('cart.'.$v['id']);
             Communications::basket();
 
@@ -125,6 +127,7 @@ class Shop
         } else {
             unset($cart[$p->id]);
         }
+        session()->forget('draft');
         session(['cart' => $cart]);
         Communications::basket();
 
@@ -141,6 +144,11 @@ class Shop
         if ($deal && $cart !== [$deal->product_id => $deal->qty]) {
             $deal = null;
         }
+        $kg = 0;
+        $unknownWeight = false;
+        $surcharge = 0;
+        $region = null;
+        $trackingUrl = null;
         $items = [];
         $total = 0;
         foreach (($lock ? $q->lockForUpdate() : $q)->get() as $p) {
@@ -148,7 +156,10 @@ class Shop
             if ($lock && (! $p->active || $p->stock < $qty || (! $deal && (! $p->purchasable || $qty < $p->minimum || $qty > $p->maximum)))) {
                 throw ValidationException::withMessages(['cart' => 'Stok değişti. Sepeti kontrol edin.']);
             }
-            $items[] = ['id' => $p->id, 'name' => $p->name, 'sku' => $p->sku, 'brand' => $p->brand, 'category_id' => $p->category_id, 'price' => $deal?->unit ?? Catalog::price($p), 'qty' => $qty, 'vat' => $p->vat];
+            $unknownWeight = $unknownWeight || ! $p->kg;
+            $kg += (int) bcmul($p->kg ?? 0, '1000', 0) * $qty;
+            $surcharge += $p->surcharge * $qty;
+            $items[] = ['model' => $p->model, 'variant' => $p->variant, 'photo' => $p->photo, 'id' => $p->id, 'name' => $p->name, 'sku' => $p->sku, 'brand' => $p->brand, 'category_id' => $p->category_id, 'price' => $deal?->unit ?? Catalog::price($p), 'qty' => $qty, 'vat' => $p->vat];
             $total += $qty * ($deal?->unit ?? Catalog::price($p));
         }
 
@@ -163,7 +174,12 @@ class Shop
             if (! $m) {
                 $warnings[] = 'Teslimat yöntemi uygun değil.';
             } else {
-                $fee = $m->fee;
+                if ($unknownWeight && $m->per_kg) {
+                    $warnings[] = 'Ürünün ağırlığı eksik. Farklı bir teslimat yöntemi seçin.';
+                }
+                $fee = $m->fee + $surcharge + intdiv($kg + 999, 1000) * $m->per_kg;
+                $region = $m->city;
+                $trackingUrl = $m->tracking_url;
                 $method = $m->name;
             }
         }
@@ -198,7 +214,7 @@ class Shop
             $warnings[] = 'Satış sözleşmesi ve ön bilgilendirme yayımlandıktan sonra sipariş alınacaktır.';
         }
 
-        return compact('offer', 'items', 'subtotal', 'total', 'fee', 'discount', 'coupon', 'method', 'shipping', 'warnings', 'terms');
+        return compact('region', 'trackingUrl', 'offer', 'items', 'subtotal', 'total', 'fee', 'discount', 'coupon', 'method', 'shipping', 'warnings', 'terms');
     }
 
     public function options(Request $r)
@@ -244,7 +260,10 @@ class Shop
             if ($r->user() && $r->user()->email !== $data['email']) {
                 throw ValidationException::withMessages(['email' => 'Hesabınızdaki e-posta adresini kullanın.']);
             }
-            $details = Arr::except($data, $base) + Arr::only($summary, ['method', 'terms']);
+            if ($summary['region'] && $summary['region'] !== $data['city']) {
+                throw ValidationException::withMessages(['shipping' => 'Bu yöntem yalnızca '.$summary['region'].' için geçerlidir.']);
+            }
+            $details = Arr::except($data, $base) + Arr::only($summary, ['method', 'terms', 'trackingUrl']);
             if ($summary['coupon']) {
                 DB::table('coupons')->where('code', $summary['coupon'])->decrement('remaining');
             }
@@ -258,10 +277,18 @@ class Shop
                 }
                 DB::table('inquiries')->where('id', $item->id)->update(['state' => 'Siparişe Dönüştü', 'order_id' => $id, 'updated_at' => now()]);
             }
+            if (session('draft')) {
+                $draft = DB::table('drafts')->whereNull('order_id')->where('created_at', '>=', now()->subDay())->lockForUpdate()->find(session('draft'));
+                if (! $draft || strcasecmp($data['email'], $draft->email) !== 0 || json_decode($draft->items, true) !== session('cart')) {
+                    throw ValidationException::withMessages(['draft' => 'Sipariş taslağı geçersiz veya süresi dolmuş.']);
+                }
+                DB::table('drafts')->where('id', $draft->id)->update(['order_id' => $id]);
+                Finance::audit($draft->actor, "Taslak #$draft->id siparişe dönüştü #$id");
+            }
             Fulfillment::move($id, $summary['items'], -1, 'Sipariş rezervasyonu');
             Fulfillment::record($id, null, 'Ödeme Bekleniyor');
         }, 3);
-        session()->forget(['offer', 'cart', 'review', 'coupon', 'shipping', 'checkout_id']);
+        session()->forget(['draft', 'offer', 'cart', 'review', 'coupon', 'shipping', 'checkout_id']);
 
         Communications::basket();
 
@@ -297,6 +324,12 @@ class Shop
                     \Storage::disk('local')->delete($path);
                 }
                 throw $e;
+            }
+
+            if ($r->expectsJson()) {
+                session()->flash('ok', 'Dekont yüklendi. Banka doğrulaması bekleniyor.');
+
+                return response()->json(['ok' => true], 201);
             }
 
             return redirect('/siparis/'.$token)->with('ok', 'Dekont yüklendi. Banka doğrulaması bekleniyor.');
@@ -355,6 +388,58 @@ class Shop
         }
         Finance::audit($r->user()->id, "Sipariş #$id · Fatura yüklendi");
 
-        return back()->with('ok','Fatura kaydedildi.');
+        return back()->with('ok', 'Fatura kaydedildi.');
+    }
+
+    public function draft(Request $r)
+    {
+        abort_unless($r->user()->can('shipping'), 403);
+        if ($r->isMethod('get')) {
+            return view('drafts', ['drafts' => DB::table('drafts')->latest('id')->paginate(20)]);
+        }
+        $v = $r->validate(['email' => 'required|email|max:150', 'items' => 'required|string|max:4000', 'password' => 'required|current_password']);
+        $lines = [];
+        foreach (preg_split('/\R/', $v['items']) as $line) {
+            if (! trim($line)) {
+                continue;
+            }
+            if (! preg_match('/^([a-zA-Z0-9_-]{1,60})\s*=\s*([1-9][0-9]{0,4})$/D', trim($line), $m) || isset($lines[$m[1]])) {
+                throw ValidationException::withMessages(['items' => 'Her satırda bir kez SKU=adet girin.']);
+            }
+            $lines[$m[1]] = (int) $m[2];
+        }
+        $products = DB::table('products')->where('active', true)->where('purchasable', true)->whereIn('sku', array_keys($lines))->get();
+        if (! $lines || count($lines) !== $products->count()) {
+            throw ValidationException::withMessages(['items' => 'Ürün bulunamadı veya satışa açık değil.']);
+        }
+        $items = [];
+        foreach ($products as $p) {
+            $qty = $lines[$p->sku] ?? 0;
+            if ($qty < $p->minimum || $qty > min($p->maximum, $p->stock)) {
+                throw ValidationException::withMessages(['items' => "$p->sku için adet geçersiz veya stok yetersiz."]);
+            }
+            $items[$p->id] = $qty;
+        }
+        $token = bin2hex(random_bytes(32));
+        $id = DB::table('drafts')->insertGetId(['actor' => $r->user()->id, 'email' => $v['email'], 'token' => hash('sha256', $token), 'items' => json_encode($items), 'created_at' => now()]);
+        Finance::audit($r->user()->id, "Manuel sipariş taslağı #$id");
+
+        return back()->with('draftUrl', url('/taslak/'.$token));
+    }
+
+    public function receive(Request $r, string $token)
+    {
+        $draft = DB::table('drafts')->where('token', hash('sha256', $token))->whereNull('order_id')->where('created_at', '>=', now()->subDay())->firstOrFail();
+        if ($r->isMethod('get')) {
+            return response()->view('receive', ['number' => $draft->id])->header('Cache-Control', 'private, no-store');
+        }
+        $r->validate(['email' => 'required|email']);
+        if (strcasecmp($r->email, $draft->email) !== 0 || session('cart')) {
+            return back()->withErrors(['cart' => 'E-postanızı kontrol edin ve sepetinizi boşaltın.']);
+        }
+        session()->forget(['review', 'checkout_id', 'offer', 'coupon', 'shipping']);
+        session(['draft' => $draft->id, 'cart' => json_decode($draft->items,true)]);
+
+        return redirect('/sepet');
     }
 }

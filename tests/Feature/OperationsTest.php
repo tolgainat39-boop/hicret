@@ -95,6 +95,6 @@ class OperationsTest extends TestCase
         $coupon->cap = null;
         $this->assertSame(2000, Coupon::discount($coupon, $items, 0));
         $coupon->customer_email = 'other@example.org';
-        $this->assertNull(Coupon::discount($coupon,$items,0));
+        $this->assertNull(Coupon::discount($coupon, $items, 0));
     }
 }

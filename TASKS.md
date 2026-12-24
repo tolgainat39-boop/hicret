@@ -1,14 +1,25 @@
-# Şartname takibi
-Test Edildi — Otomatik testte WhatsApp API yetkisi, talep değişimi ve süresi, ödeme hesabı, stok, fiyat, dekont ve manuel onay.
-Tamamlandı — Laravel iskeleti ve başlangıç kategori verileri.
-Devam Ediyor
-1. Yönetici girişi ve merkezi ayarlar mevcut. Rol atama ve TOTP mevcut. Rol izinleri panelden düzenlenebilir.
-2. Ana sayfa, SVG çizim, header ve footer mevcut. Vitrin bölümleri, temsili görsel ve mobil menü eklendi. Menü içerik yönetimi eksik.
-3–4. Ürün ekleme, kategori, arama ve detay mevcut. Düzenleme, marka, varyasyon grubu ve teknik filtreler mevcut. Gelişmiş ürün alanları eksik.
-5. EFT, dekont, adres, fatura, sözleşme yayını, stok iadesi ve geçmiş mevcut. SMTP gönderimi ve gerçek yasal metinler bekliyor.
-6. Profil, siparişler, favoriler, karşılaştırma, sabit kargo ve iade mevcut. Tek ürünlü PDF teklif ve nakliye fiyatı eklendi. Adres defteri ve fatura mevcut. Çoklu teklif kalemleri eksik.
-7. Kupon, ürün kampanyası, sepet takibi, tekil hatırlatma ve SMTP mevcut. İzinli kampanya kuyruğu ve kupon kısıtları eklendi. Birleşik kampanyalar eksik.
-Devam Ediyor
-8. Ürün SEO, XML yayınları, kurumsal içerik, oturum sayımı mevcut. 301 yönlendirmeleri mevcut. Blog kategorileri ve analitik entegrasyonları eksik.
-9. Dosya aktarımı ve temel raporlar mevcut. Panelden yedekleme mevcut. Detaylı raporlar eksik.
-10. Cloud kurulum, güncelleme, yedek geri yükleme ve temel tarayıcı testleri geçti. Canlı Plesk, gerçek SMTP, WhatsApp, güvenlik ve performans kabulü bekliyor.
+# Hicret Endüstri geliştirme ve kabul durumu
+
+Şartname ana kapsamdır. Aşağıdaki özet tüm kabul maddelerinin tamamlandığı anlamına gelmez.
+
+## Test Edildi
+- PHP 8.4 ve MariaDB ile boş şemada 18 migration, Vite üretim derlemesi ve önbellekli HTTP kontrolleri.
+- Yetkisiz erişim, TOTP, ayrı bot için yerel HTTPS, izinli hesap, süre aşımı ve yinelenen onayın reddi.
+- Ürün, teknik özellik, stok, dosya aktarımı, kupon sınırları, sepet, sipariş, dekont, ödeme, teslimat, iade, teklif ve PDF. Ayrıntılar docs/TESTING.md dosyasındadır.
+- Cloud ortamında ayrı veritabanında yedek, geri yükleme ve yerel Git ile güncelleme denemesi.
+
+## Tamamlandı
+- Laravel proje yapısı, başlangıç kategorileri, ortam örneği, GitHub kaynakları ve Çınar için ayrı bağlantı paketi.
+
+## Devam Ediyor
+1. Rol atama, izinler, TOTP ve parola yönetimi var. Güvenlik kurtarma ve kapsamlı rol denetimi sürüyor.
+2. Yönetilebilir bannerlar, bölüm sırası, logo alanları ve mobil menü var. Header, footer ve menülerin tam düzenlenmesi eksik.
+3–4. SKU, varyasyon grubu, stok, teknik filtre, canlı arama, karşılaştırma ve favoriler var. Marka ve kategori düzenleme, aksesuar eşleştirme, görsel optimizasyonu ve kategoriye özel alan şablonları eksik.
+5. Ödeme, stok rezervasyonu, durum geçmişi, dekont ve manuel ödeme doğrulaması var. Yoğun eşzamanlı sipariş ve geciken ödeme senaryoları için genişletilmiş testler gerekli.
+6. Tek ürün teklifi, PDF, adresler, destek, fatura, iadeler ve ağırlık bazlı nakliye var. Çok kalemli teklifler ve ileri teslimat bölge kuralları eksik.
+7. Kupon kapsamı, ürün kampanyası, izinli iletişim ve hatırlatıcı mevcut. Kupon birleştirme, paket kampanyası, tüm e-posta şablonları ve gelişmiş segmentler eksik.
+8. Kurumsal sayfalar, ürün şeması, yönlendirmeler, sitemap, Merchant XML ve günlük oturum kaydı var. Blog kategorileri, gelişmiş SEO yönetimi ve analitik entegrasyonları eksik.
+9. Dosya içe ve dışa aktarımı, raporlar, sistem ve yedekleme paneli var. Grafikler, kapsamlı tarih filtreleri, toplu değişiklik sihirbazı ve panelden geri yükleme eksik.
+
+## Bekliyor
+10. Plesk aboneliği, DNS, HTTPS, gerçek SMTP, ayrı Çınar sunucusu ve finans grubu bağlantısı. Firma tarafından doğrulanmış ürünler, hesaplar, iletişim bilgileri, satış ve hukuk metinleri gerekli. Canlı kabul öncesi güvenlik, performans, tarayıcı ve fonksiyon matrisinin bütünü doğrulanmalı.

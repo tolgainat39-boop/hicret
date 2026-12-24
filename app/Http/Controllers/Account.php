@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Checkout;
 use App\Models\User;
+use App\Services\Catalog;
 use App\Services\Communications;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
@@ -133,7 +134,12 @@ class Account
     {
         $products = DB::table('products')->where('active', true)->whereIn('id', $this->ids($list))->get();
 
-        return view('listing', compact('products', 'list'));
+        $specs = DB::table('specs')->whereIn('product_id', $products->pluck('id'))->get()->groupBy('name');
+        foreach ($products as $product) {
+            $product->effective = Catalog::price($product);
+        }
+
+        return view('listing', compact('products', 'list', 'specs'));
     }
 
     public function address(Request $r, ?int $id = null)

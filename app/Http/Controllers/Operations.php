@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Checkout;
 use App\Services\Finance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class Operations
 {
@@ -51,6 +53,8 @@ class Operations
             $data['minimum'] *= 100;
         }
         if ($type === 'shipping') {
+            $data += $r->validate(['per_kg' => 'nullable|numeric|decimal:0,2|min:0|max:9999', 'city' => ['nullable', Rule::in(array_keys(Checkout::cities()))], 'eta' => 'nullable|string|max:140', 'tracking_url' => ['nullable', 'regex:~^https://[a-zA-Z0-9.-]+/[^ ]*\{code\}[^ ]*$~D', 'max:250']]);
+            $data['per_kg'] = bcmul($data['per_kg'] ?? 0, '100', 0);
             $data['fee'] = bcmul($data['fee'], '100', 0);
         }
         DB::transaction(function () use ($r, $data, $type) {

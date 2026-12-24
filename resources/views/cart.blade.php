@@ -3,13 +3,14 @@
 @section('content')
 <div class="wrap py-8"><h1>Sepetim</h1>
 @forelse($items as $i)
-<article><form action="/sepet" method="post">@csrf<input type="hidden" name="id" value="{{$i['id']}}">{{$i['name']}} · {{number_format($i['price']/100,2,',','.')}} ₺<input type="number" min="0" name="qty" value="{{$i['qty']}}" aria-label="Adet"><button>Güncelle</button><button name="qty" value="0">Kaldır</button></form></article>
+<article><form action="/sepet" method="post">@csrf<input type="hidden" name="id" value="{{$i['id']}}">@if(!empty($i['photo']))<img class="w-16 h-16 object-contain" src="/storage/{{$i['photo']}}" alt="">@endif
+{{$i['brand']??''}} {{$i['name']}} {{$i['variant']??''}} · %{{$i['vat']}} KDV dahil · {{number_format($i['price']/100,2,',','.')}} ₺<input type="number" min="0" name="qty" value="{{$i['qty']}}" aria-label="Adet"><button>Güncelle</button><button name="qty" value="0">Kaldır</button></form></article>
 @empty<p class="my-4">Sepetiniz boş.</p>@endforelse
 <a href="/katalog" class="underline">Alışverişe devam et</a>
 @if($items)
 <article>@if($offer)<p>{{$method}} · Teklif #{{$offer}}</p>@else<form method="post" action="/sepet/secim">@csrf
 <label>Teslimat <select name="shipping"><option value="0">Depodan teslim · Ücretsiz</option>
-@foreach($methods as $m)<option value="{{$m->id}}" @selected($shipping==$m->id)>{{$m->name}} · {{number_format($m->fee/100,2,',','.')}} ₺ (Alt sınır {{$m->minimum/100}} ₺)</option>@endforeach
+@foreach($methods as $m)<option value="{{$m->id}}" @selected($shipping==$m->id)>{{$m->name}} {{$m->city}} {{$m->eta}} @if($m->per_kg) + {{$m->per_kg/100}} ₺/kg @endif · {{number_format($m->fee/100,2,',','.')}} ₺ (Alt sınır {{$m->minimum/100}} ₺)</option>@endforeach
 </select></label><label>Kupon <input name="coupon" value="{{$coupon}}"></label><button>Uygula</button></form>@endif
 @foreach(['Ara toplam'=>$subtotal,'Teslimat'=>$fee,'İndirim'=>-$discount,'KDV dahil toplam'=>$total] as $k=>$v)
 <p class="flex justify-between py-2 border-b border-gray-200">{{$k}}<b>{{number_format($v/100,2,',','.')}} ₺</b></p>

@@ -12,3 +12,6 @@ Tek ürün için teklif PDF ve sipariş dönüşümü, yorum denetimi, destek, �
 
 ## Finans ve yönetim
 Ayrı Çınar sunucusu için bağlantı testi, HTTPS entegrasyon testi, işlem bazlı izinler, adres defteri, özel fatura, dekont sürüm kontrolü, sistem paneli, yedekleme, kupon kapsamları ve izinli hatırlatmalar eklendi.
+
+## Lojistik ve satış
+Kg ve bölge bazlı kargo, zorunlu nakliye teklifi, manuel sipariş taslağı, teknik özellik karşılaştırması, stok bildirimi, dosya önizlemesi ve yükleme ilerlemesi eklendi.

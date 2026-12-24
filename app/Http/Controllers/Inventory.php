@@ -69,6 +69,15 @@ class Inventory
             'model' => 'nullable|string|max:120', 'barcode' => 'nullable|string|max:120', 'variant' => 'nullable|required_with:family|string|max:120', 'family' => 'nullable|required_with:variant|string|max:120',
             'seo_title' => 'nullable|string|max:160', 'meta' => 'nullable|string|max:250', 'alt' => 'nullable|string|max:200', 'warranty' => 'nullable|string|max:3000', 'service' => 'nullable|string|max:3000', 'lead_time' => 'nullable|string|max:500']);
         $r->validate(['photo' => ($id && DB::table('products')->where('id', $id)->value('photo') ? 'nullable' : 'required').'|image|mimes:jpg,png,webp|max:4096', 'gallery' => 'nullable|array|max:20', 'gallery.*' => 'image|mimes:jpg,png,webp|max:4096', 'manual' => 'nullable|file|mimes:pdf|max:10240', 'specs' => 'nullable|string|max:8000', 'previous' => ($id ? 'required' : 'nullable').'|integer']);
+        $data += $r->validate(['kg' => 'nullable|numeric|decimal:0,3|min:0.001|max:999999', 'dimensions' => 'nullable|string|max:120', 'origin' => 'nullable|string|max:120', 'video' => 'nullable|url:https|max:250', 'surcharge' => 'nullable|numeric|decimal:0,2|min:0|max:999999']);
+        $data['surcharge'] = bcmul($data['surcharge'] ?? 0, '100', 0);
+        if ($r->user()->role === 'Süper Yönetici') {
+            $r->validate(['cost' => 'nullable|numeric|decimal:0,2|min:0|max:99999999']);
+            if ($r->has('cost')) {
+                $data['cost'] = $r->filled('cost') ? bcmul($r->cost, '100', 0) : null;
+            }
+        }
+        $r->validate(['catalog_pdf' => 'nullable|file|mimes:pdf|max:10240']);
         $specs = [];
         foreach (preg_split('/\R/', $r->input('specs') ?? '') as $line) {
             if (! trim($line)) {
@@ -84,12 +93,17 @@ class Inventory
         foreach (['active', 'featured', 'purchasable', 'quotable'] as $flag) {
             $data[$flag] = $r->boolean($flag);
         }
+        $data['freight_quote'] = $r->boolean('freight_quote');
+        if ($data['freight_quote']) {
+            $data['purchasable'] = false;
+            $data['quotable'] = true;
+        }
         $data['price'] = (int) bcmul($data['price'], '100', 0);
         $data['sale'] = empty($data['sale']) ? null : (int) bcmul($data['sale'], '100', 0);
         $data['search'] = Catalog::normalize(implode(' ', array_intersect_key($data, array_flip(['name', 'brand', 'model', 'sku', 'barcode', 'variant']))).' '.$r->input('specs'));
         $files = [];
         try {
-            foreach (['photo', 'manual'] as $field) {
+            foreach (['photo', 'manual', 'catalog_pdf'] as $field) {
                 if ($r->hasFile($field)) {
                     $data[$field] = $r->file($field)->store('products', 'public');
                     abort_unless($data[$field], 500);

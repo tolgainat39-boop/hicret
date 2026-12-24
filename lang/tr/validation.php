@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'required' => ':attribute alanını doldurun.',
+    'required_if' => ':attribute alanını doldurun.',
+    'required_with' => ':attribute alanını doldurun.',
+    'current_password' => 'Mevcut parola hatalı.',
+    'email' => 'Geçerli bir e-posta adresi girin.',
+    'accepted' => ':attribute için onay gerekiyor.',
+    'confirmed' => 'Parolalar eşleşmiyor.',
+    'unique' => ':attribute zaten kayıtlı.',
+    'exists' => 'Geçerli bir :attribute seçin.',
+    'in' => 'Geçerli bir :attribute seçin.',
+    'regex' => ':attribute biçimi geçersiz.',
+    'integer' => ':attribute tam sayı olmalıdır.',
+    'numeric' => ':attribute sayı olmalıdır.',
+    'decimal' => ':attribute için ondalık ayırıcı olarak nokta kullanın.',
+    'image' => 'Geçerli bir görsel yükleyin.',
+    'mimes' => 'İzin verilen dosya türleri :values.',
+    'uploaded' => 'Dosya yüklenemedi. Boyutu ve bağlantınızı kontrol edin.',
+    'date' => 'Geçerli bir tarih girin.',
+    'min' => ['string' => ':attribute en az :min karakter olmalıdır.', 'numeric' => ':attribute en az :min olmalıdır.'],
+    'max' => ['string' => ':attribute en fazla :max karakter olabilir.', 'file' => 'Dosya boyutu :max KB sınırını aşıyor.', 'numeric' => ':attribute en fazla :max olabilir.', 'array' => 'En fazla :max öğe seçebilirsiniz.'],
+    'attributes' => ['password' => 'Parola', 'phone' => 'Telefon', 'email' => 'E-posta', 'customer' => 'Ad soyad', 'name' => 'Ad', 'address' => 'Adres', 'city' => 'İl', 'district' => 'İlçe', 'postal' => 'Posta kodu', 'bank' => 'Banka', 'holder' => 'Hesap sahibi', 'receipt' => 'Dekont', 'photo' => 'Görsel', 'code' => 'Kod', 'price' => 'Fiyat', 'stock' => 'Stok', 'description' => 'Açıklama', 'accepted' => 'Sözleşmeler', 'qty' => 'Adet', 'captcha' => 'Doğrulama', 'invoice' => 'Fatura türü', 'tax_office' => 'Vergi dairesi', 'tax_no' => 'Vergi numarası', 'business' => 'Firma unvanı', 'sku' => 'SKU', 'brand' => 'Marka', 'neighborhood' => 'Mahalle', 'billing' => 'Fatura adresi', 'rating' => 'Puan'],
+];

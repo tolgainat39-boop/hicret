@@ -4,3 +4,5 @@ Bot mesaj ayrıştırma testi için node --test tests/cinar.test.cjs çalıştı
 Cloud ortamında PHP 8.4 ile boş MariaDB şemasına kurulum, yerel Git kaynağından güncelleme, yedek sağlama toplamı ve ayrı veritabanına geri yükleme sınandı. Gerçek Plesk aboneliği, SMTP teslimatı ve WhatsApp cihazı doğrulanmadı. Test verilerini kesinlikle canlı mağazada kullanmayın.
 
 bash tests/cinar-integration.sh bağımsız SQLite dosyası, geçici HTTPS sertifikası ve simüle edilmiş WhatsApp istemcisiyle Çınar modülünü gerçek Laravel API üzerinde sınar. PHP 8.4, SQLite, Node 22+, OpenSSL ve boş 18967 yerel portunu kullanır. Gerçek gruba mesaj göndermez.
+
+Son yerel doğrulama 18 PHP testi ve 236 doğrulama içerdi. 390 piksel Chromium akışında test ürünüyle sepet, Tokat ilçe seçimi, sipariş, IBAN kopyalama, WebP dekont, giriş ve yönetim sayfaları kontrol edildi. Son temiz kurulumda install.sh update ile etkileşimli yönetici oluşturma atlandı. Bu kip mevcut kurulumu güncellemek içindir. Gerçek ilk kurulumda bash install.sh kullanın. Web güvenlik incelemesi ve canlı kabul testleri tamamlanmış sayılmaz.

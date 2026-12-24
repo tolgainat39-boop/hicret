@@ -1,4 +1,6 @@
 # Hicret Endüstri
+[İki sunuculu ilk kurulum](docs/ILK_KURULUM.md) · [Geliştirme durumu](TASKS.md) · [Çınar sunucusu](deploy/CINAR.md)
+
 Geliştirme sürümü. Canlı satışa hazır değildir. Kapsam TASKS.md dosyasındadır.
 
 PHP 8.4, Composer 2, Node 22.12+, MariaDB ve HTTPS gerektirir. Plesk için [kurulum](docs/DEPLOYMENT.md), [WhatsApp](docs/PAYMENT_FLOW.md) ve [testler](docs/TESTING.md).

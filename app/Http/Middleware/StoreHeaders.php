@@ -13,6 +13,9 @@ class StoreHeaders
     {
         if ($r->isMethod('post') && $r->is('kayit', 'takip', 'dogrula', 'panel/gonder/*', 'panel/bildirim/test', 'panel/hatirlat/*')) {
             Communications::configure();
+            if (config('mail.default') === 'log' && $r->is('kayit', 'takip', 'dogrula')) {
+                return back()->withErrors(['mail' => 'E-posta hizmeti henüz kullanıma açılmadı.']);
+            }
         }
         if ($r->is('/', 'katalog', 'kategori/*', 'marka/*', 'urun/*', 'sepet', 'siparis', 'kayit', 'oneri', 'merchant.xml')) {
             $flags = DB::table('settings')->select('maintenance', 'registration')->find(1);

@@ -34,6 +34,7 @@ class Fulfillment
 
     public static function move(int $order, array $items, int $sign, string $reason): void
     {
+        $levels = DB::table('products')->whereIn('id', array_column($items, 'id'))->get(['id', 'threshold', 'stock'])->keyBy('id');
         foreach ($items as $item) {
             $quantity = $sign * $item['qty'];
             $q = DB::table('products')->where('id', $item['id']);
@@ -41,6 +42,10 @@ class Fulfillment
                 $q->where('stock', '>=', -$quantity);
             }
             abort_unless($q->increment('stock', $quantity), 409);
+            $level = $levels[$item['id']];
+            if ($quantity < 0 && $level->stock + $quantity <= $level->threshold) {
+                Communications::alert(($level->stock + $quantity === 0 ? 'Stok tükendi' : 'Kritik stok').' · '.$item['sku'], '/panel/katalog/'.$item['id']);
+            }
             DB::table('stock_movements')->insert(compact('quantity', 'reason') + ['order_id' => $order, 'product_id' => $item['id'], 'created_at' => now()]);
         }
     }

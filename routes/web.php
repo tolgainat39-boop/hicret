@@ -2,18 +2,27 @@
 
 use App\Http\Controllers\Account;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Discovery;
 use App\Http\Controllers\Inventory;
+use App\Http\Controllers\Notifications;
 use App\Http\Controllers\Operations;
+use App\Http\Controllers\Relations;
 use App\Http\Controllers\Security;
 use App\Http\Controllers\Shop;
 use App\Http\Controllers\Showcase;
+use App\Http\Controllers\SystemSettings;
+use App\Http\Controllers\Transfer;
+use App\Http\Middleware\StoreHeaders;
 use App\Services\Finance;
 use App\Services\Fulfillment;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::post('/api/cinar', function (Request $r, Finance $finance) {
     $key = (string) config('services.cinar');
@@ -100,8 +109,6 @@ Route::middleware('auth')->group(function () {
 Route::get('/liste/{list}', [Account::class, 'listing']);
 Route::post('/liste/{list}/{id}', [Account::class, 'toggle'])->whereNumber('id');
 
-use App\Http\Controllers\Relations;
-
 Route::post('/talep', [Relations::class, 'start'])->middleware('throttle:4,5,contact');
 Route::match(['get', 'post'], '/talep/{token}', [Relations::class, 'view'])->where('token', '[0-9a-f]{64}')->middleware('throttle:25,1,inquiry');
 Route::view('/iletisim', 'contact');
@@ -113,8 +120,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/panel/yorum/{id}', [Relations::class, 'moderate']);
 });
 
-use App\Http\Controllers\Notifications;
-
 Route::middleware('auth')->group(function () {
     Route::get('/panel/bildirim', [Notifications::class, 'index']);
     Route::post('/panel/bildirim/{op}', [Notifications::class, 'save'])->middleware('throttle:12,1,settings');
@@ -122,19 +127,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/panel/hatirlat/{reference}', [Notifications::class, 'remind'])->middleware('throttle:5,1,reminders');
 });
 
-use App\Http\Controllers\Discovery;
-
 Route::get('/kategori/{slug}', [Discovery::class, 'category']);
 Route::get('/marka/{slug}', [Discovery::class, 'brand']);
 Route::get('/sitemap.xml', [Discovery::class, 'feed']);
 Route::get('/merchant.xml', [Discovery::class, 'feed']);
-
-use App\Http\Controllers\SystemSettings;
-use App\Http\Controllers\Transfer;
-use App\Http\Middleware\StoreHeaders;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
-use Illuminate\Session\Middleware\StartSession;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::middleware(['auth', 'throttle:10,1,transfer'])->group(function () {
     Route::match(['get', 'post'], '/panel/aktar', [Transfer::class, 'preview']);
@@ -148,11 +144,29 @@ Route::post('/panel/fatura/{id}', [Shop::class, 'invoice'])->middleware(['auth',
 Route::post('/panel/yetki', [Security::class, 'permissions'])->middleware(['auth', 'throttle:6,1,permissions']);
 
 Route::match(['get', 'post'], '/panel/sistem', [SystemSettings::class, 'handle'])->middleware(['auth', 'throttle:15,1,system']);
+
+Route::match(['get', 'post'], '/panel/pazarlama', [Notifications::class, 'marketing'])->middleware(['auth', 'throttle:6,1,marketing']);
+
+Route::match(['get', 'post'], '/panel/manuel', [Shop::class, 'draft'])->middleware(['auth', 'throttle:10,1,draft']);
+Route::match(['get', 'post'], '/taslak/{token}', [Shop::class, 'receive'])->where('token', '[0-9a-f]{64}')->middleware('throttle:8,1,receive');
+Route::post('/stok/{id}', function (Request $r, int $id) {
+    if (! $r->user()->hasVerifiedEmail()) {
+        return back()->withErrors(['email' => 'Önce e-posta adresinizi doğrulayın.']);
+    }
+    $product = DB::table('products')->where('active', true)->where('purchasable', true)->whereColumn('stock', '<', 'minimum')->where('id', $id)->firstOrFail();
+    $key = ['user_id' => $r->user()->id, 'product_id' => $product->id];
+    if ($r->boolean('cancel')) {
+        DB::table('stock_alerts')->where($key)->delete();
+    } else {
+        DB::table('stock_alerts')->updateOrInsert($key, ['created_at' => now(), 'sent_at' => null]);
+    }
+
+    return back()->with('ok', $r->boolean('cancel') ? 'Bildirim kaldırıldı.' : 'Ürün stokta olduğunda size e-posta göndereceğiz.');
+})->middleware(['auth', 'throttle:10,1,stock']);
+
 Route::fallback(function (Request $r) {
     $target = DB::table('redirects')->where('source', $r->path())->value('destination');
     abort_unless($target, 404);
 
     return redirect('/'.$target, 301);
 });
-
-Route::match(['get', 'post'], '/panel/pazarlama', [Notifications::class, 'marketing'])->middleware(['auth', 'throttle:6,1,marketing']);

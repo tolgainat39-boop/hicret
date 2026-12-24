@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\StockNotice;
 use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -94,5 +95,28 @@ class CommerceTest extends TestCase
         $this->post('/siparis', ['phone' => '905551234567', 'customer' => 'Test', 'email' => $buyer->email, 'invoice' => 'Bireysel', 'city' => 'Tokat', 'district' => 'Merkez', 'postal' => '60100', 'neighborhood' => 'Test', 'checkout_id' => session('checkout_id'), 'address' => 'Test', 'accepted' => '1'])->assertSessionDoesntHaveErrors();
         $this->assertDatabaseHas('orders', ['total' => 21000]);
         $this->post($url, ['decision' => 'accept'])->assertStatus(409);
+    }
+
+    public function test_manual_draft_weight_delivery_and_stock_subscription()
+    {
+        $admin = User::factory()->create(['role' => 'Süper Yönetici']);
+        $this->actingAs($admin);
+        DB::table('products')->where('id', 1)->update(['kg' => '2.100', 'surcharge' => 500]);
+        $this->get('/panel/manuel')->assertOk();
+        $this->post('/panel/manuel', ['email' => 'buyer@example.org', 'items' => 'test1=2', 'password' => 'password'])->assertSessionHas('draftUrl');
+        $url = session('draftUrl');
+        $this->post('/panel/isletme/shipping', ['name' => 'Taşıma', 'per_kg' => 10, 'city' => 'Tokat', 'fee' => 25, 'minimum' => 0])->assertSessionDoesntHaveErrors();
+        $this->post('/cikis');
+        $this->get($url)->assertOk();
+        $this->post($url, ['email' => 'wrong@example.org'])->assertSessionHasErrors('cart');
+        $this->post($url, ['email' => 'buyer@example.org'])->assertRedirect('/sepet');
+        $this->post('/sepet/secim', ['shipping' => 1])->assertRedirect();
+        $this->get('/sepet')->assertViewHas('fee', 8500)->assertViewHas('total', 28500);
+        DB::table('products')->where('id', 2)->update(['stock' => 0]);
+        $this->actingAs(User::factory()->create())->post('/stok/2')->assertRedirect();
+        $this->assertDatabaseHas('stock_alerts', ['product_id' => 2, 'sent_at' => null]);
+        DB::table('products')->where('id', 2)->update(['stock' => 1]);
+        (new StockNotice(1))->handle();
+        $this->assertNotNull(DB::table('stock_alerts')->value('sent_at'));
     }
 }
