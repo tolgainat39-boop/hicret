@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Checkout;
 use App\Services\Finance;
+use App\Services\Fulfillment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -74,39 +77,106 @@ class Shop
             $total += $qty * $p->price;
         }
 
-        return compact('items', 'total');
+        $coupon = session('coupon');
+        $shipping = (int) session('shipping', 0);
+        $fee = $discount = 0;
+        $warnings = [];
+        $method = 'Depodan teslim';
+        if ($shipping) {
+            $q = DB::table('shipping')->where('active', true)->where('minimum', '<=', $total);
+            $m = ($lock ? $q->lockForUpdate() : $q)->find($shipping);
+            if (! $m) {
+                $warnings[] = 'Teslimat yöntemi uygun değil.';
+            } else {
+                $fee = $m->fee;
+                $method = $m->name;
+            }
+        }
+        if ($coupon) {
+            $q = DB::table('coupons')->where('code', $coupon)->where('remaining', '>', 0)->where('active', true)->where('minimum', '<=', $total)->where('starts', '<=', today()->toDateString())->where('ends', '>=', today()->toDateString());
+            $c = ($lock ? $q->lockForUpdate() : $q)->first();
+            if (! $c) {
+                $warnings[] = 'Kupon geçersiz veya bu sepete uygun değil.';
+            } else {
+                $discount = match ($c->type) {
+                    'Yüzde' => intdiv($total * $c->amount, 100),
+                    'Kargo' => $fee,
+                    default => min($total, $c->amount)
+                };
+            }
+        }
+        $subtotal = $total;
+        $total = $subtotal + $fee - $discount;
+        $q = DB::table('pages')->whereIn('slug', ['mesafeli-satis', 'on-bilgilendirme'])->where('published', true)->orderBy('id');
+        $terms = ($lock ? $q->lockForUpdate() : $q)->get(['title', 'body', 'slug'])->all();
+        if (count($terms) !== 2) {
+            $warnings[] = 'Satış sözleşmesi ve ön bilgilendirme yayımlandıktan sonra sipariş alınacaktır.';
+        }
+
+        return compact('items', 'subtotal', 'total', 'fee', 'discount', 'coupon', 'method', 'shipping', 'warnings', 'terms');
+    }
+
+    public function options(Request $r)
+    {
+        $v = $r->validate(['coupon' => 'nullable|string|max:40', 'shipping' => 'required|integer|min:0']);
+        session(['coupon' => strtoupper($v['coupon'] ?? ''), 'shipping' => (int) $v['shipping']]);
+
+        return redirect('/sepet');
     }
 
     public function cart()
     {
         $summary = $this->summary();
-        session(['review' => hash('sha256', json_encode($summary))]);
+        $review = hash('sha256', json_encode($summary));
+        if (session('review') !== $review || ! session('checkout_id')) {
+            session(['review' => $review, 'checkout_id' => bin2hex(random_bytes(24))]);
+        }
 
-        return view('cart', $summary);
+        return view('cart', $summary + ['cities' => Checkout::cities(), 'methods' => DB::table('shipping')->where('active', true)->get()]);
     }
 
-    public function order(Request $r)
+    public function order(Checkout $r)
     {
-        $data = $r->validate(['customer' => 'required|string|max:120', 'email' => 'required|email|max:150', 'phone' => 'required|string|max:25', 'address' => 'required|string|max:1000']);
-        $r->validate(['accepted' => 'accepted']);
+        $data = $r->validated();
         $token = bin2hex(random_bytes(32));
-        DB::transaction(function () use ($data, $token) {
+        DB::transaction(function () use ($data, $token, $r) {
             $s = DB::table('settings')->lockForUpdate()->find(1);
+            if (! hash_equals((string) session('checkout_id'), $data['checkout_id']) || DB::table('orders')->where('checkout_id', $data['checkout_id'])->exists()) {
+                throw ValidationException::withMessages(['cart' => 'Sipariş zaten alındı veya sepet yenilendi.']);
+            }
             $summary = $this->summary(true);
             if (! $s->bank_id || ! DB::table('banks')->where('approved', true)->find($s->bank_id)) {
                 throw ValidationException::withMessages(['bank' => 'Ödeme hesabı henüz aktif değil.']);
             }
-            if (! $summary['items'] || session('review') !== hash('sha256', json_encode($summary))) {
-                throw ValidationException::withMessages(['cart' => 'Sepet değişti. Yeniden kontrol edin.']);
+            if (! $summary['items'] || $summary['warnings'] || session('review') !== hash('sha256', json_encode($summary))) {
+                throw ValidationException::withMessages(['cart' => 'Sepet veya satış koşulları değişti. Yeniden kontrol edin.']);
             }
-            foreach ($summary['items'] as $i) {
-                DB::table('products')->where('id', $i['id'])->decrement('stock', $i['qty']);
+            $base = ['customer', 'phone', 'email', 'address', 'checkout_id'];
+            if ($r->user() && $r->user()->email !== $data['email']) {
+                throw ValidationException::withMessages(['email' => 'Hesabınızdaki e-posta adresini kullanın.']);
             }
-            DB::table('orders')->insert($data + ['token' => hash('sha256', $token), 'bank_id' => $s->bank_id, 'items' => json_encode($summary['items']), 'total' => $summary['total'], 'created_at' => now(), 'updated_at' => now()]);
-        });
-        session()->forget(['cart', 'review']);
+            $details = Arr::except($data, $base) + Arr::only($summary, ['method', 'terms']);
+            if ($summary['coupon']) {
+                DB::table('coupons')->where('code', $summary['coupon'])->decrement('remaining');
+            }
+            $id = DB::table('orders')->insertGetId(Arr::only($data, $base) + Arr::only($summary, ['fee', 'discount', 'total', 'coupon']) + [
+                'user_id' => $r->user()?->id, 'details' => json_encode($details), 'token' => hash('sha256', $token), 'access' => encrypt($token), 'bank_id' => $s->bank_id, 'items' => json_encode($summary['items']), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            Fulfillment::move($id, $summary['items'], -1, 'Sipariş rezervasyonu');
+            Fulfillment::record($id, null, 'Ödeme Bekleniyor');
+        }, 3);
+        session()->forget(['cart', 'review', 'coupon', 'shipping', 'checkout_id']);
 
         return redirect('/siparis/'.$token);
+    }
+
+    public function deliver(Request $r, int $id)
+    {
+        abort_unless(in_array($r->user()->role, ['Süper Yönetici', 'Sipariş Yetkilisi'], true), 403);
+        $fields = $r->validate(['delivery' => 'required|string', 'carrier' => 'required_if:delivery,Kargoya Verildi|nullable|string|max:100', 'tracking' => 'required_if:delivery,Kargoya Verildi|nullable|string|max:100', 'note' => 'nullable|string|max:500', 'password' => 'required|current_password']);
+        Fulfillment::advance($id, $fields, $r->user()->id);
+
+        return back()->with('ok', 'Sipariş güncellendi.');
     }
 
     public function track(Request $r, string $token)
@@ -117,17 +187,32 @@ class Shop
             $r->validate(['receipt' => 'required|file|mimes:pdf,jpg,jpeg,png,webp|max:8192']);
             $path = $r->file('receipt')->store('receipts', 'local');
             abort_unless($path, 500);
-            $updated = DB::table('orders')->where('id', $o->id)->whereIn('status', ['Ödeme Bekleniyor', 'Ödeme Reddedildi'])->update(['receipt' => $path, 'status' => 'Dekont Yüklendi', 'updated_at' => now(), 'reason' => null]);
-            if (! $updated) {
-                \Storage::disk('local')->delete($path);
-                abort(409);
+            try {
+                DB::transaction(function () use ($o, $path) {
+                    $current = DB::table('orders')->lockForUpdate()->find($o->id);
+                    abort_unless($current->delivery === 'Beklemede' && in_array($current->status, ['Ödeme Bekleniyor', 'Ödeme Reddedildi']), 409);
+                    DB::table('orders')->where('id', $o->id)->update(['receipt' => $path, 'status' => 'Dekont Yüklendi', 'updated_at' => now(), 'reason' => null]);
+                    Fulfillment::record($o->id, $current->status, 'Dekont Yüklendi');
+                });
+            } catch (\Throwable $e) {
+                if (! DB::table('orders')->where('receipt', $path)->exists()) {
+                    \Storage::disk('local')->delete($path);
+                }
+                throw $e;
             }
 
-            return back();
+            return redirect('/siparis/'.$token)->with('ok', 'Dekont yüklendi. Banka doğrulaması bekleniyor.');
+
         }
+        if ($r->has('download')) {
+            abort_unless($o->receipt, 404);
+
+            return \Storage::disk('local')->download($o->receipt, null, ['Cache-Control' => 'private, no-store']);
+        }
+        $events = DB::table('order_events')->where('order_id', $o->id)->orderBy('id')->get();
         $bank = DB::table('banks')->where('approved', true)->find($o->bank_id);
 
-        return response()->view('track', compact('o', 'bank'))->withHeaders(['Cache-Control' => 'private, no-store', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex']);
+        return response()->view('track', compact('o', 'bank', 'events'))->withHeaders(['Cache-Control' => 'private, no-store', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex']);
     }
 
     public function product(Request $r)
@@ -156,6 +241,7 @@ class Shop
         DB::transaction(function () use ($r, $id) {
             $status = $r->decision === 'approve' ? 'Ödeme Onaylandı' : 'Ödeme Reddedildi';
             abort_unless(DB::table('orders')->where('id', $id)->where('status', 'Dekont Yüklendi')->update(['status' => $status, 'reason' => $r->reason, 'updated_at' => now()]), 409);
+            Fulfillment::record($id,'Dekont Yüklendi',$status,$r->user()->id,$r->reason);
             Finance::audit($r->user()->id,"Sipariş #$id · $status");
         });
 

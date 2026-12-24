@@ -3,3 +3,5 @@
 Panelde yetkililerin numaralarını ülke koduyla başında + olmadan girin. Grup üyeleri bot hariç tamamıyla yetkili olmalı. Yetkili kişi !hicret grup komutunu gönderir. Kimliği panelde kaydedin ve 15 saniye sonra !hicret durum komutuyla sınayın. Banka hesabının firmaya ait olduğunu kontrol edip parolanızla ekleyin. Grupta yalnız IBAN gönderin. Botun mesajına 5 dakika içinde Onay yazarak yanıt verin. AVN gibi talebi açan kişi de onaylayabilir. Her yeni geçerli talep öncekini kapatır. Bot anahtarı ve WhatsApp oturumu finans yetkisi taşır.
 
 Mevcut siparişin hesap kimliği değişmez. İzni kaldırılan hesap gizlenir. Dekont yalnızca inceleme başlatır. Banka hareketini kontrol eden yetkili parolasıyla onay veya ret verir.
+
+İki yasal metin de firma tarafından hazırlanıp yayımlandığında sepet siparişe açılır. Fiyatlar, kupon, kargo ve metinler transaction içinde tekrar doğrulanır. Ödeme onayından sonra hazırlık ve teslimat ilerletilir. Bekleyen siparişin iptali veya iade tamamlanması stoğu geri verir. Bildirim için SMTP ve queue worker kurun. Log sürücüsünde sipariş e-postası gönderilmez.

@@ -56,6 +56,6 @@ class AdminController
             }
         });
 
-        return back()->with('ok','Kaydedildi. Bekleyen IBAN talepleri kapatıldı.');
+        return back()->with('ok', 'Kaydedildi. Bekleyen IBAN talepleri kapatıldı.');
     }
 }

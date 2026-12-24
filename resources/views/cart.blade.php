@@ -7,9 +7,32 @@
 @empty<p class="my-4">Sepetiniz boş.</p>@endforelse
 <a href="/katalog" class="underline">Alışverişe devam et</a>
 @if($items)
-<h2>KDV dahil toplam {{number_format($total/100,2,',','.')}} ₺</h2>
-<form action="/siparis" method="post">@csrf
-<input name="customer" placeholder="Ad soyad" required><input name="email" type="email" placeholder="E-posta" required><input name="phone" placeholder="Telefon" required><textarea name="address" placeholder="Fatura adresi" required></textarea>
-<label><input type="checkbox" name="accepted" required> Sipariş özetini ve depodan teslim almayı onaylıyorum.</label><button>Sipariş oluştur</button></form>
+<article><form method="post" action="/sepet/secim">@csrf
+<label>Teslimat <select name="shipping"><option value="0">Depodan teslim · Ücretsiz</option>
+@foreach($methods as $m)<option value="{{$m->id}}" @selected($shipping==$m->id)>{{$m->name}} · {{number_format($m->fee/100,2,',','.')}} ₺ (Alt sınır {{$m->minimum/100}} ₺)</option>@endforeach
+</select></label><label>Kupon <input name="coupon" value="{{$coupon}}"></label><button>Uygula</button></form>
+@foreach(['Ara toplam'=>$subtotal,'Teslimat'=>$fee,'İndirim'=>-$discount,'KDV dahil toplam'=>$total] as $k=>$v)
+<p class="flex justify-between py-2 border-b border-gray-200">{{$k}}<b>{{number_format($v/100,2,',','.')}} ₺</b></p>
+@endforeach</article>
+@foreach($warnings as $w)<p class="text-red-700">{{$w}}</p>@endforeach
+@if(!$warnings)
+<article><h2>Teslimat ve fatura bilgileri</h2>
+<form action="/siparis" method="post" class="grid md:grid-cols-2" x-data="{cities:@js($cities),city:@js(old('city','')),invoice:@js(old('invoice','Bireysel'))}">@csrf
+<input type="hidden" name="checkout_id" value="{{session('checkout_id')}}">
+@foreach(['customer'=>'Ad soyad','email'=>'E-posta','phone'=>'Telefon','neighborhood'=>'Mahalle','address'=>'Açık adres','postal'=>'Posta kodu'] as $k=>$title)
+<label class="grid">{{$title}}<input name="{{$k}}" required value="{{old($k,$k==='email'?auth()->user()?->email:($k==='customer'?auth()->user()?->name:''))}}"></label>
+@endforeach
+<label class="grid">İl<select required name="city" x-model="city"><option value="">Seçiniz</option>@foreach(array_keys($cities) as $city)<option>{{$city}}</option>@endforeach</select></label>
+<label class="grid">İlçe<select name="district" required><option value="">Seçiniz</option><template x-for="d in cities[city]||[]"><option x-text="d" :value="d"></option></template></select></label>
+<label class="grid">Fatura türü<select name="invoice" x-model="invoice"><option>Bireysel</option><option>Kurumsal</option></select></label>
+@foreach(['business'=>'Firma unvanı','tax_office'=>'Vergi dairesi','tax_no'=>'Vergi numarası'] as $k=>$title)
+<label x-cloak x-show="invoice==='Kurumsal'" class="grid">{{$title}}<input name="{{$k}}" value="{{old($k)}}" :required="invoice==='Kurumsal'"></label>
+@endforeach
+<label class="grid">Fatura adresi (farklıysa veya kurumsal)<textarea name="billing" :required="invoice==='Kurumsal'">{{old('billing')}}</textarea></label>
+<label class="grid">Sipariş notu<textarea name="note">{{old('note')}}</textarea></label>
+@foreach($terms as $term)<details class="md:col-span-2"><summary class="cursor-pointer underline">{{$term->title}}</summary><p class="whitespace-pre-line">{{$term->body}}</p></details>@endforeach
+<label><input type="checkbox" name="accepted" required> Ön bilgilendirmeyi okudum, mesafeli satış sözleşmesini ve sipariş özetini kabul ediyorum.</label>
+<button>Ödeme yükümlülüğüyle sipariş ver</button></form></article>
+@endif
 @endif</div>
 @endsection

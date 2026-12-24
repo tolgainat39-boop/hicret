@@ -1,0 +1,26 @@
+@extends('layout')
+@section('content')
+<div class="wrap py-8"><a href="/panel">← Yönetim</a><h1>Mağaza işlemleri</h1>
+<div class="grid md:grid-cols-3 gap-4">
+@foreach(['Onaylı satışlar (₺)'=>number_format($sales/100,2,',','.'),'Ödeme bekleyen'=>$waiting,'Yeni dekontlar'=>$pending] as $k=>$value)<article>{{$k}}<h2>{{$value}}</h2></article>@endforeach</div>
+<h2>Kargo yöntemleri</h2>
+<article><form method="post" action="/panel/isletme/shipping">@csrf<label>Yöntem <input name="name" required></label><label>Ücret (₺) <input type="number" min="0" step=".01" name="fee" required></label><label>Alt sınır (₺) <input type="number" min="0" name="minimum" value="0"></label><button>Ekle</button></form></article>
+@foreach($shipping as $m)<article>{{$m->name}} · {{$m->fee/100}} ₺ @include('toggle',['type'=>'shipping','record'=>$m])</article>@endforeach
+<h2>Kuponlar</h2><article>
+<form action="/panel/isletme/coupons" method="post">@csrf
+<label>Kod <input name="code" required></label><label>İndirim <select name="type"><option>Yüzde</option><option>Sabit</option><option value="Kargo">Ücretsiz kargo</option></select></label>
+@foreach(['amount'=>'Değer (% veya ₺)','minimum'=>'Alt sınır (₺)','remaining'=>'Kullanım hakkı','starts'=>'Başlangıç','ends'=>'Bitiş'] as $k=>$label)<label class="grid">{{$label}}<input name="{{$k}}" type="{{in_array($k,['starts','ends'])?'date':'number'}}" required></label>@endforeach<button>Kupon oluştur</button></form></article>
+@foreach($coupons as $c)<article>{{$c->code}} · {{$c->type}} · {{$c->starts}} – {{$c->ends}} · Kalan {{$c->remaining}} @include('toggle',['type'=>'coupons','record'=>$c])</article>@endforeach
+{{$coupons->links()}}
+<h2>Kurumsal sayfalar ve rehberler</h2>
+<p>Satış sözleşmesi ve ön bilgilendirme firma kontrolünden geçip yayımlanana kadar sipariş alınmaz.</p>
+@foreach($pages->push(null) as $p)
+<article><details><summary class="cursor-pointer font-bold">{{$p?->title??'Yeni içerik'}} · {{$p?->published?'Yayında':'Taslak'}}</summary>
+<form class="mt-4" action="/panel/isletme/pages" method="post">@csrf
+@if($p)<input type="hidden" name="id" value="{{$p->id}}">@endif
+<input name="title" required placeholder="Başlık" value="{{$p?->title}}">
+<textarea name="body" class="w-full" rows="12" required>{{$p?->body}}</textarea>
+<label><input type="checkbox" name="published" value="1" @checked($p?->published)> İnceledim, yayımla</label><button>Kaydet</button>
+@if($p?->published)<a href="/bilgi/{{$p->slug}}">Görüntüle</a>@endif</form></details></article>
+@endforeach</div>
+@endsection

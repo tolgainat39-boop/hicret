@@ -85,6 +85,7 @@ class FinanceTest extends TestCase
     public function test_order()
     {
         Storage::fake('local');
+        DB::table('pages')->whereIn('slug', ['mesafeli-satis', 'on-bilgilendirme'])->update(['published' => true, 'body' => 'Test']);
         $this->bot('onay', $this->requestCode());
         DB::table('products')->insert(['name' => 'Test', 'brand' => 'Test', 'sku' => 'test', 'price' => 12000, 'stock' => 2, 'vat' => 20, 'category_id' => 1, 'photo' => 'test.jpg', 'description' => 'test', 'slug' => 'test']);
         $this->get('/katalog')->assertOk();
@@ -92,7 +93,7 @@ class FinanceTest extends TestCase
         $this->post('/sepet', ['id' => 1, 'qty' => 3])->assertSessionHasErrors('qty');
         $this->post('/sepet', ['id' => 1, 'qty' => 2])->assertRedirect('/sepet');
         $this->get('/sepet')->assertOk();
-        $response = $this->post('/siparis', ['customer' => 'Test', 'email' => 'test@example.org', 'phone' => '0000', 'address' => 'test', 'accepted' => '1', 'price' => 1]);
+        $response = $this->post('/siparis', ['customer' => 'Test', 'email' => 'test@example.org', 'phone' => '905551234567', 'invoice' => 'Bireysel', 'city' => 'Tokat', 'district' => 'Merkez', 'postal' => '60100', 'neighborhood' => 'Test', 'checkout_id' => session('checkout_id'), 'address' => 'test', 'accepted' => '1', 'price' => 1]);
         $response->assertRedirect();
         $url = $response->headers->get('Location');
         $this->assertDatabaseHas('orders', ['total' => 24000, 'bank_id' => 1]);
@@ -107,5 +108,16 @@ class FinanceTest extends TestCase
         $this->actingAs($this->admin)->get('/panel/dekont/1')->assertOk();
         $this->post('/panel/dekont/1', ['decision' => 'approve', 'password' => 'password'])->assertRedirect();
         $this->assertDatabaseHas('orders', ['status' => 'Ödeme Onaylandı']);
+        $this->get('/panel/isletme')->assertOk();
+        $this->get('/panel')->assertOk();
+        foreach (['Sipariş Hazırlanıyor', 'Kargoya Verildi', 'Teslim Edildi'] as $state) {
+            $this->post('/panel/siparis/1', ['delivery' => $state, 'password' => 'password', 'tracking' => '123', 'carrier' => 'Test'])->assertRedirect();
+            $this->assertDatabaseHas('orders', ['delivery' => $state]);
+        }
+        $this->post($url.'/iade', ['note' => 'Test'])->assertRedirect();
+        $this->post('/panel/siparis/1', ['delivery' => 'İade Edildi', 'password' => 'password'])->assertRedirect();
+        $this->post('/panel/siparis/1', ['delivery' => 'İade Edildi', 'password' => 'password'])->assertStatus(409);
+        $this->assertDatabaseHas('products', ['stock' => 2]);
+        $this->assertDatabaseCount('order_events', 8);
     }
 }

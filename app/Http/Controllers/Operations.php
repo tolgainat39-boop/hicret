@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\Finance;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class Operations
+{
+    public function index(Request $r)
+    {
+        abort_unless($r->user()->role === 'Süper Yönetici', 403);
+
+        return view('operations', [
+            'pages' => DB::table('pages')->orderBy('title')->get(),
+            'coupons' => DB::table('coupons')->latest('id')->paginate(30),
+            'shipping' => DB::table('shipping')->get(),
+            'sales' => DB::table('orders')->where('status', 'Ödeme Onaylandı')->whereNotIn('delivery', ['İade Edildi', 'İptal Edildi'])->sum('total'),
+            'pending' => DB::table('orders')->where('status', 'Dekont Yüklendi')->count(),
+            'waiting' => DB::table('orders')->where('delivery', 'Beklemede')->where('status', 'Ödeme Bekleniyor')->count(),
+        ]);
+    }
+
+    public function store(Request $r, string $type)
+    {
+        abort_unless($r->user()->role === 'Süper Yönetici', 403);
+        $data = match ($type) {
+            'coupons' => $r->validate(['code' => 'required|alpha_dash:ascii|max:40|unique:coupons', 'type' => 'required|in:Yüzde,Sabit,Kargo', 'amount' => 'required|integer|min:0|max:'.($r->type === 'Yüzde' ? 100 : 9999999), 'minimum' => 'required|integer|min:0|max:99999999', 'remaining' => 'required|integer|min:1|max:1000000', 'starts' => 'required|date', 'ends' => 'required|date|after_or_equal:starts']),
+            'shipping' => $r->validate(['name' => 'required|string|max:120', 'fee' => 'required|decimal:0,2|min:0|max:9999999', 'minimum' => 'required|integer|min:0|max:99999999']),
+            'pages' => $r->validate(['title' => 'required|string|max:160', 'body' => 'required|string|max:50000', 'id' => 'nullable|integer|exists:pages,id']),
+            default => abort(404)
+        };
+        if ($type === 'coupons') {
+            $data['code'] = strtoupper($data['code']);
+            if ($data['type'] === 'Sabit') {
+                $data['amount'] *= 100;
+            }
+        }
+        if (isset($data['minimum'])) {
+            $data['minimum'] *= 100;
+        }
+        if ($type === 'shipping') {
+            $data['fee'] = bcmul($data['fee'], '100', 0);
+        }
+        DB::transaction(function () use ($r, $data, $type) {
+            if ($type === 'pages') {
+                $data['published'] = $r->boolean('published');
+                $data['updated_at'] = now();
+                if (! empty($data['id'])) {
+                    $id = $data['id'];
+                    unset($data['id']);
+                    DB::table('pages')->where('id', $id)->update($data);
+                } else {
+                    $id = DB::table('pages')->insertGetId($data + ['slug' => Str::slug($data['title']).'-'.Str::lower(Str::random(6)), 'created_at' => now()]);
+                }
+            } else {
+                $id = DB::table($type)->insertGetId($data);
+            }
+            Finance::audit($r->user()->id, "Kaydedildi $type #$id");
+        });
+
+        return back()->with('ok', 'Kaydedildi.');
+    }
+
+    public function toggle(Request $r, string $type, int $id)
+    {
+        abort_unless($r->user()->role === 'Süper Yönetici' && in_array($type, ['shipping', 'coupons'], true), 403);
+        DB::table($type)->where('id', $id)->update(['active' => $r->boolean('active')]);
+        Finance::audit($r->user()->id, "Durum değişti $type #$id");
+
+        return back();
+    }
+}
