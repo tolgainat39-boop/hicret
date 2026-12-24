@@ -4,8 +4,14 @@ const path = require('node:path')
 const attached = new WeakSet()
 
 module.exports = function attachHicret(client) {
-  const endpoint = new URL('/api/cinar', process.env.HICRET_URL)
-  if (endpoint.protocol !== 'https:') throw Error('HTTPS gerekli')
+  let endpoint
+  try {
+    endpoint = new URL('/api/cinar', process.env.HICRET_URL)
+    if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password) throw Error()
+  } catch {
+    console.warn('[Hicret] HTTPS bağlantısı yapılandırılmadı. Hicret dinleyicisi kapalı.')
+    return
+  }
   if (attached.has(client)) return
   attached.add(client)
   async function call(fields) {
@@ -13,7 +19,7 @@ module.exports = function attachHicret(client) {
     if (key.length < 32) throw Error('key')
     const response = await fetch(endpoint, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
-      headers: {'User-Agent':'Hicret-Cinar/1.0', Authorization: 'Bearer ' + key},
+      headers: {Accept:'application/json','User-Agent':'Hicret-Cinar/1.0', Authorization: 'Bearer ' + key},
       body: new URLSearchParams(fields)
     })
     if (!response.ok) throw Error('api')

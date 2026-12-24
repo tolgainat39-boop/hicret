@@ -1,5 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>@yield('title',$company->title) | {{$company->title}}</title>
+@if($company->verification)<meta name="google-site-verification" content="{{$company->verification}}">@endif
 @yield('meta')
 @if(request()->is('/'))
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'Organization','name'=>$company->company,'url'=>url('/'),'address'=>$company->address],JSON_HEX_TAG|JSON_UNESCAPED_UNICODE) !!}</script>
@@ -9,7 +10,19 @@
 @else<meta name="robots" content="noindex,follow">@endif
 <link rel="icon"  href="{{$company->favicon?asset('storage/'.$company->favicon):'/mark.svg'}}" >
 @vite(['resources/css/app.css','resources/js/app.js'])</head>
+@php($panel=request()->is('panel','panel/*')&&auth()->check()&&auth()->user()->role!=='Müşteri')
 <body>
+@if($panel)
+<div class="dashboard" x-data="{menu:window.innerWidth>=1024}">
+@include('side')
+<div class="min-w-0 grow">
+<header class="bg-white flex flex-wrap gap-3 items-center border-b border-gray-200 px-5 py-3">
+<button aria-label="Menü" @click="menu=!menu">☰</button>
+<a href="/" class="font-bold">Mağazaya git →</a>
+<a href="/hesabim" class="ml-auto text-sm">{{auth()->user()->name}}</a>
+<form method="post" action="/cikis">@csrf<button>Çıkış</button></form>
+</header>
+@else
 <div class="bg-[#17212b] text-white text-xs"><div class="wrap py-2 flex gap-6 max-sm:hidden"><span>{{$company->slogan}}</span><a class="ml-auto" href="/takip">Sipariş takibi</a><a href="/iletisim">İletişim</a>@if($company->phone)<span>{{$company->phone}}</span>@endif</div></div>
 <header class="bg-white sticky top-0 z-10 border-b border-gray-200"><div class="wrap flex items-center gap-3 py-4 flex-wrap">
 <a href="/" class="brand"><picture>@if($company->mobile_logo)<source media="(max-width:740px)" srcset="/storage/{{$company->mobile_logo}}">@endif<img height="44" src="{{$company->logo?asset('storage/'.$company->logo):'/mark.svg'}}" alt="{{$company->logo?$company->title:''}}"></picture>@unless($company->logo)<b @class(['max-md:hidden'=>$company->mobile_logo])>{{$company->title}}</b>@endunless</a>
@@ -29,11 +42,13 @@
 @foreach($menu->whereNull('parent_id')->take(3) as $item)<a class="max-lg:hidden" href="/kategori/{{$item->slug}}">{{$item->name}}</a>@endforeach
 <a class="ml-auto" href="/liste/favorites">Favoriler</a><a href="/liste/compare">Karşılaştır</a><a href="{{auth()->check()?'/hesabim':'/giris'}}">Hesabım</a>@if(auth()->check()&&auth()->user()->role!=='Müşteri')<a href="/panel">Yönetim</a>@endif
 </nav></header>
+@endif
 <main class="min-h-[62vh]">
 @if($errors->any())<p class="wrap py-4 text-red-700">{{$errors->first()}}</p>@endif
 @if(session('ok'))<p class="wrap py-4 text-green-700">{{session('ok')}}</p>@endif
 @yield('content')
 </main>
+@if($panel)</div></div>@else
 <footer id="iletisim" class="mt-16 bg-[#17212b] text-white pb-16"><div class="wrap py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
 <div>@if($company->white_logo)<img class="max-h-16" src="/storage/{{$company->white_logo}}" alt="{{$company->title}}">@else<strong class="text-xl">{{$company->title}}</strong>@endif<p class="mt-4">{{$company->slogan}}</p></div>
 <div><h3>Ürünler</h3>@foreach($menu->whereNull('parent_id') as $item)<a class="block mt-3" href="/kategori/{{$item->slug}}">{{$item->name}}</a>@endforeach<a class="block mt-3" href="/katalog?sale=1">Kampanyalar</a></div>
@@ -41,4 +56,4 @@
 <div class="grid gap-3 content-start"><a href="/iletisim">İletişim ve destek</a><p>{{$company->address}}</p><p>{{$company->hours}}</p><p>{{$company->email}} {{$company->phone}}</p>@if($company->whatsapp)<a href="https://wa.me/{{$company->whatsapp}}">WhatsApp</a>@endif</div></div>
 <div class="wrap border-t border-slate-600 py-6 text-xs">© {{date('Y')}} {{$company->company}} · Vergi dairesi ve no {{$company->tax}} · MERSİS {{$company->mersis}}</div></footer>
 @if($company->mobile_nav)<nav class="mobile-bar md:hidden"><a href="/">Ana sayfa</a><a href="/katalog">Kategoriler</a><a href="/liste/favorites">Favoriler</a><a href="{{auth()->check()?'/hesabim':'/giris'}}">Hesabım</a><a href="/sepet">Sepet</a></nav>@endif
-</body></html>
+@endif</body></html>

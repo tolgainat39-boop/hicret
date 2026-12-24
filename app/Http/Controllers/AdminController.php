@@ -11,18 +11,36 @@ class AdminController
 {
     public function index(Request $r)
     {
-        if (in_array($r->user()->role, ['Yönetici', 'Müşteri Destek Yetkilisi'])) {
-            return redirect('/panel/talepler');
+        $u = $r->user();
+        $orders = DB::table('orders')->when($r->filled('status'), fn ($q) => $q->where('status', $r->string('status')->toString()))->when($r->filled('delivery'), fn ($q) => $q->where('delivery', $r->string('delivery')->toString()))->when($r->filled('number'), fn ($q) => $q->where('id', $r->integer('number')))->latest('id');
+        if (! $u->can('payment') && ! in_array($u->role, Finance::ROLES, true)) {
+            if ($u->can('shipping')) {
+                return view('dispatch', ['orders' => $orders->paginate(20)->withQueryString()]);
+            }
+            if ($u->can('inventory')) {
+                return redirect('/panel/katalog');
+            }
+            if ($u->can('tickets')) {
+                return redirect('/panel/talepler');
+            }
+            if ($u->can('coupons')) {
+                return redirect('/panel/isletme');
+            }
+            abort(403);
         }
-        if ($r->user()->role === 'Ürün Yetkilisi') {
-            return redirect('/panel/katalog');
-        }
-        if ($r->user()->role === 'Sipariş Yetkilisi') {
-            return view('dispatch', ['orders' => DB::table('orders')->latest('id')->paginate(20)]);
-        }
-        abort_unless(in_array($r->user()->role, Finance::ROLES, true), 403);
+        $finance = in_array($u->role, Finance::ROLES, true);
 
-        return view('panel', ['orders' => DB::table('orders')->latest('id')->paginate(20, ['*'], 'orders'), 'categories' => DB::table('categories')->get(), 'settings' => DB::table('settings')->find(1), 'banks' => DB::table('banks')->get(), 'logs' => DB::table('audit')->latest('id')->paginate(25), 'users' => DB::table('users')->whereIn('role', Finance::ROLES)->get()]);
+        return view('panel', [
+            'orders' => $u->can('payment') ? $orders->paginate(20, ['*'], 'orders')->withQueryString() : null,
+            'settings' => DB::table('settings')->find(1),
+            'banks' => $finance ? DB::table('banks')->get() : collect(),
+            'logs' => $finance ? DB::table('audit')->latest('id')->paginate(25) : null,
+            'users' => DB::table('users')->whereIn('role', Finance::ROLES)->get(),
+            'income' => DB::table('orders')->whereDate('created_at', today())->where('status', 'Ödeme Onaylandı')->where('delivery', '!=', 'İade Edildi')->sum('total'),
+            'payments' => DB::table('orders')->whereIn('status', ['Ödeme İnceleniyor', 'Dekont Yüklendi'])->count(),
+            'open' => DB::table('orders')->where('status', 'Ödeme Bekleniyor')->where('delivery', 'Beklemede')->count(),
+            'critical' => DB::table('products')->where('active', true)->whereColumn('stock', '<=', 'threshold')->count(),
+        ]);
     }
 
     public function save(Request $r)

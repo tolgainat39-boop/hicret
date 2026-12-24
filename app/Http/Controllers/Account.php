@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Checkout;
 use App\Models\User;
 use App\Services\Communications;
 use Illuminate\Auth\Events\PasswordReset;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class Account
 {
@@ -40,7 +42,7 @@ class Account
     {
         $orders = DB::table('orders')->where('user_id', $r->user()->id)->latest('id')->paginate(20);
 
-        return response()->view('account', compact('orders') + ['inquiries' => DB::table('inquiries')->where('user_id', $r->user()->id)->latest('id')->limit(50)->get()])->header('Cache-Control', 'private, no-store');
+        return response()->view('account', compact('orders') + ['addresses' => DB::table('addresses')->where('user_id', $r->user()->id)->get(), 'inquiries' => DB::table('inquiries')->where('user_id', $r->user()->id)->latest('id')->limit(50)->get()])->header('Cache-Control', 'private, no-store');
     }
 
     public function update(Request $r)
@@ -132,5 +134,28 @@ class Account
         $products = DB::table('products')->where('active', true)->whereIn('id', $this->ids($list))->get();
 
         return view('listing', compact('products', 'list'));
+    }
+
+    public function address(Request $r, ?int $id = null)
+    {
+        $q = DB::table('addresses')->where('user_id', $r->user()->id);
+        if ($id) {
+            $q->where('id', $id)->firstOrFail();
+        }
+        if ($r->isMethod('delete')) {
+            abort_unless($id, 404);
+            $q->delete();
+
+            return redirect('/hesabim');
+        }
+        $cities = Checkout::cities();
+        $data = $r->validate(['label' => 'required|string|max:80', 'city' => ['required', 'string', Rule::in(array_keys($cities))], 'district' => ['required', 'string', Rule::in($cities[(string) $r->string('city')] ?? [])], 'postal' => 'required|digits:5', 'phone' => ['required', 'string', 'regex:/^\+?[0-9]{10,15}$/D'], 'neighborhood' => 'required|string|max:150', 'address' => 'required|string|max:1000']);
+        if ($id) {
+            $q->update($data + ['updated_at' => now()]);
+        } else {
+            $q->insert($data + ['user_id' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        return redirect('/hesabim')->with('ok', 'Adres kaydedildi.');
     }
 }

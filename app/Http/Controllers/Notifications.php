@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\Outreach;
 use App\Services\Finance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -99,8 +100,52 @@ class Notifications
         abort_unless($buyer, 403);
         abort_unless(DB::table('baskets')->where('reference', $reference)->whereNull('reminded')->where('updated_at', $cart->updated_at)->update(['reminded' => now()]), 409);
         Mail::raw('Sepetinizi aynı cihazdan inceleyebilirsiniz. '.url('/sepet').' İletişim tercihleriniz için '.url('/hesabim'), fn ($m) => $m->to($buyer->email)->subject('Sepet hatırlatması'));
-        Finance::audit($r->user()->id,"Sepet hatırlatması #$buyer->id");
+        Finance::audit($r->user()->id, "Sepet hatırlatması #$buyer->id");
 
-        return back()->with('ok','Hatırlatma gönderildi.');
+        return back()->with('ok', 'Hatırlatma gönderildi.');
+    }
+
+    public function marketing(Request $r)
+    {
+        $this->check($r);
+        if ($r->isMethod('get')) {
+            return view('marketing', [
+                'campaigns' => DB::table('campaigns')->latest('id')->paginate(20),
+                'count' => DB::table('users')->whereNotNull('email_verified_at')->whereNotNull('marketing_consent')->count(),
+                'hours' => DB::table('settings')->value('reminder_hours'),
+            ]);
+        }
+        $r->validate(['password' => 'required|current_password', 'action' => 'required|in:draft,send,remind,schedule']);
+        if ($r->action === 'draft') {
+            $data = $r->validate(['subject' => ['required', 'string', 'max:140', 'not_regex:/[\r\n]/'], 'message' => 'required|string|max:5000']);
+            DB::table('campaigns')->insert($data + ['created_at' => now()]);
+
+            return back()->with('ok', 'Taslak kaydedildi. Göndermeden önce metni kontrol edin.');
+        }
+        if ($r->action === 'schedule') {
+            $r->validate(['hours' => 'nullable|integer|min:1|max:720']);
+            DB::table('settings')->update(['reminder_hours' => $r->hours]);
+        } else {
+            if (config('mail.default') !== 'smtp' && ! DB::table('settings')->value('smtp')) {
+                return back()->withErrors(['smtp' => 'SMTP yapılandırılmadı.']);
+            }
+            if ($r->action === 'send') {
+                $id = $r->integer('id');
+                abort_unless(DB::table('campaigns')->where('id', $id)->whereNull('sent_at')->update(['sent_at' => now()]), 409);
+                DB::table('users')->whereNotNull('marketing_consent')->whereNotNull('email_verified_at')->select('id')->chunkById(100, function ($users) use ($id) {
+                    foreach ($users as $u) {
+                        Outreach::dispatch($u->id, 'campaign', $id);
+                    }
+                });
+            } elseif ($r->filled('id')) {
+                $order = DB::table('orders')->where('id', $r->integer('id'))->whereNotNull('user_id')->firstOrFail();
+                Outreach::dispatch($order->user_id, 'order', $order->id);
+            } else {
+                Outreach::awaiting(1);
+            }
+        }
+        Finance::audit($r->user()->id, 'Pazarlama · '.$r->action);
+
+        return back()->with('ok', $r->action === 'schedule' ? 'Hatırlatma ayarları güncellendi.' : 'Gönderim kuyruğa alındı.');
     }
 }

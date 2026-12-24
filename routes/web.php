@@ -20,7 +20,12 @@ Route::post('/api/cinar', function (Request $r, Finance $finance) {
     abort_unless(strlen($key) >= 32 && hash_equals($key, (string) $r->bearerToken()), 403);
 
     return response()->json($finance->command($r->validate(['action' => 'required|string', 'phone' => 'sometimes|string', 'members' => 'sometimes|string|max:4096', 'group' => 'sometimes|string', 'arg' => 'sometimes|nullable|string|max:100'])))->header('Cache-Control', 'no-store');
-})->middleware('throttle:60,1,bot');
+})->withoutMiddleware([
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    ValidateCsrfToken::class,
+    StoreHeaders::class,
+])->middleware('throttle:60,1,bot');
 Route::view('/giris', 'login')->name('login');
 Route::post('/giris', [Security::class, 'login'])->middleware(['guest', 'throttle:5,1,login']);
 Route::post('/guvenlik', [Security::class, 'otp'])->middleware(['auth', 'throttle:6,1,otp']);
@@ -124,10 +129,30 @@ Route::get('/marka/{slug}', [Discovery::class, 'brand']);
 Route::get('/sitemap.xml', [Discovery::class, 'feed']);
 Route::get('/merchant.xml', [Discovery::class, 'feed']);
 
+use App\Http\Controllers\SystemSettings;
 use App\Http\Controllers\Transfer;
+use App\Http\Middleware\StoreHeaders;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::middleware(['auth', 'throttle:10,1,transfer'])->group(function () {
     Route::match(['get', 'post'], '/panel/aktar', [Transfer::class, 'preview']);
     Route::post('/panel/aktar/onay', [Transfer::class, 'commit']);
-    Route::get('/panel/aktar/{ext}',[Transfer::class, 'export']);
+    Route::get('/panel/aktar/{ext}', [Transfer::class, 'export']);
 });
+
+Route::match(['post', 'delete'], '/adres/{id?}', [Account::class, 'address'])->middleware(['auth', 'throttle:15,1,address'])->whereNumber('id');
+Route::post('/panel/fatura/{id}', [Shop::class, 'invoice'])->middleware(['auth', 'throttle:10,1,invoice']);
+
+Route::post('/panel/yetki', [Security::class, 'permissions'])->middleware(['auth', 'throttle:6,1,permissions']);
+
+Route::match(['get', 'post'], '/panel/sistem', [SystemSettings::class, 'handle'])->middleware(['auth', 'throttle:15,1,system']);
+Route::fallback(function (Request $r) {
+    $target = DB::table('redirects')->where('source', $r->path())->value('destination');
+    abort_unless($target, 404);
+
+    return redirect('/'.$target, 301);
+});
+
+Route::match(['get', 'post'], '/panel/pazarlama', [Notifications::class, 'marketing'])->middleware(['auth', 'throttle:6,1,marketing']);

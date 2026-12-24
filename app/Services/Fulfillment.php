@@ -64,7 +64,7 @@ class Fulfillment
             DB::table('orders')->where('id', $id)->update($data);
             self::record($id, $o->delivery, $state, $actor, $fields['note'] ?? null);
             if ($actor) {
-                Finance::audit($actor,"Sipariş #$id · $state");
+                Finance::audit($actor, "Sipariş #$id · $state");
             }
         }, 3);
     }

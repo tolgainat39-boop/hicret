@@ -11,9 +11,11 @@ class Operations
 {
     public function index(Request $r)
     {
-        abort_unless($r->user()->role === 'Süper Yönetici', 403);
+        abort_unless($r->user()->can('coupons'), 403);
 
         return view('operations', [
+            'categories' => DB::table('categories')->orderBy('name')->get(),
+            'brands' => DB::table('brands')->orderBy('name')->get(),
             'pages' => DB::table('pages')->orderBy('title')->get(),
             'coupons' => DB::table('coupons')->latest('id')->paginate(30),
             'shipping' => DB::table('shipping')->get(),
@@ -25,14 +27,21 @@ class Operations
 
     public function store(Request $r, string $type)
     {
-        abort_unless($r->user()->role === 'Süper Yönetici', 403);
+        abort_unless($r->user()->role === 'Süper Yönetici' || ($type === 'coupons' && $r->user()->can('coupons')), 403);
         $data = match ($type) {
             'coupons' => $r->validate(['code' => 'required|alpha_dash:ascii|max:40|unique:coupons', 'type' => 'required|in:Yüzde,Sabit,Kargo', 'amount' => 'required|integer|min:0|max:'.($r->type === 'Yüzde' ? 100 : 9999999), 'minimum' => 'required|integer|min:0|max:99999999', 'remaining' => 'required|integer|min:1|max:1000000', 'starts' => 'required|date', 'ends' => 'required|date|after_or_equal:starts']),
             'shipping' => $r->validate(['name' => 'required|string|max:120', 'fee' => 'required|decimal:0,2|min:0|max:9999999', 'minimum' => 'required|integer|min:0|max:99999999']),
+            'categories' => DB::table('categories')->orderBy('name')->get(),
+            'brands' => DB::table('brands')->orderBy('name')->get(),
             'pages' => $r->validate(['title' => 'required|string|max:160', 'body' => 'required|string|max:50000', 'id' => 'nullable|integer|exists:pages,id']),
             default => abort(404)
         };
         if ($type === 'coupons') {
+            $data += $r->validate(['sku' => 'nullable|string|exists:products,sku', 'category_id' => 'nullable|integer|exists:categories,id', 'brand' => 'nullable|string|exists:brands,name', 'customer_email' => 'nullable|email|max:150', 'per_user' => 'nullable|integer|min:1|max:100000', 'cap' => 'nullable|integer|min:1|max:99999999']);
+            $data['first_order'] = $r->boolean('first_order');
+            if (! empty($data['cap'])) {
+                $data['cap'] *= 100;
+            }
             $data['code'] = strtoupper($data['code']);
             if ($data['type'] === 'Sabit') {
                 $data['amount'] *= 100;
@@ -66,7 +75,7 @@ class Operations
 
     public function toggle(Request $r, string $type, int $id)
     {
-        abort_unless($r->user()->role === 'Süper Yönetici' && in_array($type, ['shipping', 'coupons'], true), 403);
+        abort_unless(($r->user()->role === 'Süper Yönetici' || ($type === 'coupons' && $r->user()->can('coupons'))) && in_array($type, ['shipping', 'coupons'], true), 403);
         DB::table($type)->where('id', $id)->update(['active' => $r->boolean('active')]);
         Finance::audit($r->user()->id, "Durum değişti $type #$id");
 

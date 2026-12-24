@@ -18,7 +18,12 @@
 @if(!$warnings)
 <article><h2>Teslimat ve fatura bilgileri</h2>
 <form action="/siparis" method="post" class="grid md:grid-cols-2" x-data="{cities:@js($cities),city:@js(old('city','')),invoice:@js(old('invoice','Bireysel'))}">@csrf
-<input type="hidden" name="checkout_id" value="{{session('checkout_id')}}">
+@if($addresses->count())
+<div class="md:col-span-2 flex gap-2 flex-wrap">@foreach($addresses as $saved)
+<button type="button" @click="city=@js($saved->city); $nextTick(()=>{const f=$el.form;const a=@js($saved);for(const k of ['phone','address','neighborhood','postal','district'])f.elements[k].value=a[k]})">{{$saved->label}} adresini kullan</button>
+@endforeach</div>
+@endif
+<input type="hidden" name="checkout_id"  value="{{session('checkout_id')}}">
 @foreach(['customer'=>'Ad soyad','email'=>'E-posta','phone'=>'Telefon','neighborhood'=>'Mahalle','address'=>'Açık adres','postal'=>'Posta kodu'] as $k=>$title)
 <label class="grid">{{$title}}<input name="{{$k}}" required value="{{old($k,$k==='email'?auth()->user()?->email:($k==='customer'?auth()->user()?->name:''))}}"></label>
 @endforeach

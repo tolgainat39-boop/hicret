@@ -106,8 +106,13 @@ class FinanceTest extends TestCase
         $this->assertDatabaseHas('orders', ['status' => 'Dekont Yüklendi']);
         $this->actingAs(User::factory()->create())->get('/panel/dekont/1')->assertForbidden();
         $this->actingAs($this->admin)->get('/panel/dekont/1')->assertOk();
-        $this->post('/panel/dekont/1', ['decision' => 'approve', 'password' => 'password'])->assertRedirect();
+        $this->post('/panel/dekont/1', ['password' => 'password', 'decision' => 'approve', 'version' => str_repeat('x', 64)])->assertStatus(409);
+        $this->post('/panel/dekont/1', ['password' => 'password', 'decision' => 'review', 'version' => hash('sha256', DB::table('orders')->value('receipt'))])->assertRedirect();
+        $this->assertDatabaseHas('orders', ['status' => 'Ödeme İnceleniyor']);
+        $this->post('/panel/dekont/1', ['version' => hash('sha256', DB::table('orders')->value('receipt')), 'decision' => 'approve', 'password' => 'password'])->assertRedirect();
         $this->assertDatabaseHas('orders', ['status' => 'Ödeme Onaylandı']);
+        $this->post('/panel/fatura/1', ['password' => 'password', 'invoice_file' => UploadedFile::fake()->create('invoice.pdf', 20, 'application/pdf')])->assertRedirect();
+        $this->get($url.'?invoice=1')->assertDownload('HE-1.pdf');
         $this->get('/panel/isletme')->assertOk();
         $this->get('/panel')->assertOk();
         foreach (['Sipariş Hazırlanıyor', 'Kargoya Verildi', 'Teslim Edildi'] as $state) {
@@ -118,6 +123,6 @@ class FinanceTest extends TestCase
         $this->post('/panel/siparis/1', ['delivery' => 'İade Edildi', 'password' => 'password'])->assertRedirect();
         $this->post('/panel/siparis/1', ['delivery' => 'İade Edildi', 'password' => 'password'])->assertStatus(409);
         $this->assertDatabaseHas('products', ['stock' => 2]);
-        $this->assertDatabaseCount('order_events', 8);
+        $this->assertDatabaseCount('order_events', 9);
     }
 }

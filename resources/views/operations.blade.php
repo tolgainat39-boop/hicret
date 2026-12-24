@@ -1,17 +1,28 @@
 @extends('layout')
 @section('content')
 <div class="wrap py-8"><a href="/panel">← Yönetim</a><h1>Mağaza işlemleri</h1>
+@if(auth()->user()->role==='Süper Yönetici')
 <div class="grid md:grid-cols-3 gap-4">
 @foreach(['Onaylı satışlar (₺)'=>number_format($sales/100,2,',','.'),'Ödeme bekleyen'=>$waiting,'Yeni dekontlar'=>$pending] as $k=>$value)<article>{{$k}}<h2>{{$value}}</h2></article>@endforeach</div>
 <h2>Kargo yöntemleri</h2>
 <article><form method="post" action="/panel/isletme/shipping">@csrf<label>Yöntem <input name="name" required></label><label>Ücret (₺) <input type="number" min="0" step=".01" name="fee" required></label><label>Alt sınır (₺) <input type="number" min="0" name="minimum" value="0"></label><button>Ekle</button></form></article>
 @foreach($shipping as $m)<article>{{$m->name}} · {{$m->fee/100}} ₺ @include('toggle',['type'=>'shipping','record'=>$m])</article>@endforeach
+@endif
 <h2>Kuponlar</h2><article>
 <form action="/panel/isletme/coupons" method="post">@csrf
 <label>Kod <input name="code" required></label><label>İndirim <select name="type"><option>Yüzde</option><option>Sabit</option><option value="Kargo">Ücretsiz kargo</option></select></label>
-@foreach(['amount'=>'Değer (% veya ₺)','minimum'=>'Alt sınır (₺)','remaining'=>'Kullanım hakkı','starts'=>'Başlangıç','ends'=>'Bitiş'] as $k=>$label)<label class="grid">{{$label}}<input name="{{$k}}" type="{{in_array($k,['starts','ends'])?'date':'number'}}" required></label>@endforeach<button>Kupon oluştur</button></form></article>
+@foreach(['amount'=>'Değer (% veya ₺)','minimum'=>'Alt sınır (₺)','remaining'=>'Kullanım hakkı','starts'=>'Başlangıç','ends'=>'Bitiş'] as $k=>$label)<label class="grid">{{$label}}<input name="{{$k}}" type="{{in_array($k,['starts','ends'])?'date':'number'}}" required></label>@endforeach<details class="w-full"><summary>İsteğe bağlı sınırlamalar</summary>
+<div class="grid md:grid-cols-2 gap-4 py-3"><label>Ürün SKU <input name="sku"></label>
+<select name="category_id"><option value="">Tüm kategoriler</option>@foreach($categories as $cat)<option value="{{$cat->id}}">{{$cat->name}}</option>@endforeach</select>
+<select name="brand"><option value="">Tüm markalar</option>@foreach($brands as $b)<option>{{$b->name}}</option>@endforeach</select>
+<label>Müşteri e-postası <input name="customer_email" type="email"></label>
+<label>Hesap başına <input name="per_user" type="number" min="1"></label>
+<label>En yüksek indirim (₺) <input name="cap" type="number" min="1"></label>
+<label><input type="checkbox" name="first_order" value="1"> Yalnız ilk sipariş</label></div></details>
+<button>Kupon oluştur</button></form></article>
 @foreach($coupons as $c)<article>{{$c->code}} · {{$c->type}} · {{$c->starts}} – {{$c->ends}} · Kalan {{$c->remaining}} @include('toggle',['type'=>'coupons','record'=>$c])</article>@endforeach
 {{$coupons->links()}}
+@if(auth()->user()->role==='Süper Yönetici')
 <h2>Kurumsal sayfalar ve rehberler</h2>
 <p>Satış sözleşmesi ve ön bilgilendirme firma kontrolünden geçip yayımlanana kadar sipariş alınmaz.</p>
 @foreach($pages->push(null) as $p)
@@ -22,5 +33,6 @@
 <textarea name="body" class="w-full" rows="12" required>{{$p?->body}}</textarea>
 <label><input type="checkbox" name="published" value="1" @checked($p?->published)> İnceledim, yayımla</label><button>Kaydet</button>
 @if($p?->published)<a href="/bilgi/{{$p->slug}}">Görüntüle</a>@endif</form></details></article>
-@endforeach</div>
+@endforeach
+@endif</div>
 @endsection

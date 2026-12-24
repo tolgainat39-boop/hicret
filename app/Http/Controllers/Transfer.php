@@ -21,7 +21,7 @@ class Transfer
 
     private function authorize(Request $r): void
     {
-        abort_unless(in_array($r->user()->role, ['Süper Yönetici', 'Ürün Yetkilisi'], true), 403);
+        abort_unless($r->user()->can('inventory'), 403);
     }
 
     private function rows(string $file, string $ext): \Generator

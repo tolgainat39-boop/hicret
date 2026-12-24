@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Access;
 use App\Services\Finance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -79,7 +80,7 @@ class Security
         if ($r->isMethod('get')) {
             $users = DB::table('users')->select('id', 'email', 'role', 'name', 'email_verified_at')->when($r->filled('email'), fn ($q) => $q->where('email', $r->email))->latest('id')->paginate(25);
 
-            return view('roles', ['users' => $users, 'roles' => self::ROLES]);
+            return view('roles', ['users' => $users, 'roles' => self::ROLES, 'permissions' => DB::table('role_permissions')->get()]);
         }
         $r->validate(['role' => ['required', Rule::in(self::ROLES)], 'id' => 'required|integer', 'password' => 'required|current_password']);
         abort_if($r->integer('id') === $r->user()->id, 403);
@@ -97,5 +98,21 @@ class Security
         });
 
         return back()->with('ok', 'Yetki değişti. Kullanıcının finans bağlantısı kaldırıldı.');
+    }
+
+    public function permissions(Request $r)
+    {
+        abort_unless($r->user()->role === 'Süper Yönetici', 403);
+        $r->validate(['role' => 'required|exists:role_permissions,role', 'password' => 'required|current_password', 'abilities' => 'nullable|array', 'abilities.*' => Rule::in(array_keys(Access::ABILITIES))]);
+        $caps = array_values(array_unique($r->input('abilities', [])));
+        if (in_array('quotes', $caps, true) && ! in_array('tickets', $caps, true)) {
+            $caps[] = 'tickets';
+        }
+        DB::transaction(function () use ($r, $caps) {
+            DB::table('role_permissions')->where('role', $r->role)->update(['abilities' => json_encode($caps)]);
+            Finance::audit($r->user()->id, 'Rol yetkileri · '.$r->role.' · '.implode(', ', $caps));
+        });
+
+        return back()->with('ok', 'Yetkiler kaydedildi.');
     }
 }

@@ -14,6 +14,15 @@ class StoreHeaders
         if ($r->isMethod('post') && $r->is('kayit', 'takip', 'dogrula', 'panel/gonder/*', 'panel/bildirim/test', 'panel/hatirlat/*')) {
             Communications::configure();
         }
+        if ($r->is('/', 'katalog', 'kategori/*', 'marka/*', 'urun/*', 'sepet', 'siparis', 'kayit', 'oneri', 'merchant.xml')) {
+            $flags = DB::table('settings')->select('maintenance', 'registration')->find(1);
+            if ($flags->maintenance && $r->user()?->role !== 'Süper Yönetici') {
+                return response('Mağaza bakımda. Lütfen daha sonra tekrar deneyin.', 503, ['Retry-After' => '3600']);
+            }
+            if ($r->is('kayit') && ! $flags->registration) {
+                return back()->withErrors(['registration' => 'Yeni kayıtlar kapalı.']);
+            }
+        }
         $response = $next($r);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');

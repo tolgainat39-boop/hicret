@@ -34,9 +34,11 @@ class CommerceTest extends TestCase
         $this->post('/kayit', ['name' => 'Test', 'email' => 'example@example.org', 'password' => 'testing-local-123', 'password_confirmation' => 'testing-local-123'])->assertRedirect('/hesabim');
         $this->assertDatabaseHas('favorites', ['product_id' => 1, 'user_id' => 1]);
         Notification::assertSentTo(User::first(), VerifyEmail::class);
-        $this->get('/hesabim')->assertOk();
+        $this->post('/adres', ['label' => 'Ev', 'city' => 'Tokat', 'district' => 'Merkez', 'postal' => '60100', 'phone' => '905551234567', 'address' => 'Test', 'neighborhood' => 'Test'])->assertSessionDoesntHaveErrors();
+        $this->get('/hesabim')->assertOk()->assertSee('Ev');
         $this->get('/liste/favorites')->assertOk()->assertSee('Test 1');
         $this->get('/panel/isletme')->assertForbidden();
+        $this->actingAs(User::factory()->create())->delete('/adres/1')->assertNotFound();
     }
 
     public function test_checkout_coupon_shipping_and_cancellation()

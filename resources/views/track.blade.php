@@ -7,6 +7,7 @@
 @include('shipment',['root'=>false])
 <p>Tutar {{number_format($o->total/100,2,',','.')}} ₺ · {{$o->created_at}}</p>
 @foreach($events as $event)<p>{{$event->created_at}} · {{$event->state}}</p>@endforeach
+@if($o->invoice_file)<a href="?invoice=1" class="btn">Fatura indir</a>@endif
 @if($o->receipt)<a class="underline" href="?download=1">Dekontumu indir</a>@endif
 @if($o->delivery==='Teslim Edildi')<form method="post" action="{{url()->current()}}/iade">@csrf<input required name="note" placeholder="İade nedeni"><button>İade talebi oluştur</button></form>@endif
 @if($o->delivery==='Beklemede' && in_array($o->status,['Ödeme Bekleniyor','Ödeme Reddedildi']))

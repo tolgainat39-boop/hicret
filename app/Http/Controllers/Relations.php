@@ -70,7 +70,7 @@ class Relations
 
     public function inbox(Request $r)
     {
-        abort_unless(in_array($r->user()->role, self::ROLES, true), 403);
+        abort_unless($r->user()->can('tickets'), 403);
         $requests = DB::table('inquiries')->leftJoin('products', 'products.id', '=', 'inquiries.product_id')->select('inquiries.*', 'products.name as product')->latest('inquiries.id')->paginate(25);
         $reviews = DB::table('reviews')->join('products', 'products.id', '=', 'reviews.product_id')->select('reviews.*', 'products.name as product')->latest('reviews.id')->paginate(25, ['*'], 'reviews');
 
@@ -79,13 +79,13 @@ class Relations
 
     public function answer(Request $r, int $id)
     {
-        abort_unless(in_array($r->user()->role, self::ROLES, true), 403);
+        abort_unless($r->user()->can('tickets'), 403);
         $item = DB::table('inquiries')->find($id);
         abort_unless($item && $item->state === 'Yeni', 409);
         $data = $r->validate(['answer' => 'required|string|max:3000']);
         $data['state'] = 'Yanıtlandı';
         if ($item->kind === 'Teklif') {
-            abort_unless($r->user()->role !== 'Müşteri Destek Yetkilisi', 403);
+            abort_unless($r->user()->can('quotes'), 403);
             $data += $r->validate(['unit' => 'required|numeric|decimal:0,2|min:0.01|max:99999999', 'discount' => 'required|numeric|decimal:0,2|min:0|max:99999999', 'fee' => 'required|numeric|decimal:0,2|min:0|max:99999999', 'expires' => 'required|date_format:Y-m-d|after_or_equal:today']);
             foreach (['unit', 'discount', 'fee'] as $key) {
                 $data[$key] = (int) bcmul($data[$key], '100', 0);
@@ -105,7 +105,7 @@ class Relations
 
     public function send(Request $r, int $id)
     {
-        abort_unless(in_array($r->user()->role, self::ROLES, true), 403);
+        abort_unless($r->user()->can('tickets'), 403);
         $item = DB::table('inquiries')->whereNotNull('answer')->where('id', $id)->firstOrFail();
         if (config('mail.default') !== 'smtp') {
             return back()->withErrors(['smtp' => 'Önce SMTP yapılandırın.']);
@@ -130,10 +130,10 @@ class Relations
 
     public function moderate(Request $r, int $id)
     {
-        abort_unless(in_array($r->user()->role, self::ROLES, true), 403);
+        abort_unless($r->user()->can('tickets'), 403);
         $data = $r->validate(['state' => 'required|in:Yayında,Reddedildi,Gizli,Spam', 'answer' => 'nullable|string|max:2000']);
-        DB::table('reviews')->where('id',$id)->update($data + ['updated_at' => now()]);
-        Finance::audit($r->user()->id,"Yorum #$id · ".$data['state']);
+        DB::table('reviews')->where('id', $id)->update($data + ['updated_at' => now()]);
+        Finance::audit($r->user()->id, "Yorum #$id · ".$data['state']);
 
         return back();
     }

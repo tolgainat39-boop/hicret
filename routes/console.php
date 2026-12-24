@@ -1,5 +1,7 @@
 <?php
 
+use App\Jobs\Backup;
+use App\Jobs\Outreach;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -31,3 +33,12 @@ Artisan::command('hicret:health', function () {
 
     return 0;
 });
+
+Schedule::job(new Backup)->dailyAt('03:15')->when(fn () => Backup::ready() && DB::table('settings')->value('daily_backup'));
+
+Schedule::call(function () {
+    $hours = DB::table('settings')->value('reminder_hours');
+    if ($hours) {
+        Outreach::awaiting($hours);
+    }
+})->name('odeme-hatirlatmalari')->hourly()->withoutOverlapping();

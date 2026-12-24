@@ -5,7 +5,7 @@
 <article><b>#{{$i->id}} · {{$i->kind}} · {{$i->state}}</b><p>{{$i->company}} · {{$i->name}} · {{$i->email}} · {{$i->phone}} · {{$i->city}}</p>
 <p>{{$i->product}} {{$i->qty}} · {{$i->message}}</p>
 @if($i->state==='Yeni')
-@if($i->kind!=='Teklif'||auth()->user()->role!=='Müşteri Destek Yetkilisi')
+@if($i->kind!=='Teklif'||auth()->user()->can('quotes'))
 <form class="mt-5" method="post" action="/panel/talepler/{{$i->id}}">@csrf
 @if($i->kind==='Teklif')
 @foreach(['unit'=>'Birim fiyat','discount'=>'Toplam indirim','fee'=>'Nakliye'] as $key=>$label)<label class="grid">{{$label}} (₺)<input type="number" step="0.01" min="0" name="{{$key}}" required></label>@endforeach

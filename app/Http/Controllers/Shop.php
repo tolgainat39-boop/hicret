@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Checkout;
 use App\Services\Catalog;
 use App\Services\Communications;
+use App\Services\Coupon;
 use App\Services\Finance;
 use App\Services\Fulfillment;
 use Illuminate\Http\Request;
@@ -147,7 +148,7 @@ class Shop
             if ($lock && (! $p->active || $p->stock < $qty || (! $deal && (! $p->purchasable || $qty < $p->minimum || $qty > $p->maximum)))) {
                 throw ValidationException::withMessages(['cart' => 'Stok değişti. Sepeti kontrol edin.']);
             }
-            $items[] = ['id' => $p->id, 'name' => $p->name, 'sku' => $p->sku, 'price' => $deal?->unit ?? Catalog::price($p), 'qty' => $qty, 'vat' => $p->vat];
+            $items[] = ['id' => $p->id, 'name' => $p->name, 'sku' => $p->sku, 'brand' => $p->brand, 'category_id' => $p->category_id, 'price' => $deal?->unit ?? Catalog::price($p), 'qty' => $qty, 'vat' => $p->vat];
             $total += $qty * ($deal?->unit ?? Catalog::price($p));
         }
 
@@ -172,11 +173,12 @@ class Shop
             if (! $c) {
                 $warnings[] = 'Kupon geçersiz veya bu sepete uygun değil.';
             } else {
-                $discount = match ($c->type) {
-                    'Yüzde' => intdiv($total * $c->amount, 100),
-                    'Kargo' => $fee,
-                    default => min($total, $c->amount)
-                };
+                $discount = Coupon::discount($c, $items, $fee);
+                if ($discount === null) {
+                    $discount = 0;
+                    $warnings[] = 'Kupon ürün veya doğrulanmış hesap koşullarını karşılamıyor.';
+                }
+
             }
         }
         if ($offer) {
@@ -216,7 +218,7 @@ class Shop
             session(['review' => $review, 'checkout_id' => bin2hex(random_bytes(24))]);
         }
 
-        return view('cart', $summary + ['cities' => Checkout::cities(), 'methods' => DB::table('shipping')->where('active', true)->get()]);
+        return view('cart', $summary + ['addresses' => auth()->check() ? DB::table('addresses')->where('user_id', auth()->id())->get() : collect(), 'cities' => Checkout::cities(), 'methods' => DB::table('shipping')->where('active', true)->get()]);
     }
 
     public function order(Checkout $r)
@@ -227,6 +229,9 @@ class Shop
             $s = DB::table('settings')->lockForUpdate()->find(1);
             if (! hash_equals((string) session('checkout_id'), $data['checkout_id']) || DB::table('orders')->where('checkout_id', $data['checkout_id'])->exists()) {
                 throw ValidationException::withMessages(['cart' => 'Sipariş zaten alındı veya sepet yenilendi.']);
+            }
+            if (! $s->sales_enabled || (! $s->guest_orders && ! $r->user())) {
+                throw ValidationException::withMessages(['cart' => 'Sipariş alımı kapalı veya üye girişi gerekiyor.']);
             }
             $summary = $this->summary(true);
             if (! $s->bank_id || ! DB::table('banks')->where('approved', true)->find($s->bank_id)) {
@@ -265,7 +270,7 @@ class Shop
 
     public function deliver(Request $r, int $id)
     {
-        abort_unless(in_array($r->user()->role, ['Süper Yönetici', 'Sipariş Yetkilisi'], true), 403);
+        abort_unless($r->user()->can('shipping'), 403);
         $fields = $r->validate(['delivery' => 'required|string', 'carrier' => 'required_if:delivery,Kargoya Verildi|nullable|string|max:100', 'tracking' => 'required_if:delivery,Kargoya Verildi|nullable|string|max:100', 'note' => 'nullable|string|max:500', 'password' => 'required|current_password']);
         Fulfillment::advance($id, $fields, $r->user()->id);
 
@@ -297,6 +302,11 @@ class Shop
             return redirect('/siparis/'.$token)->with('ok', 'Dekont yüklendi. Banka doğrulaması bekleniyor.');
 
         }
+        if ($r->has('invoice')) {
+            abort_unless($o->invoice_file, 404);
+
+            return \Storage::disk('local')->download($o->invoice_file, "HE-$o->id.pdf", ['Cache-Control' => 'private, no-store']);
+        }
         if ($r->has('download')) {
             abort_unless($o->receipt, 404);
 
@@ -310,20 +320,41 @@ class Shop
 
     public function review(Request $r, int $id)
     {
-        abort_unless(in_array($r->user()->role, Finance::ROLES, true), 403);
+        abort_unless($r->user()->can('payment'), 403);
         $o = DB::table('orders')->find($id);
         abort_unless($o && $o->receipt, 404);
         if ($r->isMethod('get')) {
             return \Storage::disk('local')->download($o->receipt);
         }
-        $r->validate(['password' => 'required|current_password', 'decision' => 'required|in:approve,reject', 'reason' => 'nullable|required_if:decision,reject|string|max:500']);
+        $r->validate(['password' => 'required|current_password', 'decision' => 'required|in:approve,reject,review', 'reason' => 'nullable|required_if:decision,reject|string|max:500', 'note' => 'nullable|string|max:500', 'version' => 'required|string|size:64']);
         DB::transaction(function () use ($r, $id) {
-            $status = $r->decision === 'approve' ? 'Ödeme Onaylandı' : 'Ödeme Reddedildi';
-            abort_unless(DB::table('orders')->where('id', $id)->where('status', 'Dekont Yüklendi')->update(['status' => $status, 'reason' => $r->reason, 'updated_at' => now()]), 409);
-            Fulfillment::record($id, 'Dekont Yüklendi', $status, $r->user()->id, $r->reason);
+            $current = DB::table('orders')->lockForUpdate()->find($id);
+            abort_unless(hash_equals(hash('sha256', $current->receipt), $r->version) && in_array($current->status, ['Dekont Yüklendi', 'Ödeme İnceleniyor'], true), 409);
+            $status = match ($r->decision) {
+                'approve' => 'Ödeme Onaylandı','review' => 'Ödeme İnceleniyor','reject' => 'Ödeme Reddedildi'
+            };
+            abort_if($status === $current->status, 409);
+            DB::table('orders')->where('id', $id)->update(['status' => $status, 'reason' => $r->decision === 'reject' ? $r->reason : null, 'updated_at' => now()]);
+            Fulfillment::record($id, $current->status, $status, $r->user()->id, trim($r->reason.' '.$r->note));
             Finance::audit($r->user()->id, "Sipariş #$id · $status");
         });
 
         return back();
+    }
+
+    public function invoice(Request $r, int $id)
+    {
+        abort_unless($r->user()->can('payment'), 403);
+        $r->validate(['invoice_file' => 'required|file|mimes:pdf|max:8192', 'password' => 'required|current_password']);
+        $o = DB::table('orders')->where('status', 'Ödeme Onaylandı')->where('id', $id)->firstOrFail();
+        $path = $r->file('invoice_file')->store('invoices', 'local');
+        abort_unless($path, 500);
+        if (! DB::table('orders')->where('id', $id)->whereNull('invoice_file')->update(['invoice_file' => $path])) {
+            \Storage::disk('local')->delete($path);
+            abort(409);
+        }
+        Finance::audit($r->user()->id, "Sipariş #$id · Fatura yüklendi");
+
+        return back()->with('ok','Fatura kaydedildi.');
     }
 }

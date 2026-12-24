@@ -32,9 +32,13 @@ class Finance
     public function command(array $data): array
     {
         return DB::transaction(function () use ($data) {
-            $s = DB::table('settings')->lockForUpdate()->find(1);
             $action = $data['action'];
+            $s = DB::table('settings')->lockForUpdate()->find(1);
             if ($action === 'ping') {
+                if (! $s->last_ping || $s->last_ping < now()->subMinute()->toDateTimeString()) {
+                    DB::table('settings')->where('id', 1)->update(['last_ping' => now()]);
+                }
+
                 return ['ok' => true, 'group' => $s->chat ?? ''];
             }
             $deny = ['ok' => false];
@@ -58,7 +62,12 @@ class Finance
             }
             $banks = DB::table('banks')->where('approved', true)->lockForUpdate();
             if ($action === 'hesap') {
-                $b = $banks->where('iban', self::iban($arg))->first();
+                try {
+                    $iban = self::iban($arg);
+                } catch (ValidationException) {
+                    return $reply('IBAN geçersiz.');
+                }
+                $b = $banks->where('iban', $iban)->first();
                 if (! $b || $b->id === $s->bank_id) {
                     return $reply('Hesap zaten aktif veya doğrulanmamış.');
                 }

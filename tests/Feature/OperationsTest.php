@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\Outreach;
 use App\Models\User;
+use App\Services\Coupon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -52,5 +54,47 @@ class OperationsTest extends TestCase
         $this->get('/katalog')->assertOk();
         $this->assertDatabaseCount('visits', 1);
         $this->get('/not-found')->assertNotFound();
+    }
+
+    public function test_campaign_and_consent()
+    {
+        $this->get('/panel/pazarlama')->assertOk();
+        $u = User::factory()->create();
+        $this->post('/panel/pazarlama', ['action' => 'draft', 'subject' => 'İzin testi', 'message' => 'Test', 'password' => 'password'])->assertSessionDoesntHaveErrors();
+        DB::table('campaigns')->update(['sent_at' => now()]);
+        $job = new Outreach($u->id, 'campaign', 1);
+        $job->handle();
+        $this->assertDatabaseCount('mail_records', 0);
+        DB::table('users')->where('id', $u->id)->update(['marketing_consent' => now()->subHour()]);
+        $job->handle();
+        $job->handle();
+        $this->assertDatabaseCount('mail_records', 1);
+        $this->assertDatabaseHas('mail_records', ['status' => 'Gönderildi']);
+    }
+
+    public function test_system_permissions_and_maintenance()
+    {
+        $this->get('/panel/sistem')->assertOk();
+        $this->post('/panel/sistem', ['action' => 'redirect', 'source' => 'eski-adres', 'destination' => 'katalog', 'password' => 'password'])->assertRedirect();
+        $this->get('/eski-adres')->assertStatus(301)->assertRedirect('/katalog');
+        $this->post('/panel/yetki', ['password' => 'password', 'role' => 'Pazarlama Yetkilisi', 'abilities' => ['inventory']])->assertSessionDoesntHaveErrors();
+        $this->post('/panel/sistem', ['action' => 'save', 'password' => 'password', 'maintenance' => 1])->assertSessionDoesntHaveErrors();
+        $this->actingAs(User::factory()->create(['role' => 'Pazarlama Yetkilisi']));
+        $this->get('/panel/katalog')->assertOk();
+        $this->get('/panel/isletme')->assertForbidden();
+        $this->get('/panel/sistem')->assertForbidden();
+        $this->get('/')->assertStatus(503);
+    }
+
+    public function test_coupon_scope()
+    {
+        $user = auth()->user();
+        $coupon = (object) ['amount' => 25, 'type' => 'Yüzde', 'sku' => null, 'category_id' => 1, 'brand' => 'Test', 'first_order' => true, 'customer_email' => $user->email, 'per_user' => 1, 'code' => 'ABC', 'cap' => 1500];
+        $items = [['brand' => 'Test', 'category_id' => 1, 'qty' => 1, 'price' => 8000], ['brand' => 'Test', 'category_id' => 2, 'qty' => 1, 'price' => 12000]];
+        $this->assertSame(1500, Coupon::discount($coupon, $items, 0));
+        $coupon->cap = null;
+        $this->assertSame(2000, Coupon::discount($coupon, $items, 0));
+        $coupon->customer_email = 'other@example.org';
+        $this->assertNull(Coupon::discount($coupon,$items,0));
     }
 }
