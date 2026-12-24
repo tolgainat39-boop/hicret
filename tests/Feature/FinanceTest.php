@@ -40,6 +40,18 @@ class FinanceTest extends TestCase
         return substr($this->bot('hesap', $this->iban)['message'], -12);
     }
 
+    public function test_login_and_manual_bank_verification(): void
+    {
+        $this->get('/panel')->assertRedirect('/giris');
+        $this->post('/giris', ['email' => $this->admin->email, 'password' => 'password'])->assertRedirect('/panel');
+        $this->post('/panel', ['op' => 'bank', 'password' => 'password', 'bank' => 'Test', 'holder' => 'Test', 'iban' => 'TR000000000000000000000000', 'verified' => 1])->assertSessionHasErrors('iban');
+        $code = $this->requestCode();
+        $this->post('/panel', ['op' => 'revoke', 'id' => 1, 'password' => 'password'])->assertRedirect();
+        $this->bot('onay', $code);
+        $this->assertDatabaseHas('settings', ['bank_id' => null]);
+        $this->assertDatabaseHas('banks', ['approved' => false]);
+    }
+
     public function test_authority()
     {
         $this->postJson('/api/cinar', ['action' => 'ping'])->assertForbidden();
@@ -94,6 +106,6 @@ class FinanceTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/panel/dekont/1')->assertForbidden();
         $this->actingAs($this->admin)->get('/panel/dekont/1')->assertOk();
         $this->post('/panel/dekont/1', ['decision' => 'approve', 'password' => 'password'])->assertRedirect();
-        $this->assertDatabaseHas('orders',['status' => 'Ödeme Onaylandı']);
+        $this->assertDatabaseHas('orders', ['status' => 'Ödeme Onaylandı']);
     }
 }
