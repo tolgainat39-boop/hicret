@@ -30,3 +30,4 @@ Kategori ve marka düzenleme, kategori döngüsü kontrolü, aksesuar bağlantı
 - Kod girmeden en yüksek uygun kampanyayı seçme, paket kapsamı ve mobil bağlantı sıralaması eklendi.
 
 - Hazır ZIP kurulumu, özel yorum fotoğrafları, güncel yorum onayı, gerçek puan şeması ve reddedilen dekont geçmişi eklendi.
+- Plesk için otomatik veritabanı, kullanıcı ve rastgele parola oluşturma eklendi.

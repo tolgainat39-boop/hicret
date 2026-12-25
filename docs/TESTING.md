@@ -15,3 +15,4 @@ Chromium ile 375, 768 ve 1440 pikselde altı sayfa ve kategori menüsü kontrol 
 Backup ve Restore işleri ayrıca Laravel üzerinden çağrıldı. Ayrı hedefte 25 migration ve 5 test siparişi doğrulandı. İkinci denemede aynı dolu hedefin reddi betik düzeyinde sınandı.
 
 Son kontrol 23 test, 414 doğrulama. Hazır paket ayrı MariaDB üzerinde etkileşimli kurulum, 26 migration, ilk yönetici ve sağlık denetimi ile doğrulandı. PHP CLI yerel 8.4 sürümü kullanıldı.
+bash tests/plesk-auto-db.sh komutunu normal kullanıcı olarak çalıştırın. Plesk CLI ve runuser taklit edilir. Kesinti, yeniden deneme, geçici parola temizliği ve mevcut ortamı koruma sınanır.
