@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Checkout;
 use App\Services\Communications;
 use App\Services\Finance;
+use App\Services\Offer;
 use Dompdf\Dompdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ class Relations
     public function view(Request $r, string $token)
     {
         $item = DB::table('inquiries')->where('token', hash('sha256', $token))->firstOrFail();
-        $product = $item->product_id ? DB::table('products')->find($item->product_id) : null;
+        $lines = Offer::lines($item);
         $store = DB::table('settings')->find(1);
         if ($r->isMethod('post')) {
             abort_unless($item->state === 'Teklif Hazır' && $item->expires >= today()->toDateString(), 409);
@@ -51,11 +52,11 @@ class Relations
                 return back()->withErrors(['cart' => 'Teklifi kullanmak için önce mevcut sepeti boşaltın.']);
             }
             session()->forget(['coupon', 'shipping', 'review', 'checkout_id']);
-            session(['offer' => $item->id, 'cart' => [$item->product_id => $item->qty]]);
+            session(['offer' => $item->id, 'cart' => array_column($lines, 'qty', 'id')]);
 
             return redirect('/sepet');
         }
-        $values = compact('item', 'product', 'store');
+        $values = compact('item', 'lines', 'store');
         if ($r->has('pdf')) {
             abort_unless($item->unit, 404);
             $pdf = new Dompdf(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'defaultFont' => 'DejaVu Sans', 'isJavascriptEnabled' => false]);
@@ -90,7 +91,10 @@ class Relations
             foreach (['unit', 'discount', 'fee'] as $key) {
                 $data[$key] = (int) bcmul($data[$key], '100', 0);
             }
-            if ($data['discount'] >= $data['unit'] * $item->qty) {
+            $r->validate(['lines' => 'nullable|array|max:49', 'lines.*.sku' => 'required|alpha_dash:ascii|distinct|max:60', 'lines.*.unit' => 'required|numeric|decimal:0,2|min:0.01|max:99999999', 'lines.*.qty' => 'required|integer|min:1|max:10000']);
+            $lines = Offer::build($item, $data['unit'], $r->input('lines') ?? []);
+            $data['lines'] = json_encode($lines, JSON_THROW_ON_ERROR);
+            if ($data['discount'] >= Offer::subtotal($lines)) {
                 throw ValidationException::withMessages(['discount' => 'İndirim toplamdan düşük olmalıdır.']);
             }
             $data['state'] = 'Teklif Hazır';

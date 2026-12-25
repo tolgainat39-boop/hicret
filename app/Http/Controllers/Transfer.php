@@ -78,11 +78,48 @@ class Transfer
         }
     }
 
+    private function bulk(Request $r)
+    {
+        $v = $r->validate(['skus' => 'required|string|max:62000', 'operation' => 'required|in:percent,fixed,stock', 'amount' => 'required|numeric|decimal:0,2|between:-99999999,99999999']);
+        $skus = array_unique(preg_split('/[\s,;]+/', trim($v['skus']), -1, PREG_SPLIT_NO_EMPTY));
+        if (! $skus || count($skus) > 1000) {
+            return back()->withErrors(['skus' => '1–1000 ürün kodu girin.']);
+        }
+        $products = DB::table('products')->whereIn('sku', $skus)->get()->keyBy('sku');
+        $rows = $before = [];
+        $delta = (int) bcmul($v['amount'], '100', 0);
+        foreach ($skus as $sku) {
+            $p = $products->get($sku);
+            if (! $p) {
+                return back()->withErrors(['skus' => "SKU bulunamadı · $sku"]);
+            }
+            $price = match ($v['operation']) {
+                'percent' => (int) bcadd(bcdiv(bcmul((string) $p->price, (string) (10000 + $delta), 0), '10000', 4), '0.5', 0),
+                'fixed' => $p->price + $delta,
+                default => $p->price
+            };
+            $stock = $v['operation'] === 'stock' ? $p->stock + intdiv($delta, 100) : $p->stock;
+            if ($price < 1 || $price > 9999999900 || ($p->sale && $price <= $p->sale && $v['operation'] !== 'stock') || $stock < 0 || $stock > 1000000 || ($v['operation'] === 'stock' && $delta % 100)) {
+                return back()->withErrors(['amount' => "Fiyat, kampanya veya stok sınırı geçersiz · $sku"]);
+            }
+            $before[$sku] = $p;
+            $rows[] = ['sku' => $sku, 'name' => $p->name, 'price' => $price, 'stock' => $stock, 'version' => hash('sha256', json_encode(Arr::except((array) $p, ['views'])))];
+        }
+        $updates = count($rows);
+        $key = Str::random(48);
+        Cache::put('import:'.$r->user()->id.':'.$key, $rows, now()->addMinutes(10));
+
+        return view('transfer', compact('rows', 'updates', 'key', 'before') + ['invalid' => []]);
+    }
+
     public function preview(Request $r)
     {
         $this->authorize($r);
         if ($r->isMethod('get')) {
             return view('transfer');
+        }
+        if ($r->has('operation')) {
+            return $this->bulk($r);
         }
         $r->validate(['file' => 'required|file|max:3072|extensions:csv,xlsx,xml']);
         $file = $r->file('file');
@@ -163,18 +200,23 @@ class Transfer
                     throw ValidationException::withMessages(['file' => 'Kayıtlar değişti. Yeni önizleme oluşturun.']);
                 }
                 unset($data['version']);
-                $data['search'] = Catalog::normalize(implode(' ', [$data['name'], $data['sku'], $data['brand'], $old->model ?? '', $old->barcode ?? '', $old->variant ?? '']));
+                $bulk = ! isset($data['brand']);
+                if ($bulk) {
+                    $data = Arr::only($data, ['price', 'stock']);
+                } else {
+                    $data['search'] = Catalog::normalize(implode(' ', [$data['name'], $data['sku'], $data['brand'], $old->model ?? '', $old->barcode ?? '', $old->variant ?? '']));
+                }
                 if ($old) {
                     $id = $old->id;
                     DB::table('products')->where('id', $id)->update($data);
                 } else {
                     $id = DB::table('products')->insertGetId($data + ['slug' => Str::slug($data['name']).'-'.bin2hex(random_bytes(4)), 'photo' => '', 'active' => false]);
                 }
-                Catalog::stock($id, $data['stock'] - ($old->stock ?? 0), 'İçe aktarım');
+                Catalog::stock($id, $data['stock'] - ($old->stock ?? 0), $bulk ? 'Toplu düzenleme' : 'İçe aktarım');
                 if (! $old || $data['price'] !== $old->price) {
                     DB::table('prices')->insert(['product_id' => $id, 'price' => $data['price'], 'sale' => $old->sale ?? null, 'created_at' => now()]);
                 }
-                Finance::audit($r->user()->id, "İçe aktarılan ürün #$id");
+                Finance::audit($r->user()->id, $bulk ? "Toplu düzenleme #$id · $old->price → {$data['price']} kuruş · $old->stock → {$data['stock']} adet" : "İçe aktarılan ürün #$id");
             }
         });
         Cache::forget($key);

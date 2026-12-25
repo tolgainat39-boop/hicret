@@ -9,6 +9,17 @@
 <form class="mt-5" method="post" action="/panel/talepler/{{$i->id}}">@csrf
 @if($i->kind==='Teklif')
 @foreach(['unit'=>'Birim fiyat','discount'=>'Toplam indirim','fee'=>'Nakliye'] as $key=>$label)<label class="grid">{{$label}} (₺)<input type="number" step="0.01" min="0" name="{{$key}}" required></label>@endforeach
+<div class="w-full" x-data="{items:[],counter:0}">
+<template x-for="(row,n) in items" :key="row">
+<div class="flex flex-wrap gap-3 items-end py-2">
+<label class="grid">Ek ürün SKU<input required :name="'lines['+n+'][sku]'" maxlength="60"></label>
+<label class="grid">Adet<input required type="number" min="1" max="10000" :name="'lines['+n+'][qty]'"></label>
+<label class="grid">KDV dahil birim fiyat (₺)<input required type="number" step=".01" min=".01" :name="'lines['+n+'][unit]'"></label>
+<button type="button" @click="items.splice(n,1)">Kaldır</button>
+</div>
+</template>
+<button type="button" class="bg-slate-200" x-show="items.length<49" @click="items.push(++counter)">+ Teklife ürün ekle</button>
+</div>
 <label>Geçerlilik sonu <input type="date" name="expires" required></label>@endif
 <textarea name="answer" placeholder="Yanıt" required></textarea><button>Yanıtı yayımla</button></form>@endif
 @else

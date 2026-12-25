@@ -39,6 +39,14 @@ class OperationsTest extends TestCase
         $this->assertStringContainsString('/urun/yeni-', $this->get('/sitemap.xml')->assertOk()->streamedContent());
         $this->get('/kategori/jeneratorler')->assertOk();
         $this->get('/marka/deneme')->assertOk();
+        $this->travel(61)->seconds();
+        $preview = fn () => $this->post('/panel/aktar', ['skus' => 'S1', 'operation' => 'percent', 'amount' => '-10'])->assertOk()->viewData('key');
+        $key = $preview();
+        DB::table('products')->increment('stock');
+        $this->post('/panel/aktar/onay', compact('key') + ['password' => 'password'])->assertSessionHasErrors('file');
+        $this->assertDatabaseHas('products', ['price' => 12345]);
+        $this->post('/panel/aktar/onay', ['key' => $preview(), 'password' => 'password'])->assertSessionDoesntHaveErrors();
+        $this->assertDatabaseHas('products', ['price' => 11111]);
     }
 
     public function test_admin_pages_and_mail_config()

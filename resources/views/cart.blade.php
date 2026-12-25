@@ -4,7 +4,7 @@
 <div class="wrap py-8"><h1>Sepetim</h1>
 @forelse($items as $i)
 <article><form action="/sepet" method="post">@csrf<input type="hidden" name="id" value="{{$i['id']}}">@if(!empty($i['photo']))<img class="w-16 h-16 object-contain" src="/storage/{{$i['photo']}}" alt="">@endif
-{{$i['brand']??''}} {{$i['name']}} {{$i['variant']??''}} · %{{$i['vat']}} KDV dahil · {{number_format($i['price']/100,2,',','.')}} ₺<input type="number" min="0" name="qty" value="{{$i['qty']}}" aria-label="Adet"><button>Güncelle</button><button name="qty" value="0">Kaldır</button></form></article>
+{{$i['brand']??''}} {{$i['name']}} {{$i['variant']??''}} · %{{$i['vat']}} KDV dahil · {{number_format($i['price']/100,2,',','.')}} ₺@if($offer)<b>{{$i['qty']}} adet</b>@else<input type="number" min="0" name="qty" value="{{$i['qty']}}" aria-label="Adet"><button>Güncelle</button>@endif<button name="qty" value="0">{{$offer?'Teklifi sepetten çıkar':'Kaldır'}}</button></form></article>
 @empty<p class="my-4">Sepetiniz boş.</p>@endforelse
 <a href="/katalog" class="underline">Alışverişe devam et</a>
 @if($items)

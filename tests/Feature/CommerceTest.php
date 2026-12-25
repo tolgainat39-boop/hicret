@@ -88,12 +88,17 @@ class CommerceTest extends TestCase
         $this->actingAs($admin)->get('/panel/talepler')->assertOk();
         $this->post('/panel/yorum/1', ['state' => 'Yayında'])->assertRedirect();
         $this->get('/urun/test1')->assertSee('Deneme yorumu')->assertDontSee('Doğrulanmış alışveriş');
-        $this->post('/panel/talepler/1', ['unit' => '99', 'fee' => 25, 'discount' => 13, 'expires' => today()->addDay()->toDateString(), 'answer' => 'Test'])->assertSessionDoesntHaveErrors();
+        $this->post('/panel/talepler/1', ['lines' => [['sku' => 'test1', 'unit' => '12.50', 'qty' => 1]], 'unit' => 99, 'fee' => 25, 'discount' => 13, 'expires' => today()->addDay()->toDateString(), 'answer' => 'Test'])->assertSessionHasErrors('lines');
+        $this->post('/panel/talepler/1', ['lines' => [['sku' => 'test2', 'unit' => '12.50', 'qty' => 2]], 'unit' => '99', 'fee' => 25, 'discount' => 13, 'expires' => today()->addDay()->toDateString(), 'answer' => 'Test'])->assertSessionDoesntHaveErrors();
         $this->actingAs($buyer)->get($url.'?pdf=1')->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->post($url, ['decision' => 'accept'])->assertRedirect('/sepet');
-        $this->get('/sepet')->assertSee('210,00');
+        $this->get($url)->assertSee('235,00')->assertSee('test2');
+        $this->get('/sepet')->assertSee('235,00');
+        $this->post('/sepet', ['id' => 2, 'qty' => 1])->assertSessionHasErrors('cart');
         $this->post('/siparis', ['phone' => '905551234567', 'customer' => 'Test', 'email' => $buyer->email, 'invoice' => 'Bireysel', 'city' => 'Tokat', 'district' => 'Merkez', 'postal' => '60100', 'neighborhood' => 'Test', 'checkout_id' => session('checkout_id'), 'address' => 'Test', 'accepted' => '1'])->assertSessionDoesntHaveErrors();
-        $this->assertDatabaseHas('orders', ['total' => 21000]);
+        $this->assertDatabaseHas('orders', ['total' => 23500]);
+        $this->assertDatabaseHas('products', ['stock' => 0, 'id' => 2]);
+        $this->assertDatabaseCount('stock_movements', 2);
         $this->post($url, ['decision' => 'accept'])->assertStatus(409);
     }
 

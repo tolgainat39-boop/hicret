@@ -8,6 +8,7 @@ use App\Services\Communications;
 use App\Services\Coupon;
 use App\Services\Finance;
 use App\Services\Fulfillment;
+use App\Services\Offer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +104,7 @@ class Shop
         $v = $r->validate(['id' => 'required|integer|min:1', 'qty' => 'required|integer|min:0|max:10000']);
         if (! $v['qty']) {
             if (session('offer') && isset(session('cart', [])[$v['id']])) {
-                session()->forget('offer');
+                session()->forget(['offer', 'cart', 'review', 'checkout_id']);
             }
             session()->forget('draft');
             session()->forget('cart.'.$v['id']);
@@ -142,7 +143,9 @@ class Shop
         $offer = session('offer');
         $query = DB::table('inquiries')->where('state', 'Teklif Hazır')->where('expires', '>=', today()->toDateString());
         $deal = $offer ? ($lock ? $query->lockForUpdate() : $query)->find($offer) : null;
-        if ($deal && $cart !== [$deal->product_id => $deal->qty]) {
+        $lines = $deal ? Offer::lines($deal) : [];
+        $byId = array_column($lines, null, 'id');
+        if ($deal && $cart !== array_column($lines, 'qty', 'id')) {
             $deal = null;
         }
         $kg = 0;
@@ -154,20 +157,27 @@ class Shop
         $total = 0;
         foreach (($lock ? $q->lockForUpdate() : $q)->get() as $p) {
             $qty = $cart[$p->id];
+            $line = $deal ? $byId[$p->id] : null;
+            if ($line && ($line['sku'] !== $p->sku || $line['vat'] !== $p->vat || $line['variant'] !== $p->variant)) {
+                $offerChanged = true;
+            }
             if ($lock && (! $p->active || $p->stock < $qty || (! $deal && (! $p->purchasable || $qty < $p->minimum || $qty > $p->maximum)))) {
                 throw ValidationException::withMessages(['cart' => 'Stok değişti. Sepeti kontrol edin.']);
             }
             $unknownWeight = $unknownWeight || ! $p->kg;
             $kg += (int) bcmul($p->kg ?? 0, '1000', 0) * $qty;
             $surcharge += $p->surcharge * $qty;
-            $items[] = ['model' => $p->model, 'variant' => $p->variant, 'photo' => $p->photo, 'id' => $p->id, 'name' => $p->name, 'sku' => $p->sku, 'brand' => $p->brand, 'category_id' => $p->category_id, 'price' => $deal?->unit ?? Catalog::price($p), 'qty' => $qty, 'vat' => $p->vat];
-            $total += $qty * ($deal?->unit ?? Catalog::price($p));
+            $items[] = ['model' => $p->model, 'variant' => $p->variant, 'photo' => $p->photo, 'id' => $p->id, 'name' => $line['name'] ?? $p->name, 'sku' => $p->sku, 'brand' => $p->brand, 'category_id' => $p->category_id, 'price' => $line['unit'] ?? Catalog::price($p), 'qty' => $qty, 'vat' => $p->vat];
+            $total += $qty * ($line['unit'] ?? Catalog::price($p));
         }
 
         $coupon = session('coupon');
         $shipping = (int) session('shipping', 0);
         $fee = $discount = 0;
         $warnings = [];
+        if (! empty($offerChanged) || count($items) !== count($cart)) {
+            $warnings[] = 'Teklifteki ürün bilgileri değişti. Lütfen yeni teklif isteyin.';
+        }
         $method = 'Depodan teslim';
         if ($shipping) {
             $q = DB::table('shipping')->where('active', true)->where('minimum', '<=', $total);

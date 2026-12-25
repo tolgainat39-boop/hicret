@@ -18,3 +18,6 @@ Kg ve bölge bazlı kargo, zorunlu nakliye teklifi, manuel sipariş taslağı, t
 
 ## İçerik ve raporlar
 Kategori ve marka düzenleme, kategori döngüsü kontrolü, aksesuar bağlantıları, teknik alan şablonları, rehber konuları, içerik görünürlüğü ve tarih aralıklı grafikler eklendi.
+
+- Çok kalemli kurumsal teklif, PDF, sepet ve sipariş desteği eklendi.
+- SKU listesi ile önizlemeli fiyat ve stok düzenlemesi eklendi. Eşzamanlı stok değişimi sınandı.
