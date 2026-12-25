@@ -23,7 +23,7 @@ class SystemSettings
 
             return view('system', compact('ready', 'settings', 'backups', 'health', 'redirects'));
         }
-        $r->validate(['password' => 'required|current_password', 'action' => 'required|in:restore,backup,save,redirect,remove']);
+        $r->validate(['action' => 'required|in:restore,backup,save,redirect,remove']);
         switch ($r->action) {
             case 'restore':
                 $r->validate(['id' => 'required|integer', 'confirm' => 'required|accepted']);

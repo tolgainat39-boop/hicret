@@ -48,7 +48,7 @@ class Account
 
     public function update(Request $r)
     {
-        $data = $r->validate(['name' => 'required|string|max:120', 'current_password' => 'required|current_password', 'password' => 'nullable|min:12|max:72|confirmed']);
+        $data = $r->validate(['name' => 'required|string|max:120', 'current_password' => 'nullable|required_with:password|current_password', 'password' => 'nullable|min:12|max:72|confirmed']);
         $u = $r->user();
         $u->marketing_consent = $r->boolean('consent') ? ($u->marketing_consent ?? now()) : null;
         $u->name = $data['name'];

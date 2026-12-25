@@ -4,6 +4,7 @@ use App\Jobs\Backup;
 use App\Jobs\Outreach;
 use App\Jobs\StockNotice;
 use App\Models\User;
+use App\Services\Communications;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
@@ -53,3 +54,35 @@ Schedule::call(function () {
             }
         }, 'stock_alerts.id', 'id');
 })->name('stok-bildirimleri')->everyFifteenMinutes()->withoutOverlapping();
+
+Artisan::command('hicret:posta', function () {
+    $profile = Communications::mailProfile();
+    $this->info($profile['username'].' · '.$profile['host'].' · 465/TLS');
+    if (DB::table('settings')->value('smtp') && ! $this->confirm('Mevcut SMTP ayarı başarılı doğrulamadan sonra değiştirilsin mi?')) {
+        return 1;
+    }
+    $profile['secret'] = $this->secret('Destek posta kutusunun parolası');
+    if (! is_string($profile['secret']) || $profile['secret'] === '') {
+        return 1;
+    }
+    foreach ([true, false] as $local) {
+        $profile['local'] = $local;
+        try {
+            Communications::applySmtp($profile);
+            $transport = app('mail.manager')->mailer('smtp')->getSymfonyTransport();
+            $transport->start();
+            $transport->stop();
+        } catch (Throwable) {
+            $this->warn($local ? 'Yerel bağlantı doğrulanamadı. Alan adı deneniyor.' : 'Sunucu, sertifika veya posta parolası doğrulanamadı.');
+
+            continue;
+        }
+        DB::table('settings')->where('id', 1)->update(['smtp' => encrypt($profile)]);
+        $this->info('SMTP bağlantısı doğrulandı ve kaydedildi. Test adresi · /panel/bildirim?bolum=test');
+
+        return 0;
+    }
+    $this->error('Ayarlar değiştirilmedi.');
+
+    return 1;
+});

@@ -1,14 +1,12 @@
 @extends('layout')
 @section('content')
 <div class="wrap py-8"><a href="/panel">← Yönetim</a><h1>Mağaza işlemleri</h1>
-@if(auth()->user()->role==='Süper Yönetici')
-<div class="grid md:grid-cols-3 gap-4">
-@foreach(['Onaylı satışlar (₺)'=>number_format($sales/100,2,',','.'),'Ödeme bekleyen'=>$waiting,'Yeni dekontlar'=>$pending] as $k=>$value)<article>{{$k}}<h2>{{$value}}</h2></article>@endforeach</div>
-<h2>Kargo yöntemleri</h2>
-<article><form method="post" action="/panel/isletme/shipping">@csrf<label>Yöntem <input name="name" required></label><label>Ücret (₺) <input type="number" min="0" step=".01" name="fee" required></label><label>Alt sınır (₺) <input type="number" min="0" name="minimum" value="0"></label><label>Başlayan kg başına ₺ <input name="per_kg" type="number" step="0.01" min="0"></label><label>İlçeler (isteğe bağlı, virgülle ayırın)<input name="districts"></label><select name="city"><option value="">Tüm iller</option>@foreach(array_keys(\App\Http\Requests\Checkout::cities()) as $city)<option>{{$city}}</option>@endforeach</select>
-<input name="eta" placeholder="Teslimat süresi"><input name="tracking_url" placeholder="HTTPS takip URL, kod alanı {code}"><button>Ekle</button></form></article>
-@foreach($shipping as $m)<article>{{$m->name}} · {{$m->fee/100}} ₺ @include('toggle',['type'=>'shipping','record'=>$m])</article>@endforeach
-@endif
+@php
+$tabs=auth()->user()->role==='Süper Yönetici'?['kupon'=>'Kupon ve kampanya','kargo'=>'Kargo yöntemleri','sayfa'=>'Sayfa ve rehberler']:['kupon'=>'Kupon ve kampanya'];
+$active=collect($tabs)->keys()->containsStrict(request('bolum'))?request('bolum'):array_key_first($tabs);
+@endphp
+@include('tabs')
+@if($active==='kupon')
 <h2>Kuponlar</h2><article>
 <form action="/panel/isletme/coupons" method="post">@csrf
 <label>Kod <input name="code" required></label><label>İndirim <select name="type"><option>Yüzde</option><option>Sabit</option><option value="Kargo">Ücretsiz kargo</option></select></label>
@@ -22,8 +20,17 @@
 <label>Paket SKU listesi (virgülle ayırın)<input name="bundle"></label><label><input type="checkbox" name="combinable" value="1"> Diğer izinli kodlarla birleştir</label><label><input type="checkbox" name="first_order" value="1"> Yalnız ilk sipariş</label></div></details>
 <label><input type="checkbox" name="automatic" value="1"> Kod girilmeden otomatik uygula. Kişisel kurallarla ve diğer kuponlarla birleşmez.</label><button>Kupon veya kampanya oluştur</button></form></article>
 @foreach($coupons as $c)<article>{{$c->code}} · {{$c->automatic?'Otomatik':'Kupon'}} · {{$c->type}} · {{$c->starts}} – {{$c->ends}} · Kalan {{$c->remaining}} @include('toggle',['type'=>'coupons','record'=>$c])</article>@endforeach
-{{$coupons->links()}}
-@if(auth()->user()->role==='Süper Yönetici')
+{{$coupons->appends(['bolum'=>$active])->links()}}
+
+@endif
+@if($active==='kargo')
+<h2>Kargo yöntemleri</h2>
+<article><form method="post" action="/panel/isletme/shipping">@csrf<label>Yöntem <input name="name" required></label><label>Ücret (₺) <input type="number" min="0" step=".01" name="fee" required></label><label>Alt sınır (₺) <input type="number" min="0" name="minimum" value="0"></label><label>Başlayan kg başına ₺ <input name="per_kg" type="number" step="0.01" min="0"></label><label>İlçeler (isteğe bağlı, virgülle ayırın)<input name="districts"></label><select name="city"><option value="">Tüm iller</option>@foreach(array_keys(\App\Http\Requests\Checkout::cities()) as $city)<option>{{$city}}</option>@endforeach</select>
+<input name="eta" placeholder="Teslimat süresi"><input name="tracking_url" placeholder="HTTPS takip URL, kod alanı {code}"><button>Ekle</button></form></article>
+@foreach($shipping as $m)<article>{{$m->name}} · {{$m->fee/100}} ₺ @include('toggle',['type'=>'shipping','record'=>$m])</article>@endforeach
+
+@endif
+@if($active==='sayfa')
 <h2>Kurumsal sayfalar ve rehberler</h2>
 <p>Satış sözleşmesi ve ön bilgilendirme firma kontrolünden geçip yayımlanana kadar sipariş alınmaz.</p>
 @foreach($pages->push(null) as $p)
@@ -40,5 +47,7 @@
 <label><input type="checkbox" name="published" value="1" @checked($p?->published)> İnceledim, yayımla</label><button>Kaydet</button>
 @if($p?->published)<a href="/bilgi/{{$p->slug}}">Görüntüle</a>@endif</form></details></article>
 @endforeach
-@endif</div>
+
+@endif
+</div>
 @endsection

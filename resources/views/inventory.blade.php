@@ -1,8 +1,19 @@
 @extends('layout')
 @section('content')
 <div class="wrap py-8"><a href="/panel">← Yönetim</a><h1>Katalog yönetimi</h1><a class="btn my-3" href="/panel/aktar">Toplu ürün işlemleri</a>
-@include('taxonomy')
-<article><details @if($product||$errors->any()) open @endif><summary class="font-bold cursor-pointer">{{$product?'Ürünü düzenle':'Yeni ürün ekle'}}</summary>
+@php
+$tabs=$product?['yeni'=>'Ürünü düzenle','liste'=>'Ürünler','stok'=>'Stok geçmişi']:['liste'=>'Ürünler','yeni'=>'+ Yeni ürün','tanim'=>'Kategori ve marka','stok'=>'Stok geçmişi'];
+$active=collect($tabs)->keys()->containsStrict(request('bolum'))?request('bolum'):array_key_first($tabs);
+@endphp
+@include('tabs')
+@if($active==='liste')
+<form action="/panel/katalog"><input name="q" placeholder="Ürün ara" value="{{request('q')}}"><label><input type="checkbox" name="low" value="1" @checked(request('low'))> Kritik stok</label><button>Filtrele</button></form>
+@foreach($products as $item)<article class="flex flex-wrap items-center gap-5"><img width="60" src="{{$item->photo?asset('storage/'.$item->photo):'/mark.svg'}}"  alt=""><b>{{$item->name}}</b>{{$item->sku}} · Stok {{$item->stock}} · {{$item->active?'Yayında':'Kapalı'}}<a class="btn ml-auto" href="/panel/katalog/{{$item->id}}">Düzenle</a></article>@endforeach
+{{$products->appends(['bolum'=>$active])->links()}}
+
+@endif
+@if($active==='yeni')
+<article><details open><summary class="font-bold cursor-pointer">{{$product?'Ürünü düzenle':'Yeni ürün ekle'}}</summary>
 <form action="/panel/urun{{$product?'/'.$product->id:''}}" class="grid md:grid-cols-2 lg:grid-cols-3 py-5" method="post" enctype="multipart/form-data">@csrf
 <input type="hidden" name="previous" value="{{$product?->stock}}">
 @foreach(['name'=>'Ürün adı','kg'=>'Ağırlık (kg)','dimensions'=>'Boyutlar','origin'=>'Menşei','video'=>'Video (HTTPS)','surcharge'=>'Adet başına ek nakliye (₺)','model'=>'Model','sku'=>'SKU','barcode'=>'Barkod','family'=>'Varyasyon grup kodu','variant'=>'Varyasyon adı','price'=>'KDV dahil fiyat (₺)','vat'=>'KDV (%)','sale'=>'Kampanyalı fiyat (₺)','starts'=>'Kampanya başı','ends'=>'Kampanya sonu','stock'=>'Stok','threshold'=>'Kritik stok','minimum'=>'En az sipariş','maximum'=>'En çok sipariş','seo_title'=>'SEO başlığı','meta'=>'Meta açıklama','alt'=>'Görsel açıklaması','lead_time'=>'Teslimat süresi'] as $key=>$label)
@@ -22,8 +33,14 @@
 @foreach(['freight_quote'=>'Nakliye teklifi zorunlu','active'=>'Yayında','featured'=>'Öne çıkar','purchasable'=>'Satın alınabilir','quotable'=>'Teklif alınabilir'] as $k=>$title)
 <label><input type="checkbox" name="{{$k}}" value="1" @checked($product?$product->$k:in_array($k,['active','purchasable']))> {{$title}}</label>@endforeach
 <button>Kaydet</button></form></details></article>
-<form action="/panel/katalog"><input name="q" placeholder="Ürün ara" value="{{request('q')}}"><label><input type="checkbox" name="low" value="1" @checked(request('low'))> Kritik stok</label><button>Filtrele</button></form>
-@foreach($products as $item)<article class="flex flex-wrap items-center gap-5"><img width="60" src="{{$item->photo?asset('storage/'.$item->photo):'/mark.svg'}}"  alt=""><b>{{$item->name}}</b>{{$item->sku}} · Stok {{$item->stock}} · {{$item->active?'Yayında':'Kapalı'}}<a class="btn ml-auto" href="/panel/katalog/{{$item->id}}">Düzenle</a></article>@endforeach
-{{$products->links()}}
-<h2>Son stok hareketleri</h2>@foreach($moves as $m)<p>{{$m->created_at}} · Ürün #{{$m->product_id}} · {{$m->quantity}} · {{$m->reason}}</p>@endforeach</div>
+
+@endif
+@if($active==='tanim')
+@include('taxonomy')
+
+@endif
+@if($active==='stok')
+<h2>Son stok hareketleri</h2>@foreach($moves as $m)<p>{{$m->created_at}} · Ürün #{{$m->product_id}} · {{$m->quantity}} · {{$m->reason}}</p>@endforeach
+@endif
+</div>
 @endsection

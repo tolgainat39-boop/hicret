@@ -1,3 +1,4 @@
+import mailTest from './mail-test'
 import receipt from "./receipt"
 import Alpine from 'alpinejs'
 import '@fontsource-variable/manrope'
@@ -15,6 +16,7 @@ Alpine.data('copyField', () => ({
         setTimeout(() => this.text = 'Kopyala', 2000)
     }
 }))
+Alpine.data('mailTest',mailTest)
 Alpine.start()
 
 const measurement = document.getElementById('analytics-choice')?.dataset.measurement;

@@ -13,6 +13,9 @@ class AdminController
     {
         $u = $r->user();
         $orders = DB::table('orders')->when($r->filled('status'), fn ($q) => $q->where('status', $r->string('status')->toString()))->when($r->filled('delivery'), fn ($q) => $q->where('delivery', $r->string('delivery')->toString()))->when($r->filled('number'), fn ($q) => $q->where('id', $r->integer('number')))->latest('id');
+        if ($r->boolean('incele')) {
+            $orders->whereIn('status', ['Dekont Yüklendi', 'Ödeme İnceleniyor']);
+        }
         if (! $u->can('payment') && ! in_array($u->role, Finance::ROLES, true)) {
             if ($u->can('shipping')) {
                 return view('dispatch', ['orders' => $orders->paginate(20)->withQueryString()]);
@@ -47,7 +50,7 @@ class AdminController
     {
         $id = $r->user()->id;
         abort_unless($r->user()->role === 'Süper Yönetici', 403);
-        $r->validate(['password' => 'required|current_password']);
+        $r->validate(['password' => 'sometimes|required|current_password']);
         DB::transaction(function () use ($id, $r) {
             $s = DB::table('settings')->lockForUpdate()->find(1);
             Finance::close();

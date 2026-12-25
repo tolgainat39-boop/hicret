@@ -18,3 +18,5 @@ Son kontrol 23 test, 414 doğrulama. Hazır paket ayrı MariaDB üzerinde etkile
 bash tests/plesk-auto-db.sh komutunu normal kullanıcı olarak çalıştırın. Plesk CLI ve runuser taklit edilir. Kesinti, yeniden deneme, geçici parola temizliği ve mevcut ortamı koruma sınanır.
 
 MariaDB üzerinde yalnız test oturumunda explicit_defaults_for_timestamp=0 ile eski sürümün alerts.created_at 1067 hatası tekrarlandı. Aynı yarım şemada güncel migration ile 26 kayıt tamamlandı. İkinci çalıştırmada bekleyen işlem kalmadı. PHP testleri 24 test ve 417 doğrulama ile geçti.
+
+PanelExperienceTest her şablonu bellek içi posta taşıyıcısıyla sınar. Gerçek SMTP teslimi ayrıca doğrulanmalıdır.

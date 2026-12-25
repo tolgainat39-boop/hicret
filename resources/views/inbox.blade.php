@@ -1,6 +1,12 @@
 @extends('layout')
 @section('content')
 <div class="wrap py-10"><h1>Talepler ve yorumlar</h1>
+@php
+$tabs=['talep'=>'Talepler','yorum'=>'Yorumlar'];
+$active=collect($tabs)->keys()->containsStrict(request('bolum'))?request('bolum'):array_key_first($tabs);
+@endphp
+@include('tabs')
+@if($active==='talep')
 @forelse($requests as $i)
 <article><b>#{{$i->id}} · {{$i->kind}} · {{$i->state}}</b><p>{{$i->company}} · {{$i->name}} · {{$i->email}} · {{$i->phone}} · {{$i->city}}</p>
 <p>{{$i->product}} {{$i->qty}} · {{$i->message}}</p>
@@ -27,11 +33,16 @@
 <form method="post" action="/panel/gonder/{{$i->id}}">@csrf<button>Bağlantıyı e-posta ile gönder</button></form>
 @endif</article>
 @empty<p>Bekleyen talep yok.</p>@endforelse
-{{$requests->links()}}
+{{$requests->appends(['bolum'=>$active])->links()}}
+
+@endif
+@if($active==='yorum')
 <h2>Yorum denetimi</h2>
 @foreach($reviews as $review)<article>{{$review->product}} · {{$review->rating}}/5 · {{$review->state}}<p>{{$review->body}}</p><form method="post" action="/panel/yorum/{{$review->id}}">@csrf
 <input name="revision" type="hidden" value="{{$review->revision}}">
 @if($review->photo)<img class="max-w-full max-h-64" src="/yorum/{{$review->id}}/fotograf" alt="Denetlenecek yorum fotoğrafı">@endif
 <select name="state">@foreach(['Yayında','Reddedildi','Gizli','Spam'] as $state)<option @selected($state===$review->state)>{{$state}}</option>@endforeach</select><textarea name="answer" placeholder="Mağaza yanıtı">{{$review->answer}}</textarea><button>Kaydet</button></form></article>@endforeach
-{{$reviews->links()}}</div>
+{{$reviews->appends(['bolum'=>$active])->links()}}
+@endif
+</div>
 @endsection

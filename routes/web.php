@@ -123,6 +123,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/panel/bildirim', [Notifications::class, 'index']);
+    Route::post('/panel/bildirim/deneme', [Notifications::class, 'testTemplate'])->middleware('throttle:45,5,mailtests');
     Route::post('/panel/bildirim/{op}', [Notifications::class, 'save'])->middleware('throttle:12,1,settings');
     Route::get('/panel/rapor', [Notifications::class, 'stats']);
     Route::post('/panel/hatirlat/{reference}', [Notifications::class, 'remind'])->middleware('throttle:5,1,reminders');

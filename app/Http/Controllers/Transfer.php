@@ -195,7 +195,7 @@ class Transfer
     public function commit(Request $r)
     {
         $this->authorize($r);
-        $r->validate(['key' => 'required|alpha_num:ascii|size:48', 'password' => 'required|current_password']);
+        $r->validate(['key' => 'required|alpha_num:ascii|size:48']);
         $key = 'import:'.$r->user()->id.':'.$r->key;
         $rows = Cache::get($key);
         if (! $rows) {

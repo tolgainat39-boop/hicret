@@ -109,7 +109,7 @@ class Security
 
             return view('roles', ['users' => $users, 'roles' => self::ROLES, 'permissions' => DB::table('role_permissions')->get()]);
         }
-        $r->validate(['role' => ['required', Rule::in(self::ROLES)], 'id' => 'required|integer', 'password' => 'required|current_password']);
+        $r->validate(['role' => ['required', Rule::in(self::ROLES)], 'id' => 'required|integer']);
         abort_if($r->integer('id') === $r->user()->id, 403);
         DB::transaction(function () use ($r) {
             DB::table('settings')->lockForUpdate()->find(1);
@@ -130,7 +130,7 @@ class Security
     public function permissions(Request $r)
     {
         abort_unless($r->user()->role === 'Süper Yönetici', 403);
-        $r->validate(['role' => 'required|exists:role_permissions,role', 'password' => 'required|current_password', 'abilities' => 'nullable|array', 'abilities.*' => Rule::in(array_keys(Access::ABILITIES))]);
+        $r->validate(['role' => 'required|exists:role_permissions,role', 'abilities' => 'nullable|array', 'abilities.*' => Rule::in(array_keys(Access::ABILITIES))]);
         $caps = array_values(array_unique($r->input('abilities', [])));
         if (in_array('quotes', $caps, true) && ! in_array('tickets', $caps, true)) {
             $caps[] = 'tickets';

@@ -342,7 +342,7 @@ class Shop
     public function deliver(Request $r, int $id)
     {
         abort_unless($r->user()->can('shipping'), 403);
-        $fields = $r->validate(['delivery' => 'required|string', 'carrier' => 'required_if:delivery,Kargoya Verildi|nullable|string|max:100', 'tracking' => 'required_if:delivery,Kargoya Verildi|nullable|string|max:100', 'note' => 'nullable|string|max:500', 'password' => 'required|current_password']);
+        $fields = $r->validate(['delivery' => 'required|string', 'carrier' => 'required_if:delivery,Kargoya Verildi|nullable|string|max:100', 'tracking' => 'required_if:delivery,Kargoya Verildi|nullable|string|max:100', 'note' => 'nullable|string|max:500']);
         Fulfillment::advance($id, $fields, $r->user()->id);
 
         return back()->with('ok', 'Sipariş güncellendi.');
@@ -420,7 +420,7 @@ class Shop
 
             return $disk->download($path);
         }
-        $r->validate(['password' => 'required|current_password', 'decision' => 'required|in:approve,reject,review', 'reason' => 'nullable|required_if:decision,reject|string|max:500', 'note' => 'nullable|string|max:500', 'version' => 'required|string|size:64']);
+        $r->validate(['decision' => 'required|in:approve,reject,review', 'reason' => 'nullable|required_if:decision,reject|string|max:500', 'note' => 'nullable|string|max:500', 'version' => 'required|string|size:64']);
         DB::transaction(function () use ($r, $id) {
             $current = DB::table('orders')->lockForUpdate()->find($id);
             abort_unless(hash_equals(hash('sha256', $current->receipt), $r->version) && in_array($current->status, ['Dekont Yüklendi', 'Ödeme İnceleniyor'], true), 409);
@@ -439,7 +439,7 @@ class Shop
     public function invoice(Request $r, int $id)
     {
         abort_unless($r->user()->can('payment'), 403);
-        $r->validate(['invoice_file' => 'required|file|mimes:pdf|max:8192', 'password' => 'required|current_password']);
+        $r->validate(['invoice_file' => 'required|file|mimes:pdf|max:8192']);
         $o = DB::table('orders')->where('status', 'Ödeme Onaylandı')->where('id', $id)->firstOrFail();
         $path = $r->file('invoice_file')->store('invoices', 'local');
         abort_unless($path, 500);
@@ -458,7 +458,7 @@ class Shop
         if ($r->isMethod('get')) {
             return view('drafts', ['drafts' => DB::table('drafts')->latest('id')->paginate(20)]);
         }
-        $v = $r->validate(['email' => 'required|email|max:150', 'items' => 'required|string|max:4000', 'password' => 'required|current_password']);
+        $v = $r->validate(['email' => 'required|email|max:150', 'items' => 'required|string|max:4000']);
         $lines = [];
         foreach (preg_split('/\R/', $v['items']) as $line) {
             if (! trim($line)) {

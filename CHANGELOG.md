@@ -32,3 +32,6 @@ Kategori ve marka düzenleme, kategori döngüsü kontrolü, aksesuar bağlantı
 - Hazır ZIP kurulumu, özel yorum fotoğrafları, güncel yorum onayı, gerçek puan şeması ve reddedilen dekont geçmişi eklendi.
 - Plesk için otomatik veritabanı, kullanıcı ve rastgele parola oluşturma eklendi.
 - Eski MySQL zaman damgası ayarlarında bildirim ve sepet tablolarının kurulumunu ve kesilen migration işleminin devamını düzelt.
+
+## Arayüz ve posta
+Giriş, takip, kategori ve yönetim ekranları sadeleştirildi. Rutin yönetim işlemlerinde tekrar parola istemi kaldırıldı. SMTP kurulum komutu ve tekli veya toplu şablon testi eklendi.

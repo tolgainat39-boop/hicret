@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\Outreach;
+use App\Services\Communications;
 use App\Services\Finance;
 use App\Services\Letters;
 use Illuminate\Http\Request;
@@ -22,12 +23,48 @@ class Notifications
     {
         $this->check($r);
         $settings = DB::table('settings')->find(1);
-        $smtp = $settings->smtp ? decrypt($settings->smtp) : [];
+        $smtp = $settings->smtp ? decrypt($settings->smtp) : Communications::mailProfile();
         unset($smtp['secret']);
         $alerts = DB::table('alerts')->latest('id')->paginate(30);
         $templates = DB::table('templates')->get();
 
-        return view('notifications', compact('alerts', 'templates', 'smtp', 'settings'));
+        $recent = DB::table('audit')->where('event', 'like', 'Posta testi · %')->latest('id')->limit(25)->get();
+
+        return view('notifications', compact('recent', 'alerts', 'templates', 'smtp', 'settings'));
+    }
+
+    public function testTemplate(Request $r)
+    {
+        $this->check($r);
+        $data = $r->validate(['email' => 'required|string|email:rfc|max:150', 'template' => 'required|integer|exists:templates,id']);
+        $template = DB::table('templates')->find($data['template']);
+        $name = $template->state;
+        $s = DB::table('settings')->find(1);
+        $simulation = app()->environment('testing') && config('mail.default') === 'array';
+        if (! $s->smtp && config('mail.default') !== 'smtp' && ! $simulation) {
+            return response()->json(['message' => 'Önce SMTP ayarlarını kaydedin.'], 422);
+        }
+        $vars = ['{firma}' => $s->title, '{isim}' => 'Test kullanıcısı', '{siparis}' => 'HE-TEST', '{durum}' => $name, '{urun}' => 'Örnek ekipman', '{talep}' => 'TEST', '{konu}' => $name, '{mesaj}' => 'Bu bir test iletisidir. Gerçek bir kampanya veya kupon içermez.'];
+        $outcome = 'Gönderilemedi';
+        try {
+            Communications::configure();
+            [$subject,$body] = Letters::render($name, $vars);
+            $subject = '[TEST] '.$subject;
+            $body = "Test iletisi · $name\n\n".$body;
+            $url = url('/');
+            $company = $s;
+            $preferences = in_array($name, ['Sepet hatırlatması', 'Ödeme hatırlatması', 'Kampanya', 'Kupon']);
+            $view = in_array($name, ['Hoş geldiniz', 'E-posta doğrulama', 'Şifre sıfırlama', 'Talep yanıtı', 'Kurumsal teklif', 'Stok bildirimi']) || $preferences ? 'letter' : 'notice';
+            $sent = Mail::send($view, compact('subject', 'body', 'url', 'company', 'preferences', 's'), fn ($mail) => $mail->to($data['email'])->subject($subject));
+            if ($sent) {
+                $outcome = $simulation ? 'Simülasyon başarılı' : 'SMTP kabul etti';
+            }
+        } catch (\Throwable) {
+            // SMTP exceptions may contain credentials or message bodies.
+        }
+        Finance::audit($r->user()->id, "Posta testi · $name · $outcome");
+
+        return response()->json(['ok' => $outcome !== 'Gönderilemedi', 'message' => $outcome]);
     }
 
     public function save(Request $r, string $op)
@@ -38,14 +75,14 @@ class Notifications
 
             return back();
         }
-        $r->validate(['password' => 'required|current_password']);
         switch ($op) {
             case 'smtp':
                 $data = $r->validate(['host' => 'required|string|max:180|regex:/^[a-zA-Z0-9.-]+$/D', 'port' => 'required|integer|in:465,587', 'username' => 'required|string|max:150', 'secret' => 'nullable|string|max:500', 'sender' => 'required|email|max:150', 'label' => 'required|string|max:150']);
+                $data['local'] = $r->boolean('local') && (int) $data['port'] === 465;
                 $old = DB::table('settings')->value('smtp');
                 $old = $old ? decrypt($old) : [];
                 if (! $r->filled('secret')) {
-                    if (! $old || $old['host'] !== $data['host'] || $old['username'] !== $data['username']) {
+                    if (! $old || $old['host'] !== $data['host'] || $old['username'] !== $data['username'] || (bool) ($old['local'] ?? false) !== $data['local'] || (int) $old['port'] !== (int) $data['port']) {
                         throw ValidationException::withMessages(['secret' => 'Yeni bağlantı için SMTP parolası gereklidir.']);
                     }
                     $data['secret'] = $old['secret'];
@@ -53,11 +90,7 @@ class Notifications
                 DB::table('settings')->update(['smtp' => encrypt($data)]);
                 break;
             case 'test':
-                if (config('mail.default') !== 'smtp') {
-                    return back()->withErrors(['smtp' => 'SMTP yapılandırılmadı.']);
-                }
-                Mail::raw('SMTP bağlantısı doğrulandı.', fn ($mail) => $mail->to($r->user()->email)->subject('Mağaza e-posta testi'));
-                break;
+                return redirect('/panel/bildirim?bolum=test');
             case 'template':
                 $data = $r->validate(['subject' => ['required', 'string', 'max:160', 'not_regex:/[\r\n]/'], 'body' => 'required|string|max:5000']);
                 DB::table('templates')->where('id', $r->integer('id'))->update($data);
@@ -138,7 +171,7 @@ class Notifications
                 'hours' => DB::table('settings')->value('reminder_hours'),
             ]);
         }
-        $r->validate(['password' => 'required|current_password', 'action' => 'required|in:draft,send,remind,schedule']);
+        $r->validate(['action' => 'required|in:draft,send,remind,schedule']);
         if ($r->action === 'draft') {
             $data = $r->validate(['subject' => ['required', 'string', 'max:140', 'not_regex:/[\r\n]/'], 'message' => 'required|string|max:5000']);
             $data += $r->validate(['kind' => 'sometimes|in:Kampanya,Kupon', 'segment' => ['sometimes', Rule::in(Outreach::SEGMENTS)]]);

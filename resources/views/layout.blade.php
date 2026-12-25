@@ -13,20 +13,32 @@
 @php($panel=request()->is('panel','panel/*')&&auth()->check()&&auth()->user()->role!=='Müşteri')
 @php($customLinks=\App\Services\Navigation::parse($company->navigation,false))
 <body>
+@hasSection('access')
+<header class="access-head"><div class="wrap line">@include('brand')<a href="/">← Mağazaya dön</a></div></header>
+<main class="access wrap">
+<aside><div><i></i><strong>{{$company->slogan}}</strong></div></aside>
+<section><div>
+@if($errors->any())<p class="notice" role="alert">{{$errors->first()}}</p>@endif
+@if(session('ok'))<p class="notice success" role="status">{{session('ok')}}</p>@endif
+@yield('content')
+</div></section>
+</main>
+@else
 @if($panel)
-<div class="dashboard" x-data="{menu:window.innerWidth>=1024}">
+<div class="dashboard" x-data="{menu:window.innerWidth>=1024}" @keydown.escape.window="menu=false">
+<button x-cloak x-show="menu" aria-label="Menüyü kapat" class="shade lg:hidden" @click="menu=false"></button>
 @include('side')
 <div class="min-w-0 grow">
 <header class="bg-white flex flex-wrap gap-3 items-center border-b border-gray-200 px-5 py-3">
-<button aria-label="Menü" @click="menu=!menu">☰</button>
+<button aria-label="Menü" aria-controls="side-menu" :aria-expanded="menu" class="side-toggle" @click="menu=!menu">@include('symbol',['icon'=>'list'])</button>
 <a href="/" class="font-bold">Mağazaya git →</a>
-<a href="/hesabim" class="ml-auto text-sm">{{auth()->user()->name}}</a>
-<form method="post" action="/cikis">@csrf<button>Çıkış</button></form>
+<a href="/hesabim" class="ml-auto text-sm max-sm:hidden">{{auth()->user()->name}}</a>
+<form class="ml-auto sm:ml-0" method="post" action="/cikis">@csrf<button>Çıkış</button></form>
 </header>
 @else
 <div class="bg-[#17212b] text-white text-xs"><div class="wrap py-2 flex gap-6 max-sm:hidden"><span>{{$company->slogan}}</span><a class="ml-auto" href="/takip">Sipariş takibi</a><a href="/iletisim">İletişim</a>@if($company->phone)<span>{{$company->phone}}</span>@endif</div></div>
 <header class="bg-white sticky top-0 z-10 border-b border-gray-200"><div class="wrap flex items-center gap-3 py-4 flex-wrap">
-<a href="/" class="brand"><picture>@if($company->mobile_logo)<source media="(max-width:740px)" srcset="/storage/{{$company->mobile_logo}}">@endif<img height="44" src="{{$company->logo?asset('storage/'.$company->logo):'/mark.svg'}}" alt="{{$company->logo?$company->title:''}}"></picture>@unless($company->logo)<b @class(['max-md:hidden'=>$company->mobile_logo])>{{$company->title}}</b>@endunless</a>
+@include('brand')
 @hasSection('store')
 <form x-data="{q:'',results:[]}" @click.outside="results=[]" @keydown.escape="results=[]" class="relative grow max-md:order-last basis-1/3 max-md:basis-full" action="/katalog"><input class="grow min-w-0" type="search" placeholder="Ürün, model veya SKU ara" name="q" x-model="q" @input.debounce.300ms="let term=$event.target.value;if(term.length<2){results=[];return}fetch('/oneri?q='+encodeURIComponent(term)).then(r=>r.ok?r.json():[]).then(data=>{if(term===q)results=data})"><button>Ara</button>
 <div class="absolute bg-white shadow-lg w-full top-full z-20"><template x-for="item in results"><a :href="'/urun/'+item.slug" class="flex items-center gap-3 p-3 hover:bg-gray-100"><img width="48" :src="'/storage/'+item.photo" alt=""><span x-text="item.name"></span><b class="ml-auto" x-text="item.price"></b></a></template></div></form>
@@ -78,4 +90,6 @@
 @foreach($customLinks['mobil'] as $href=>$label)<a href="{{$href}}">{{$label}}</a>@endforeach
 @else
 <a href="/">Ana sayfa</a><a href="/katalog">Kategoriler</a><a href="/liste/favorites">Favoriler</a><a href="{{auth()->check()?'/hesabim':'/giris'}}">Hesabım</a><a href="/sepet">Sepet</a>@endif</nav>@endif
-@endif</body></html>
+@endif
+@endif
+</body></html>

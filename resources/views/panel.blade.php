@@ -1,15 +1,21 @@
 @extends('layout',['company'=>$settings])
 @section('content')
-<div class="wrap py-8"><div class="flex gap-4 flex-wrap justify-between"><h1>Yönetim</h1>@can("inventory")<a class="btn" href="/panel/katalog">Yeni ürün ekle</a>@endcan</div>
-@php($root=auth()->user()->role==='Süper Yönetici')
-<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-@foreach(['Bugün onaylı satış'=>number_format($income/100,2,',','.').' ₺','Ödeme bekleyen'=>$open,'İncelenecek dekont'=>$payments,'Kritik stok'=>$critical] as $label=>$amount)
-<article><span class="text-sm text-slate-600">{{$label}}</span><h2 class="mb-0">{{$amount}}</h2></article>
+@php
+$root=auth()->user()->role==='Süper Yönetici';
+$tabs=array_filter(['siparis'=>$orders?'Siparişler':null,'firma'=>$root?'Firma bilgileri':null,'banka'=>$logs?'Banka ve Çınar':null,'gecmis'=>$logs?'İşlem geçmişi':null]);
+$active=collect($tabs)->keys()->containsStrict(request('bolum'))?request('bolum'):array_key_first($tabs);
+@endphp
+<div class="wrap py-8">
+<div class="line flex-wrap"><h1>Genel bakış</h1>@can("inventory")<a class="btn" href="/panel/katalog?bolum=yeni">+ Yeni ürün ekle</a>@endcan</div>
+<div class="kpis">
+@foreach([['chart','Bugünkü onaylı satış',number_format($income/100,2,',','.').' ₺',$root?'/panel/rapor':null],['box','Ödeme bekleyen',$open,$orders?'/panel?status=Ödeme+Bekleniyor&delivery=Beklemede':null],['file','İncelenecek dekont',$payments,$orders?'/panel?incele=1':null],['list','Kritik stok',$critical,auth()->user()->can('inventory')?'/panel/katalog?low=1':null]] as [$icon,$label,$amount,$url])
+<a @if($url) href="{{$url}}" @endif><span>@include('symbol') {{$label}}</span><b>{{$amount}}</b></a>
 @endforeach</div>
-@if($orders)
+@include('tabs')
+@if($active==='siparis' && $orders)
 @include('manage')
 @endif
-@if($root)
+@if($root && $active==='firma')
 <article id="finance"><h2>Firma ve Çınar bağlantısı</h2>
 <p class="my-3">Son bot bağlantısı · {{$settings->last_ping??'Henüz bağlantı kurulmadı'}} · {{$settings->chat?'Grup tanımlı':'Grup kapalı'}}</p>
 <form method="post">@csrf
@@ -17,6 +23,9 @@
 <label class="grid grow">{{$label}}<input name="{{$k}}" value="{{$settings->$k}}"></label>
 @endforeach
 @include('confirm',['op'=>'settings','label'=>'Kaydet'])</form></article>
+@endif
+@if($root && $active==='banka')
+<p class="helper">WhatsApp grubunu <a href="/panel?bolum=firma">Firma bilgileri</a> bölümünden ayarlayın. Hesap değişiklikleri Çınar üzerinden onaylanır.</p>
 <article><h2>Finans yetkilileri</h2>
 @foreach($users as $u)
 <form method="post">@csrf {{$u->email}}<input name="id" type="hidden" value="{{$u->id}}"><input name="phone" placeholder="90 ile başlayan numara" value="{{$u->phone}}">@include('confirm',['op'=>'user','label'=>'Numarayı kaydet'])</form>
@@ -26,14 +35,16 @@
 <label><input name="verified" type="checkbox" required> Şirkete ait olduğunu doğruladım ve WhatsApp geçişine izin veriyorum.</label>
 @include('confirm',['op'=>'bank','label'=>'Hesabı ekle'])</form></article>
 @endif
-@if($logs)
+@if($logs && $active==='banka')
 <h2>Banka hesapları</h2>
 @forelse($banks as $b)
 <article class="break-words">{{$b->bank}} · {{$b->holder}} · {{$b->iban}} · {{$settings->bank_id===$b->id?'Aktif':($b->approved?'WhatsApp onayı bekliyor':'Kapalı')}}
 @if($root && $b->approved)<form method="post">@csrf<input type="hidden" name="id" value="{{$b->id}}">@include('confirm',['op'=>'revoke','label'=>'İzni kaldır'])</form>@endif</article>
 @empty Henüz hesap eklenmedi. @endforelse
+@endif
+@if($logs && $active==='gecmis')
 <h2>İşlem geçmişi</h2>
 @foreach($logs as $log)<p>{{$log->created_at}} · Yönetici #{{$log->actor}} · {{$log->event}}</p>@endforeach
-{{$logs->links()}}
+{{$logs->appends(['bolum'=>'gecmis'])->links()}}
 @endif</div>
 @endsection

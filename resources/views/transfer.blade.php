@@ -21,6 +21,6 @@
 @if(isset($row[$field]))<br>{{$caption}} · {{$before[$row['sku']]->$field}} → {{$row[$field]}}@endif
 @endforeach
 @endisset</p>@endforeach
-@if($rows)<form class="mt-4" method="post" action="/panel/aktar/onay">@csrf<input type="hidden" name="key" value="{{$key}}"><input required type="password" name="password" placeholder="Parola"><button>Geçerli satırları işle</button></form>@endif</article>
+@if($rows)<form class="mt-4" method="post" action="/panel/aktar/onay">@csrf<input type="hidden" name="key" value="{{$key}}"><button>Geçerli satırları işle</button></form>@endif</article>
 @endisset</div>
 @endsection
