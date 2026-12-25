@@ -10,3 +10,5 @@ recovery_codes yalnız kod özetlerini tutar. settings.navigation ve settings.me
 coupons.automatic alanı manuel kuponları kodsuz kampanyalardan ayırır.
 
 reviews.photo özel disk yolunu, revision moderasyon sürümünü tutar. rejected_receipts geçmiş dekontları order_id ile bağlar.
+
+İletişim migration dosyası, MySQL kısmi DDL işlemlerinden sonra var olan sütunları, tabloları ve özelleştirilmiş şablonları koruyarak devam eder. Zorunlu zaman alanları açık CURRENT_TIMESTAMP varsayılanı kullanır.

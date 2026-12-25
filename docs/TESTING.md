@@ -16,3 +16,5 @@ Backup ve Restore işleri ayrıca Laravel üzerinden çağrıldı. Ayrı hedefte
 
 Son kontrol 23 test, 414 doğrulama. Hazır paket ayrı MariaDB üzerinde etkileşimli kurulum, 26 migration, ilk yönetici ve sağlık denetimi ile doğrulandı. PHP CLI yerel 8.4 sürümü kullanıldı.
 bash tests/plesk-auto-db.sh komutunu normal kullanıcı olarak çalıştırın. Plesk CLI ve runuser taklit edilir. Kesinti, yeniden deneme, geçici parola temizliği ve mevcut ortamı koruma sınanır.
+
+MariaDB üzerinde yalnız test oturumunda explicit_defaults_for_timestamp=0 ile eski sürümün alerts.created_at 1067 hatası tekrarlandı. Aynı yarım şemada güncel migration ile 26 kayıt tamamlandı. İkinci çalıştırmada bekleyen işlem kalmadı. PHP testleri 24 test ve 417 doğrulama ile geçti.
