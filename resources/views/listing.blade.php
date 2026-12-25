@@ -2,7 +2,15 @@
 @section('store','1')
 @section('content')
 <div class="wrap py-8"><h1>{{$list==='favorites'?'Favorilerim':'Ürün karşılaştırma'}}</h1>
-@if(!$products->count())<p class="my-6">Listeniz boş. <a class="underline" href="/katalog">Ürünleri inceleyin</a></p>
+@if(!$products->count())
+    @include('empty-list', [
+        'icon' => $list === 'favorites' ? 'heart' : 'compare',
+        'title' => $list === 'favorites' ? 'Henüz favoriniz yok' : 'Karşılaştırma listeniz boş',
+        'hint' => $list === 'favorites'
+            ? 'Beğendiğiniz ürünleri burada görmek için ürün kartındaki kalbe dokunun.'
+            : 'Fiyatları ve teknik özellikleri yan yana görmek için ürün kartlarından Karşılaştır seçeneğini kullanın.',
+        'action' => 'Ürünleri inceleyin',
+    ])
 @elseif($list==='compare')
 <div class="overflow-auto"><table class="w-full bg-white text-left"><tr><th>Ürün</th>
 @foreach($products as $p)<td class="min-w-48 p-4"><a href="/urun/{{$p->slug}}"><img class="h-36 object-contain" src="/storage/{{$p->photo}}" alt="{{$p->name}}">{{$p->name}}</a><form method="post" action="/liste/compare/{{$p->id}}">@csrf<button>Kaldır</button></form></td>@endforeach</tr>

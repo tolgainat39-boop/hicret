@@ -13,6 +13,6 @@
 <textarea name="fields" placeholder="Teknik alanlar, her satırda bir ad">{{$node?->fields}}</textarea>
 <select name="parent_id"><option value="">Ana kategori</option>@foreach($categories as $cat)@if($cat->id!==$node?->id)<option value="{{$cat->id}}" @selected($node?->parent_id===$cat->id)>{{$cat->name}}</option>@endif @endforeach</select>@endif
 <textarea name="description" placeholder="Açıklama">{{$node?->description}}</textarea><input type="file" name="image" accept="image/jpeg,image/png,image/webp"><button>Kaydet</button></form>
-@if($node)<a class="underline" href="/{{$type==='brands'?'marka':'kategori'}}/{{$node->slug}}">Sayfayı incele</a>@endif</details>
+@if($node)<a class="action-link" href="/{{$type==='brands'?'marka':'kategori'}}/{{$node->slug}}">Sayfayı incele</a>@endif</details>
 @endforeach</details></article>
 @endforeach</div>

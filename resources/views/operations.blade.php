@@ -46,7 +46,7 @@ $active=collect($tabs)->keys()->containsStrict(request('bolum'))?request('bolum'
 @foreach(['show_footer'=>'Alt menü','show_menu'=>'Kategori menüsü','noindex'=>'Arama dizininden gizle'] as $k=>$label)<label><input type="checkbox" value="1" name="{{$k}}" @checked($p?->$k)> {{$label}}</label>@endforeach
 <textarea name="body"  class="w-full" rows="12" required>{{$p?->body}}</textarea>
 <label><input type="checkbox" name="published" value="1" @checked($p?->published)> İnceledim, yayımla</label><button>Kaydet</button>
-@if($p?->published)<a href="/bilgi/{{$p->slug}}">Görüntüle</a>@endif</form></details></article>
+@if($p?->published)<a class="action-link" href="/bilgi/{{$p->slug}}">Görüntüle</a>@endif</form></details></article>
 @endforeach
 
 @endif

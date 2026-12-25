@@ -27,7 +27,7 @@ $active=collect($tabs)->keys()->containsStrict(request('bolum'))?request('bolum'
 <label>Posta kutusu parolası<input type="password" name="secret" placeholder="{{$settings->smtp?'Değişmediyse boş bırakın':'SMTP parolası'}}" autocomplete="new-password" @required(!$settings->smtp)></label>
 <label><input type="checkbox" name="local" value="1" @checked($smtp['local']??false)> Aynı Plesk sunucusuna yerel bağlan (sertifika kontrolü açık)</label>
 <button>Kaydet</button></form>
-<a class="underline block mt-4" href="/panel/bildirim?bolum=test">Test merkezine git →</a></article>
+<a class="action-link block mt-4" href="/panel/bildirim?bolum=test">Test merkezine git →</a></article>
 <article><form method="post" action="/panel/bildirim/analytics">@csrf<label><input type="checkbox" value="1" name="analytics" @checked($settings->analytics)> Günlük anonim oturum sayımı (31 gün saklanır)</label><button>Kaydet</button></form></article>
 
 @endif

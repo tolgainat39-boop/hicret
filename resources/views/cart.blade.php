@@ -5,9 +5,15 @@
 @forelse($items as $i)
 <article><form action="/sepet" method="post">@csrf<input type="hidden" name="id" value="{{$i['id']}}">@if(!empty($i['photo']))<img class="w-16 h-16 object-contain" src="/storage/{{$i['photo']}}" alt="">@endif
 {{$i['brand']??''}} {{$i['name']}} {{$i['variant']??''}} · %{{$i['vat']}} KDV dahil · {{number_format($i['price']/100,2,',','.')}} ₺@if($offer)<b>{{$i['qty']}} adet</b>@else<input type="number" min="0" name="qty" value="{{$i['qty']}}" aria-label="Adet"><button>Güncelle</button>@endif<button name="qty" value="0">{{$offer?'Teklifi sepetten çıkar':'Kaldır'}}</button></form></article>
-@empty<p class="my-4">Sepetiniz boş.</p>@endforelse
-<a href="/katalog" class="underline">Alışverişe devam et</a>
+@empty
+    @include('empty-list', [
+        'icon' => 'cart', 'title' => 'Sepetiniz boş.',
+        'hint' => 'Ürünleri inceleyip ihtiyacınıza uygun ekipmanları sepetinize ekleyebilirsiniz.',
+        'action' => 'Alışverişe devam et',
+    ])
+@endforelse
 @if($items)
+<a href="/katalog" class="action-link">Alışverişe devam et</a>
 <article>@if($offer)<p>{{$method}} · Teklif #{{$offer}}</p>@else<form method="post" action="/sepet/secim">@csrf
 <label>Teslimat <select name="shipping"><option value="0">Depodan teslim · Ücretsiz</option>
 @foreach($methods as $m)<option value="{{$m->id}}" @selected($shipping==$m->id)>{{$m->name}} {{$m->city}} {{$m->districts}} {{$m->eta}} @if($m->per_kg) + {{$m->per_kg/100}} ₺/kg @endif · {{number_format($m->fee/100,2,',','.')}} ₺ (Alt sınır {{$m->minimum/100}} ₺)</option>@endforeach

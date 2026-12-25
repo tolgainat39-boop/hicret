@@ -51,3 +51,4 @@ Teklifli ürün kartlarında görünen yanlış stok bilgisi ve Blade metni düz
 
 Ürün detayında teknik tablo, teklif ve yorum bölümleri ayrıldı. Yıldızla puanlama ve fotoğraf seçimi eklendi.
 - Mobil mağaza menüsü, arama, sepet ve ürün işlem düğmeleri yenilendi.
+- Boş listeler ve mağaza ile paneldeki işlem bağlantıları mobil uyumlu düğmelerle düzenlendi.

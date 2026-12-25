@@ -25,8 +25,8 @@
 @else
 <div class="border-t mt-8 pt-5"><h2>Firma ve iletişim bilgileri</h2>
 <p class="whitespace-pre-line">{{App\Services\SiteContent::seller($seller)}}</p>
-<div class="flex flex-wrap gap-4 mt-5"><a class="underline" href="/iletisim">İletişim ve destek</a><a class="underline" href="/takip">Sipariş takibi</a>
-@if(in_array($page->slug,['hakkimizda','sss']))<a class="underline" href="/rehber">Satın alma rehberleri</a>@endif</div></div>
+<div class="flex flex-wrap gap-4 mt-5"><a class="action-link" href="/iletisim">İletişim ve destek</a><a class="action-link" href="/takip">Sipariş takibi</a>
+@if(in_array($page->slug,['hakkimizda','sss']))<a class="action-link" href="/rehber">Satın alma rehberleri</a>@endif</div></div>
 @endif
 </article></div>
 @endsection

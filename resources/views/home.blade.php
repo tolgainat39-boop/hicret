@@ -25,7 +25,7 @@ $parent=$category?->parent_id?$categories->firstWhere('id',$category->parent_id)
 @if($category) / {{$category->name}}@endif</div>
 <h1>{{$category?->name ?: (request('brand') ?: 'Tüm ürünler')}}</h1>
 @if($scope?->description)<p class="text-slate-600 mt-2">{{$scope->description}}</p>@endif
-@if($category)<a class="inline-block mt-3 text-sm underline" href="/rehber">Satın alma rehberlerini inceleyin</a>@endif
+@if($category)<a class="action-link" href="/rehber">Satın alma rehberlerini inceleyin</a>@endif
 @if($children->count())
 <div class="subcategories">
 @foreach($children as $cat)<a href="/kategori/{{$cat->slug}}">@if($cat->photo??null)<img src="/storage/{{$cat->photo}}" alt="">@endif{{$cat->name}} @include('symbol',['icon'=>'arrow'])</a>@endforeach
@@ -42,7 +42,7 @@ $parent=$category?->parent_id?$categories->firstWhere('id',$category->parent_id)
 <fieldset><legend>Fiyat aralığı (₺)</legend><div class="flex gap-2"><input type="number" min="0" step="0.01" name="min" aria-label="En az fiyat" placeholder="En az" value="{{request('min')}}"><input type="number" min="0" step="0.01" name="max" aria-label="En çok fiyat" placeholder="En çok" value="{{request('max')}}"></div></fieldset>
 <label><input type="checkbox" name="stock" value="1" @checked(request('stock'))> Stokta olanlar</label>
 <label><input type="checkbox" name="sale" value="1" @checked(request('sale'))> İndirimli ürünler</label>
-<button>Filtreleri uygula</button><a class="text-center" href="{{$clear}}">Filtreleri temizle</a></form></details>
+<button>Filtreleri uygula</button><a class="action-link" href="{{$clear}}">Filtreleri temizle</a></form></details>
 <section class="min-w-0">
 <div class="line sortbar"><b>{{$products->total()}} ürün</b>
 <select name="sort" form="filters" aria-label="Sıralama" onchange="this.form.requestSubmit()">
@@ -58,6 +58,6 @@ $parent=$category?->parent_id?$categories->firstWhere('id',$category->parent_id)
 <article><a href="/urun/{{$p->slug}}"><img loading="lazy" class="aspect-square object-contain" src="/storage/{{$p->photo}}" alt="{{$p->name}}"><div><small>{{$p->brand}}</small><h3 class="my-3">{{$p->name}}</h3></div></a><div class="features">@foreach(($highlights[$p->id]??collect())->take(3) as $spec)<p class="text-sm text-slate-600">{{$spec->name}} · {{$spec->value}}</p>@endforeach</div><div class="purchase">@include('buy')</div></article>
 @empty
 <div class="empty"><span class="stamp">@include('symbol',['icon'=>'search'])</span><h2>Bu seçimde ürün bulunamadı</h2><p>Diğer kategorileri inceleyebilir veya aradığınız ekipman için bize ulaşabilirsiniz.</p>
-<a class="btn" href="{{request()->hasAny(['q','brand','stock','sale','min','max','spec'])?$clear:'/katalog'}}">{{request()->hasAny(['q','brand','stock','sale','min','max','spec'])?'Filtreleri temizle':'Tüm ürünler'}}</a> <a href="/iletisim">İletişim →</a></div>
+<a class="btn" href="{{request()->hasAny(['q','brand','stock','sale','min','max','spec'])?$clear:'/katalog'}}">{{request()->hasAny(['q','brand','stock','sale','min','max','spec'])?'Filtreleri temizle':'Tüm ürünler'}}</a> <a class="action-link" href="/iletisim">İletişim</a></div>
 @endforelse</div>{{$products->links()}}</section></div></div>
 @endsection

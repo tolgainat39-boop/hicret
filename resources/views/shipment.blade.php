@@ -1,6 +1,6 @@
 @php($info=json_decode($o->details??'{}'))
 <p>{{$o->delivery}} · {{$info->method??'Depodan teslim'}} · {{$info->city??''}} {{$info->district??''}} {{$info->neighborhood??''}} {{$info->postal??''}}</p>
-@if($o->tracking&&!empty($info->trackingUrl))<a class="underline" rel="noopener" target="_blank" href="{{str_replace('{code}',rawurlencode($o->tracking),$info->trackingUrl)}}">Kargoyu takip et</a>@endif
+@if($o->tracking&&!empty($info->trackingUrl))<a class="action-link" rel="noopener" target="_blank" href="{{str_replace('{code}',rawurlencode($o->tracking),$info->trackingUrl)}}">Kargoyu takip et</a>@endif
 <p>{{$o->carrier}} {{$o->tracking}}</p>
 @if($root)
 <p>{{$info->invoice??''}} {{$info->business??''}} {{$info->tax_office??''}} {{$info->tax_no??''}} {{$info->billing??''}}</p><p>{{$info->note??''}}</p>

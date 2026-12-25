@@ -37,7 +37,7 @@
 @include('shipment',['root'=>false])
 <div class="flex gap-4 mt-4 flex-wrap">
 @if($o->invoice_file)<a href="?invoice=1" class="btn">Fatura indir</a>@endif
-@if($o->receipt)<a class="underline" href="?download=1">Dekontumu indir</a>@endif
+@if($o->receipt)<a class="action-link" href="?download=1">Dekontumu indir</a>@endif
 @if($o->delivery==='Teslim Edildi')<form method="post" action="{{url()->current()}}/iade">@csrf<input required name="note" placeholder="İade veya cayma beyanınız"><button>İade talebi oluştur</button></form>@endif
 </div></article></section>
 <aside><article><h2>Sipariş geçmişi</h2>
