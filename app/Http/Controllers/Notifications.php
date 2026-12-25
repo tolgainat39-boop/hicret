@@ -78,7 +78,7 @@ class Notifications
         switch ($op) {
             case 'smtp':
                 $data = $r->validate(['host' => 'required|string|max:180|regex:/^[a-zA-Z0-9.-]+$/D', 'port' => 'required|integer|in:465,587', 'username' => 'required|string|max:150', 'secret' => 'nullable|string|max:500', 'sender' => 'required|email|max:150', 'label' => 'required|string|max:150']);
-                $data['local'] = $r->boolean('local') && (int) $data['port'] === 465;
+                $data['local'] = $r->boolean('local');
                 $old = DB::table('settings')->value('smtp');
                 $old = $old ? decrypt($old) : [];
                 if (! $r->filled('secret')) {

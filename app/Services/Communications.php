@@ -27,7 +27,7 @@ class Communications
             'transport' => 'smtp', 'scheme' => $options['port'] == 465 ? 'smtps' : 'smtp', 'require_tls' => true, 'host' => $options['host'], 'port' => (int) $options['port'], 'username' => $options['username'], 'password' => $options['secret'], 'timeout' => 12,
         ], 'mail.from' => ['address' => $options['sender'], 'name' => $options['label']]]);
         app('mail.manager')->purge('smtp');
-        if (! empty($options['local']) && (int) $options['port'] === 465) {
+        if (! empty($options['local'])) {
             $stream = app('mail.manager')->mailer('smtp')->getSymfonyTransport()->getStream();
             $stream->setHost('127.0.0.1')->setStreamOptions(['ssl' => ['peer_name' => $options['host'], 'verify_peer' => true, 'verify_peer_name' => true]]);
         }

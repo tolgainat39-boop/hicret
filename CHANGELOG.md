@@ -35,3 +35,5 @@ Kategori ve marka düzenleme, kategori döngüsü kontrolü, aksesuar bağlantı
 
 ## Arayüz ve posta
 Giriş, takip, kategori ve yönetim ekranları sadeleştirildi. Rutin yönetim işlemlerinde tekrar parola istemi kaldırıldı. SMTP kurulum komutu ve tekli veya toplu şablon testi eklendi.
+
+Yerel SMTP için 587 STARTTLS, sertifika adı seçenekleri ve ayrıntılı bağlantı tanısı eklendi. Kurulum SMTP 235 onayını bekler.

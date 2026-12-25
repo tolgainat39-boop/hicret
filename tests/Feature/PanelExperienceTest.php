@@ -34,6 +34,15 @@ class PanelExperienceTest extends TestCase
         }
     }
 
+    public function test_local_submission_requires_starttls(): void
+    {
+        Communications::applySmtp(['port' => 587, 'secret' => 'dummy', 'local' => true] + Communications::mailProfile());
+        $transport = app('mail.manager')->mailer('smtp')->getSymfonyTransport();
+        $this->assertSame(587, $transport->getStream()->getPort());
+        $this->assertSame('127.0.0.1', $transport->getStream()->getHost());
+        $this->assertTrue($transport->isTlsRequired());
+    }
+
     public function test_local_smtp_checks_domain_certificate(): void
     {
         $profile = Communications::mailProfile();

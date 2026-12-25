@@ -57,7 +57,7 @@ Schedule::call(function () {
 
 Artisan::command('hicret:posta', function () {
     $profile = Communications::mailProfile();
-    $this->info($profile['username'].' · '.$profile['host'].' · 465/TLS');
+    $this->info($profile['username'].' · '.$profile['host'].' · 465/TLS veya 587/STARTTLS');
     if (DB::table('settings')->value('smtp') && ! $this->confirm('Mevcut SMTP ayarı başarılı doğrulamadan sonra değiştirilsin mi?')) {
         return 1;
     }
@@ -65,15 +65,51 @@ Artisan::command('hicret:posta', function () {
     if (! is_string($profile['secret']) || $profile['secret'] === '') {
         return 1;
     }
-    foreach ([true, false] as $local) {
+    $domain = $profile['host'];
+    $hosts = [$domain, 'mail.'.$domain];
+    $server = gethostname();
+    if ($server && str_contains($server, '.') && filter_var($server, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+        $hosts[] = $server;
+    }
+    $targets = [];
+    foreach (array_unique($hosts) as $host) {
+        foreach ([465, 587] as $port) {
+            $targets[] = [$host, $port, true];
+        }
+    }
+    $targets[] = [$domain, 465, false];
+    $targets[] = [$domain, 587, false];
+    foreach ($targets as [$host, $port, $local]) {
+        $profile['host'] = $host;
+        $profile['port'] = $port;
         $profile['local'] = $local;
+        $this->line(($local ? 'Yerel' : 'DNS')." · $host · $port");
         try {
             Communications::applySmtp($profile);
             $transport = app('mail.manager')->mailer('smtp')->getSymfonyTransport();
             $transport->start();
+            $authenticated = preg_match('/< 235[ -]/', $transport->getStream()->getDebug());
             $transport->stop();
-        } catch (Throwable) {
-            $this->warn($local ? 'Yerel bağlantı doğrulanamadı. Alan adı deneniyor.' : 'Sunucu, sertifika veya posta parolası doğrulanamadı.');
+            if (! $authenticated) {
+                $this->warn('SMTP oturum açma onayı alınamadı.');
+
+                continue;
+            }
+        } catch (Throwable $error) {
+            $message = strtolower($error->getMessage());
+            if (str_contains($message, 'failed to authenticate') || $error->getCode() === 535) {
+                $this->error('SMTP oturum açma reddedildi. Posta hesabını ve parolayı kontrol edin. Ayarlar değiştirilmedi.');
+
+                return 1;
+            }
+            $this->warn(match (true) {
+                str_contains($message, 'certificate'), str_contains($message, 'peer certificate') => 'Sertifika veya sunucu adı doğrulanamadı.',
+                str_contains($message, 'refused') => 'Port bağlantıyı reddetti.',
+                str_contains($message, 'timed out') => 'Bağlantı zaman aşımı.',
+                str_contains($message, 'tls'), str_contains($message, 'ssl') => 'TLS bağlantısı kurulamadı.',
+                str_contains($message, 'getaddrinfo') => 'DNS çözümlemesi başarısız.',
+                default => 'SMTP bağlantısı başarısız · '.get_class($error).' · '.(int) $error->getCode(),
+            });
 
             continue;
         }
