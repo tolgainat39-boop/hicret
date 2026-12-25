@@ -28,3 +28,4 @@ Thumbs.db
 *.cnf
 *.sql
 *.sql.gz
+/.hicret-installing

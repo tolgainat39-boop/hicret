@@ -17,3 +17,9 @@
 ## Durum
 
 Bu sürüm geliştirme ve kabul testleri içindir. Üretim onayı verilmemiştir. Eksiklerin kaydı TASKS.md içindedir.
+
+## Hazır paketle SSH kurulumu
+
+Hicret-Hazir.zip dosyasını aboneliğin ana klasörüne, web kökünün dışına koyun. Önceki httpdocs dizinine dokunmayın. Yeni hicret-app klasörüne abonelik kullanıcısı olarak açın ve bash plesk-install.sh çalıştırın. Bu pakette üretim bağımlılıkları ve Vite dosyaları hazırdır. İlk kurulum için sunucuda Composer veya Node gerekmez. PHP 8.4 CLI ile FPM eklentileri aynı olmalıdır. MySQL erişimi yalnız bu mağazanın yeni ve boş veritabanıyla sınırlı olmalıdır. Kurulum yarıda kalırsa aynı klasörde bash plesk-install.sh ile devam edin. Tamamlanmış kurulum yeniden başlatılmaz.
+
+Kontrol başarılı olduktan sonra sadece hicretendustri.com için Plesk belge kökünü hicret-app/public yapın. İki zamanlanmış komutu abonelik kullanıcısı adına her dakika çalıştırın. Uzun kuyruk işleri için tek bir sürekli worker da kullanılabilir. Sertifika, PHP-FPM, storage bağlantısı ve /giris erişimini kontrol edin. Paket bir Git çalışma kopyası değildir. update.sh için Git tabanlı kurulum gerekir. ZIP dosyasını web kökünde tutmayın. Geri dönüş gerektiğinde eski belge köküne dönün. Yeni veritabanını silmeyin.

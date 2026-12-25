@@ -8,3 +8,5 @@ inquiries.lines teklif hazırlanırken ürün, SKU, varyasyon, KDV, miktar ve bi
 
 recovery_codes yalnız kod özetlerini tutar. settings.navigation ve settings.measurement vitrin içindir. coupons.bundle ve combinable paket ve birleştirmeyi, order_coupons sipariş başına kullanılan kodları, shipping.districts ilçeleri saklar. campaigns.segment ve kind alıcı grubu ve şablonu seçer. backups.manifest ile restore_state doğrulama ve geri yükleme durumudur.
 coupons.automatic alanı manuel kuponları kodsuz kampanyalardan ayırır.
+
+reviews.photo özel disk yolunu, revision moderasyon sürümünü tutar. rejected_receipts geçmiş dekontları order_id ile bağlar.

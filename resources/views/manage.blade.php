@@ -4,7 +4,7 @@
 <article>#{{$o->id}} · {{$o->customer}} · {{$o->email}} · {{$o->phone}} · {{$o->address}} · {{$o->status}} · {{number_format($o->total/100,2,',','.')}} ₺
 @foreach(json_decode($o->items) as $item)<p>{{$item->qty}} × {{$item->name}}</p>@endforeach
 @include('shipment',['root'=>auth()->user()->can('shipping')])
-@if($o->receipt)<a class="underline" href="/panel/dekont/{{$o->id}}">Dekontu indir</a>@endif
+@if($o->receipt)<a class="underline" href="/panel/dekont/{{$o->id}}">Dekontu indir</a> · <a class="underline" href="/panel/dekont/{{$o->id}}?history=1">Görüntüle ve geçmişi incele</a>@endif
 @if($o->status==='Ödeme Onaylandı'&&!$o->invoice_file)
 <form action="/panel/fatura/{{$o->id}}" enctype="multipart/form-data" method="post">@csrf<input type="file" required name="invoice_file" accept="application/pdf"><input required type="password" name="password" placeholder="Parola"><button>Fatura PDF yükle</button></form>
 @endif

@@ -55,6 +55,7 @@ Route::get('/', [Showcase::class, 'home']);
 Route::get('/panel/vitrin', [Showcase::class, 'edit'])->middleware('auth');
 Route::post('/panel/vitrin/{type}', [Showcase::class, 'save'])->middleware('auth');
 Route::get('/katalog', [Shop::class, 'catalog']);
+Route::get('/yorum/{id}/fotograf',[Relations::class,'photo'])->whereNumber('id');
 Route::get('/urun/{slug}', [Shop::class, 'detail']);
 Route::get('/sepet', [Shop::class, 'cart']);
 Route::post('/sepet', [Shop::class, 'add']);

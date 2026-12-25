@@ -30,6 +30,8 @@
 {{$requests->links()}}
 <h2>Yorum denetimi</h2>
 @foreach($reviews as $review)<article>{{$review->product}} · {{$review->rating}}/5 · {{$review->state}}<p>{{$review->body}}</p><form method="post" action="/panel/yorum/{{$review->id}}">@csrf
+<input name="revision" type="hidden" value="{{$review->revision}}">
+@if($review->photo)<img class="max-w-full max-h-64" src="/yorum/{{$review->id}}/fotograf" alt="Denetlenecek yorum fotoğrafı">@endif
 <select name="state">@foreach(['Yayında','Reddedildi','Gizli','Spam'] as $state)<option @selected($state===$review->state)>{{$state}}</option>@endforeach</select><textarea name="answer" placeholder="Mağaza yanıtı">{{$review->answer}}</textarea><button>Kaydet</button></form></article>@endforeach
 {{$reviews->links()}}</div>
 @endsection

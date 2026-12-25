@@ -93,7 +93,9 @@ class Shop
         $accessories = (clone $q)->whereIn('id', DB::table('accessories')->where('product_id', $p->id)->select('accessory_id'))->get();
         $reviews = DB::table('reviews')->join('users', 'users.id', '=', 'reviews.user_id')->where('product_id', $p->id)->where('state', 'Yayında')->select('reviews.*', 'users.name')->latest('reviews.id')->paginate(10);
 
-        return view('product', compact('accessories', 'reviews', 'p', 'specs', 'variants', 'photos', 'category', 'related', 'recent', 'contact'));
+        $rating = DB::table('reviews')->where('product_id', $p->id)->where('state', 'Yayında')->avg('rating');
+
+        return view('product', compact('rating', 'accessories', 'reviews', 'p', 'specs', 'variants', 'photos', 'category', 'related', 'recent', 'contact'));
     }
 
     public function add(Request $r)
@@ -358,6 +360,9 @@ class Shop
                 DB::transaction(function () use ($o, $path) {
                     $current = DB::table('orders')->lockForUpdate()->find($o->id);
                     abort_unless($current->delivery === 'Beklemede' && in_array($current->status, ['Ödeme Bekleniyor', 'Ödeme Reddedildi']), 409);
+                    if ($current->receipt) {
+                        DB::table('rejected_receipts')->insert(['order_id' => $current->id, 'path' => $current->receipt, 'reason' => $current->reason, 'rejected_at' => $current->updated_at]);
+                    }
                     DB::table('orders')->where('id', $o->id)->update(['receipt' => $path, 'status' => 'Dekont Yüklendi', 'updated_at' => now(), 'reason' => null]);
                     Fulfillment::record($o->id, $current->status, 'Dekont Yüklendi');
                 });
@@ -399,7 +404,21 @@ class Shop
         $o = DB::table('orders')->find($id);
         abort_unless($o && $o->receipt, 404);
         if ($r->isMethod('get')) {
-            return \Storage::disk('local')->download($o->receipt);
+            if ($r->has('history')) {
+                $history = DB::table('rejected_receipts')->where('order_id', $o->id)->latest('id')->paginate(20)->withQueryString();
+
+                return view('receipts', compact('o', 'history'));
+            }
+            $path = $r->has('previous') ? DB::table('rejected_receipts')->where('order_id', $o->id)->where('id', $r->integer('previous'))->firstOrFail()->path : $o->receipt;
+            $disk = \Storage::disk('local');
+            if ($r->boolean('preview')) {
+                $mime = $disk->mimeType($path);
+                abort_unless(in_array($mime, ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'], true), 415);
+
+                return $disk->response($path, null, ['Content-Type' => $mime, 'Cache-Control' => 'private, no-store', 'Content-Security-Policy' => "sandbox; default-src 'none'"]);
+            }
+
+            return $disk->download($path);
         }
         $r->validate(['password' => 'required|current_password', 'decision' => 'required|in:approve,reject,review', 'reason' => 'nullable|required_if:decision,reject|string|max:500', 'note' => 'nullable|string|max:500', 'version' => 'required|string|size:64']);
         DB::transaction(function () use ($r, $id) {

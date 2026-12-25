@@ -5,3 +5,5 @@ Panelde yetkililerin numaralarını ülke koduyla başında + olmadan girin. Gru
 Mevcut siparişin hesap kimliği değişmez. İzni kaldırılan hesap gizlenir. Dekont yalnızca inceleme başlatır. Banka hareketini kontrol eden yetkili parolasıyla onay veya ret verir.
 
 İki yasal metin de firma tarafından hazırlanıp yayımlandığında sepet siparişe açılır. Fiyatlar, kupon, kargo ve metinler transaction içinde tekrar doğrulanır. Ödeme onayından sonra hazırlık ve teslimat ilerletilir. Bekleyen siparişin iptali veya iade tamamlanması stoğu geri verir. Bildirim için SMTP ve queue worker kurun. Log sürücüsünde sipariş e-postası gönderilmez.
+
+Reddedilen dekont değiştirildiğinde önceki dosya siparişe bağlı rejected_receipts kaydında kalır. Yalnız ödeme yetkisiyle erişilebilir. Önceki dosyanın onay sürümü yeni dosya için kullanılamaz.

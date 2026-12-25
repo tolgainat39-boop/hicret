@@ -3,7 +3,7 @@
 Şartname ana kapsamdır. Aşağıdaki özet tüm kabul maddelerinin tamamlandığı anlamına gelmez.
 
 ## Test Edildi
-- PHP 8.4 ve MariaDB ile boş şemada 25 migration, Vite üretim derlemesi ve önbellekli HTTP kontrolleri.
+- PHP 8.4 ve MariaDB ile boş şemada 26 migration, Vite üretim derlemesi ve önbellekli HTTP kontrolleri.
 - Yetkisiz erişim, TOTP, ayrı bot için yerel HTTPS, izinli hesap, süre aşımı ve yinelenen onayın reddi.
 - Ürün, teknik özellik, stok, dosya aktarımı, kupon sınırları, sepet, sipariş, dekont, ödeme, teslimat, iade, teklif ve PDF. Ayrıntılar docs/TESTING.md dosyasındadır.
 - Cloud ortamında ayrı veritabanında yedek, geri yükleme ve yerel Git ile güncelleme denemesi.

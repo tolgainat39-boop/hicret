@@ -107,6 +107,15 @@ class FinanceTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/panel/dekont/1')->assertForbidden();
         $this->actingAs($this->admin)->get('/panel/dekont/1')->assertOk();
         $this->post('/panel/dekont/1', ['password' => 'password', 'decision' => 'approve', 'version' => str_repeat('x', 64)])->assertStatus(409);
+        $first = hash('sha256', DB::table('orders')->value('receipt'));
+        $this->post('/panel/dekont/1', ['password' => 'password', 'decision' => 'reject', 'reason' => 'Tutar eksik', 'version' => $first])->assertRedirect();
+        $this->post($url, ['receipt' => UploadedFile::fake()->image('new.jpg')])->assertRedirect();
+        $this->get('/panel/dekont/1?history=1')->assertOk()->assertSee('Tutar eksik');
+        $this->get('/panel/dekont/1?previous=1')->assertDownload();
+        $this->get('/panel/dekont/1?previous=2')->assertNotFound();
+        $this->get('/panel/dekont/1?preview=1')->assertOk();
+        $this->travel(61)->seconds();
+        $this->post('/panel/dekont/1', ['password' => 'password', 'decision' => 'approve', 'version' => $first])->assertStatus(409);
         $this->post('/panel/dekont/1', ['password' => 'password', 'decision' => 'review', 'version' => hash('sha256', DB::table('orders')->value('receipt'))])->assertRedirect();
         $this->assertDatabaseHas('orders', ['status' => 'Ödeme İnceleniyor']);
         $this->post('/panel/dekont/1', ['version' => hash('sha256', DB::table('orders')->value('receipt')), 'decision' => 'approve', 'password' => 'password'])->assertRedirect();
@@ -123,6 +132,6 @@ class FinanceTest extends TestCase
         $this->post('/panel/siparis/1', ['delivery' => 'İade Edildi', 'password' => 'password'])->assertRedirect();
         $this->post('/panel/siparis/1', ['delivery' => 'İade Edildi', 'password' => 'password'])->assertStatus(409);
         $this->assertDatabaseHas('products', ['stock' => 2]);
-        $this->assertDatabaseCount('order_events', 9);
+        $this->assertDatabaseCount('order_events', 11);
     }
 }

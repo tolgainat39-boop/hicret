@@ -6,6 +6,7 @@
 <meta property="og:title" content="{{$p->name}}"><meta property="og:image" content="{{asset('storage/'.$p->photo)}}">
 @php
 $schema=['@context'=>'https://schema.org','@type'=>'Product','name'=>$p->name,'sku'=>$p->sku,'description'=>$p->description,'image'=>asset('storage/'.$p->photo),'brand'=>['@type'=>'Brand','name'=>$p->brand]];
+if($rating!==null)$schema['aggregateRating']=['@type'=>'AggregateRating','ratingValue'=>round($rating,2),'reviewCount'=>$reviews->total()];
 if($p->purchasable)$schema['offers']=['@type'=>'Offer','url'=>url()->current(),'priceCurrency'=>'TRY','price'=>\App\Services\Catalog::price($p)/100,'availability'=>'https://schema.org/'.($p->stock>=$p->minimum?'InStock':'OutOfStock')];
 @endphp
 <script type="application/ld+json">{!! json_encode($schema,JSON_HEX_TAG|JSON_UNESCAPED_UNICODE) !!}</script>

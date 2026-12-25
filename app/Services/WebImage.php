@@ -8,7 +8,7 @@ use Illuminate\Validation\ValidationException;
 
 class WebImage
 {
-    public static function store(UploadedFile $file, string $folder): string
+    public static function store(UploadedFile $file, string $folder, string $disk = 'public'): string
     {
         $error = ValidationException::withMessages(['photo' => 'Geçerli bir JPEG, PNG veya WebP seçin. En fazla 12 megapiksel yükleyebilirsiniz.']);
         $info = @getimagesize($file->getRealPath());
@@ -46,7 +46,7 @@ class WebImage
                 throw $error;
             }
             rewind($stream);
-            abort_unless(Storage::disk('public')->put($path, $stream), 500);
+            abort_unless(Storage::disk($disk)->put($path, $stream), 500);
         } finally {
             fclose($stream);
         }

@@ -7,6 +7,7 @@ use App\Services\Communications;
 use App\Services\Finance;
 use App\Services\Letters;
 use App\Services\Offer;
+use App\Services\WebImage;
 use Dompdf\Dompdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -120,13 +121,41 @@ class Relations
         return back()->with('ok', 'E-posta gönderildi.');
     }
 
+    public function photo(Request $r, int $id)
+    {
+        $review = DB::table('reviews')->whereNotNull('photo')->find($id);
+        abort_unless($review && ($r->user()?->can('tickets') || ($review->state === 'Yayında' && DB::table('products')->where('active', true)->where('id', $review->product_id)->exists())), 404);
+
+        return \Storage::disk('local')->response($review->photo, 'yorum.webp', ['Content-Type' => 'image/webp', 'Cache-Control' => 'private, no-store']);
+    }
+
     public function review(Request $r, int $id)
     {
         $data = $r->validate(['rating' => 'required|integer|min:1|max:5', 'body' => 'required|string|max:2000']);
         DB::table('products')->where('active', true)->where('id', $id)->firstOrFail();
         $uid = $r->user()->id;
         $verified = DB::table('orders')->where('user_id', $uid)->where('status', 'Ödeme Onaylandı')->where('delivery', 'Teslim Edildi')->pluck('items')->contains(fn ($items) => in_array($id, array_column(json_decode($items, true), 'id'), true));
-        DB::table('reviews')->updateOrInsert(['user_id' => $uid, 'product_id' => $id], $data + ['verified' => $verified, 'state' => 'Yeni', 'answer' => null, 'created_at' => now(), 'updated_at' => now()]);
+        $r->validate(['photo' => 'nullable|file|image|mimes:jpeg,jpg,png,webp|max:4096']);
+        $data['photo'] = $r->hasFile('photo') ? WebImage::store($r->file('photo'), 'reviews', 'local') : null;
+        $data['revision'] = bin2hex(random_bytes(16));
+        try {
+            $previous = DB::transaction(function () use ($data, $id, $uid, $verified) {
+                DB::table('users')->where('id', $uid)->lockForUpdate()->firstOrFail();
+                $key = ['user_id' => $uid, 'product_id' => $id];
+                $old = DB::table('reviews')->where($key)->lockForUpdate()->first();
+                DB::table('reviews')->updateOrInsert($key, $data + ['verified' => $verified, 'state' => 'Yeni', 'answer' => null, 'created_at' => now(), 'updated_at' => now()]);
+
+                return $old?->photo;
+            });
+        } catch (\Throwable $e) {
+            if ($data['photo']) {
+                \Storage::disk('local')->delete($data['photo']);
+            }
+            throw $e;
+        }
+        if ($previous) {
+            \Storage::disk('local')->delete($previous);
+        }
         Communications::alert("Yeni ürün yorumu #$id", '/panel/talepler');
 
         return back()->with('ok', 'Yorumunuz incelemeye alındı.');
@@ -136,7 +165,8 @@ class Relations
     {
         abort_unless($r->user()->can('tickets'), 403);
         $data = $r->validate(['state' => 'required|in:Yayında,Reddedildi,Gizli,Spam', 'answer' => 'nullable|string|max:2000']);
-        DB::table('reviews')->where('id', $id)->update($data + ['updated_at' => now()]);
+        $r->validate(['revision' => 'nullable|string|size:32']);
+        abort_unless(DB::table('reviews')->where('id', $id)->where('revision', $r->input('revision'))->update($data + ['revision' => bin2hex(random_bytes(16)), 'updated_at' => now()]), 409);
         Finance::audit($r->user()->id, "Yorum #$id · ".$data['state']);
 
         return back();

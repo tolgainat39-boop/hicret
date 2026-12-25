@@ -13,3 +13,5 @@ Son sürümde temiz MariaDB şemasında install.sh update çalıştırıldı ve 
 
 Chromium ile 375, 768 ve 1440 pikselde altı sayfa ve kategori menüsü kontrol edildi. 390 pikselde test siparişi, IBAN kopyalama, WebP dekont, giriş ve panel akışı geçti. GA4 istekleri tarayıcıda yakalanıp durduruldu. İzin öncesi, sepet ve izin geri çekme sonrasında etiket çağrılmadı. Composer ve npm üretim bağımlılıkları denetiminde bilinen açık raporlanmadı.
 Backup ve Restore işleri ayrıca Laravel üzerinden çağrıldı. Ayrı hedefte 25 migration ve 5 test siparişi doğrulandı. İkinci denemede aynı dolu hedefin reddi betik düzeyinde sınandı.
+
+Son kontrol 23 test, 414 doğrulama. Hazır paket ayrı MariaDB üzerinde etkileşimli kurulum, 26 migration, ilk yönetici ve sağlık denetimi ile doğrulandı. PHP CLI yerel 8.4 sürümü kullanıldı.
