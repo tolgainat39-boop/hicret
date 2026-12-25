@@ -1,0 +1,38 @@
+.product-panels{display:grid;gap:20px;align-items:start;margin:32px 0;grid-template-columns:minmax(0,1fr)}
+.detail-panel{min-width:0;overflow-wrap:anywhere;background:white;border:1px solid #dfe5eb;border-radius:10px;padding:clamp(18px,2.25vw,32px);scroll-margin-top:105px}
+.detail-panel h2{display:flex;align-items:center;gap:12px;font-size:clamp(18px,2vw,22px);letter-spacing:-.5px;margin:0;line-height:1.3}
+.detail-panel h2 .he-icon{color:#c64b05;background:#fff2e8;width:38px;height:38px;flex:none;padding:8px;border-radius:8px}
+.detail-panel p,.review-entry time{color:#526477;font-size:14px;line-height:1.65;margin-top:12px}
+.data-sheet dl{margin-top:16px}
+.data-sheet dl>div{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid #e5eaf0;padding:14px 0;font-size:15px}
+.data-sheet dl>div:last-child{padding-bottom:0}
+.data-sheet dt{color:#526477}
+.data-sheet dd{text-align:right;font-weight:800}
+.detail-panel form{display:grid;gap:16px;align-items:start;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+.detail-panel label,.detail-panel legend{display:grid;gap:6px;min-width:0;font-size:14px;font-weight:700}
+.detail-panel small{font-size:13px;color:#64748b;font-weight:500}
+.detail-panel :is(input:not([type=radio],[type=file]),select,textarea){width:100%;min-width:0;min-height:46px;padding:11px 12px;font:inherit;font-weight:500;border:1px solid #ccd5df;border-radius:6px}
+.detail-panel textarea{resize:vertical}
+.detail-panel :is(input,textarea,select):focus-visible,.review-photo:focus-within{outline:2px solid #f97316;outline-offset:2px}
+.detail-panel button,.customer-feedback summary,.review-login{display:flex;justify-content:center;align-items:center;gap:10px;min-height:46px;cursor:pointer}
+.customer-feedback summary,.review-login{border-radius:6px;border:1px solid #cbd5e1;margin-top:20px;padding:10px 12px;font-size:14px;font-weight:800}
+.customer-feedback summary::-webkit-details-marker{display:none}
+.customer-feedback summary:hover,.review-login:hover{border-color:#17212b;background:#f7f9fb}
+.customer-feedback details[open] summary svg{transform:rotate(45deg)}
+.review-stars{display:flex}
+.review-stars label{display:grid;place-items:center;cursor:pointer;width:42px;height:44px;position:relative}
+.review-stars input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.review-stars span{font-size:30px;color:#cbd5e1}
+.review-stars label:focus-within{outline:2px solid #17212b}
+.review-stars:not(:hover) label:is(:has(:checked),:has(~ label :checked)) span,.review-stars label:is(:hover,:has(~ label:hover)) span{color:#ea580c}
+.detail-panel .review-photo{cursor:pointer;text-align:center;background:#f8fafc;border:1px dashed #a2b1c1;border-radius:6px;padding:16px}
+.review-entry{margin-top:20px;padding-top:20px;border-top:1px solid #e5eaf0}
+@media(min-width:560px){.quote-panel form{grid-template-columns:repeat(2,minmax(0,1fr))}.quote-panel .wide{grid-column:1/-1}}
+@media(min-width:900px){
+.product-panels{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
+.quote-panel{grid-column:2;grid-row:1/3}
+.data-sheet,.customer-feedback{grid-column:1}
+.product-panels:has(.quote-panel){grid-template-rows:auto 1fr}
+.product-panels:not(:has(.quote-panel)) .customer-feedback{grid-column:2;grid-row:1}
+.product-panels:has(>.customer-feedback:only-child) .customer-feedback{grid-column:1/-1}
+}

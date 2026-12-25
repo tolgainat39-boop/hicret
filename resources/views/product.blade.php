@@ -41,7 +41,6 @@ if($p->purchasable)$schema['offers']=['@type'=>'Offer','url'=>url()->current(),'
 @if($p->quotable)<a class="btn block my-3" href="#teklif">{{$p->freight_quote?'Nakliye dahil teklif iste':'Kurumsal teklif al'}}</a>@endif
 @if($p->manual)<a class="underline" href="/storage/{{$p->manual}}" download>Kılavuz (PDF)</a>@endif
 </div></div>
-@if($specs->count())<h2>Teknik özellikler</h2><table class="w-full bg-white text-left">@foreach($specs as $spec)<tr class="border-b border-gray-200"><th class="p-4">{{$spec->name}}</th><td>{{$spec->value}}</td></tr>@endforeach</table>@endif
 @include('feedback')
 @foreach(['Uyumlu aksesuarlar'=>$accessories,'Benzer ürünler'=>$related,'Son görüntülenenler'=>$recent] as $label=>$items)
 @if($items->count())<h2>{{$label}}</h2><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">@foreach($items as $item)<a class="p-4 bg-white font-bold" href="/urun/{{$item->slug}}"><img class="h-36 object-contain" loading="lazy" src="/storage/{{$item->photo}}" alt="{{$item->name}}">{{$item->name}}</a>@endforeach</div>@endif

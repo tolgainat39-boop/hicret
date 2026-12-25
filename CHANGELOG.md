@@ -48,3 +48,5 @@ Firma ve güvenli ödeme sayfaları, üç rehber, dokuz hukuki ve ticari taslak,
 Altı jeneratör ve altı kompresör için kaynaklı fiyat verileri, teknik çizimler ve mükerrerleri atlayan teklif kataloğu komutu eklendi.
 
 Teklifli ürün kartlarında görünen yanlış stok bilgisi ve Blade metni düzeltildi.
+
+Ürün detayında teknik tablo, teklif ve yorum bölümleri ayrıldı. Yıldızla puanlama ve fotoğraf seçimi eklendi.
