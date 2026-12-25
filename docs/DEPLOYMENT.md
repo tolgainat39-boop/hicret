@@ -5,3 +5,12 @@ Yedek için MYSQL_CNF değişkenine yalnız bu veritabanına yetkili [client] do
 Çınar ayrı sunucudadır. [Bot adımlarını](../deploy/CINAR.md) yalnızca mağazanın HTTPS adresi hazır olunca uygulayın. Hicret için AVN anahtarı veya grubu kullanmayın.
 
 Panelden yedek almak için BACKUP_DIR ve MYSQL_CNF değişkenlerini .env içinde de tanımlayın. Kuyrukta DB_QUEUE_RETRY_AFTER=1900 kullanın. Yedekleme görevi için PHP CLI exec/proc_open ve bash erişimini doğrulayın. Günlük iş varsayılan olarak kapalıdır. /panel/sistem üzerinden açıldığında İstanbul saatiyle 03.15’te çalışır. Saklama gününü boş bırakmak otomatik silmeyi kapatır. Süre girildiğinde yalnızca panelde kaydedilmiş, süreyi doldurmuş yedekler yeni bir başarılı yedekten sonra temizlenir.
+
+## Ayrı ortama geri yükleme
+PHP 8.4 CLI ve FPM için GD ve WebP desteğini açın. JPEG yönü için EXIF önerilir. Geri yükleme işçisi ayrıca Python 3.12+, flock, gzip, sha256sum ve MariaDB veya MySQL istemcisi kullanır.
+
+RESTORE_DATABASE yalnız Hicret için ayrılmış boş bir veritabanı olmalıdır. RESTORE_CNF proje dışında 600 izinli ayrı bir istemci dosyasıdır. Yalnız hedef şemaya yetkili hesap kullanın. Canlı bağlantıyı burada kullanmayın. Ayarlar değişince yapılandırma önbelleğini ve worker sürecini yenileyin.
+
+Süper yönetici /panel/sistem üzerinden yeni bir yedek oluşturur. Manifest özeti kayıtlı yedekte hedefi doğrulayıp parolayla geri yükleme talebi başlatır. Boş olmayan hedef reddedilir. İşçi SHA-256 doğrulaması yapar, normal dosyaları BACKUP_DIR altında özel recovered dizinine açar ve SQL dosyasını hedefe yükler. Sembolik bağlar taşınmaz. Hata durumunda kısmen yüklenmiş hedefi tekrar kullanmayın.
+
+Kopyayı doğrudan çalıştırmayın. Dosyalarda kaynak ortamın .env bilgileri, veritabanında oturumlar ve bekleyen işler bulunabilir. Ağ erişimini kapatın, bağlantı ve gönderim ayarlarını değiştirin, oturum ve kuyruk kayıtlarını inceleyin. Canlıya geçiş ayrıca planlanır. Kopya ve hedef veritabanını saklama politikası kapsamında ayrıca yönetin.

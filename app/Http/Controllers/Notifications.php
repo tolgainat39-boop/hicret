@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Jobs\Outreach;
 use App\Services\Finance;
+use App\Services\Letters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class Notifications
@@ -120,7 +122,7 @@ class Notifications
         $buyer = DB::table('users')->whereNotNull('marketing_consent')->whereNotNull('email_verified_at')->find($cart->user_id);
         abort_unless($buyer, 403);
         abort_unless(DB::table('baskets')->where('reference', $reference)->whereNull('reminded')->where('updated_at', $cart->updated_at)->update(['reminded' => now()]), 409);
-        Mail::raw('Sepetinizi aynı cihazdan inceleyebilirsiniz. '.url('/sepet').' İletişim tercihleriniz için '.url('/hesabim'), fn ($m) => $m->to($buyer->email)->subject('Sepet hatırlatması'));
+        Letters::send($buyer->email, 'Sepet hatırlatması', url('/sepet'), [], true);
         Finance::audit($r->user()->id, "Sepet hatırlatması #$buyer->id");
 
         return back()->with('ok', 'Hatırlatma gönderildi.');
@@ -139,6 +141,7 @@ class Notifications
         $r->validate(['password' => 'required|current_password', 'action' => 'required|in:draft,send,remind,schedule']);
         if ($r->action === 'draft') {
             $data = $r->validate(['subject' => ['required', 'string', 'max:140', 'not_regex:/[\r\n]/'], 'message' => 'required|string|max:5000']);
+            $data += $r->validate(['kind' => 'sometimes|in:Kampanya,Kupon', 'segment' => ['sometimes', Rule::in(Outreach::SEGMENTS)]]);
             DB::table('campaigns')->insert($data + ['created_at' => now()]);
 
             return back()->with('ok', 'Taslak kaydedildi. Göndermeden önce metni kontrol edin.');
@@ -153,7 +156,7 @@ class Notifications
             if ($r->action === 'send') {
                 $id = $r->integer('id');
                 abort_unless(DB::table('campaigns')->where('id', $id)->whereNull('sent_at')->update(['sent_at' => now()]), 409);
-                DB::table('users')->whereNotNull('marketing_consent')->whereNotNull('email_verified_at')->select('id')->chunkById(100, function ($users) use ($id) {
+                Outreach::audience(DB::table('campaigns')->where('id', $id)->value('segment'))->select('id')->chunkById(100, function ($users) use ($id) {
                     foreach ($users as $u) {
                         Outreach::dispatch($u->id, 'campaign', $id);
                     }

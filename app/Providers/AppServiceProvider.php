@@ -3,7 +3,12 @@
 namespace App\Providers;
 
 use App\Services\Access;
+use App\Services\Letters;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +28,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        VerifyEmail::toMailUsing(fn ($user, $url) => Letters::auth('E-posta doğrulama', $url));
+        ResetPassword::toMailUsing(fn ($user, $token) => Letters::auth('Şifre sıfırlama', route('password.reset', ['token' => $token, 'email' => $user->email])));
+        Event::listen(Verified::class, function ($event) {
+            if (in_array(config('mail.default'), ['smtp', 'array'])) {
+                Letters::send($event->user->email, 'Hoş geldiniz', url('/hesabim'));
+            }
+        });
         foreach (array_keys(Access::ABILITIES) as $ability) {
             Gate::define($ability, fn ($user) => Access::allows($user->role ?? 'Müşteri', $ability));
         }

@@ -151,7 +151,7 @@ class Shop
         $kg = 0;
         $unknownWeight = false;
         $surcharge = 0;
-        $region = null;
+        $region = $districts = null;
         $trackingUrl = null;
         $items = [];
         $total = 0;
@@ -190,22 +190,32 @@ class Shop
                 }
                 $fee = $m->fee + $surcharge + intdiv($kg + 999, 1000) * $m->per_kg;
                 $region = $m->city;
+                $districts = $m->districts;
                 $trackingUrl = $m->tracking_url;
                 $method = $m->name;
             }
         }
-        if ($coupon) {
-            $q = DB::table('coupons')->where('code', $coupon)->where('remaining', '>', 0)->where('active', true)->where('minimum', '<=', $total)->where('starts', '<=', today()->toDateString())->where('ends', '>=', today()->toDateString());
-            $c = ($lock ? $q->lockForUpdate() : $q)->first();
-            if (! $c) {
-                $warnings[] = 'Kupon geçersiz veya bu sepete uygun değil.';
+        if (strlen((string) $coupon)) {
+            $codes = explode(',', $coupon);
+            $q = DB::table('coupons')->whereIn('code', $codes)->where('remaining', '>', 0)->where('active', true)->where('minimum', '<=', $total)->where('starts', '<=', today()->toDateString())->where('ends', '>=', today()->toDateString())->orderBy('id');
+            $rules = ($lock ? $q->lockForUpdate() : $q)->get();
+            $used = [];
+            $freight = $fee;
+            if (count($codes) !== $rules->count() || (count($codes) > 1 && $rules->contains(fn ($c) => ! $c->combinable))) {
+                $warnings[] = 'Kupon geçersiz veya birlikte kullanılamaz.';
             } else {
-                $discount = Coupon::discount($c, $items, $fee);
-                if ($discount === null) {
-                    $discount = 0;
-                    $warnings[] = 'Kupon ürün veya doğrulanmış hesap koşullarını karşılamıyor.';
+                foreach ($rules as $c) {
+                    $part = Coupon::discount($c, $items, $freight, $used);
+                    if (! $part) {
+                        $warnings[] = 'Kupon ürün veya doğrulanmış hesap koşullarını karşılamıyor.';
+                        $discount = 0;
+                        break;
+                    }
+                    if ($c->type === 'Kargo') {
+                        $freight -= $part;
+                    }
+                    $discount += $part;
                 }
-
             }
         }
         if ($offer) {
@@ -225,14 +235,14 @@ class Shop
             $warnings[] = 'Satış sözleşmesi ve ön bilgilendirme yayımlandıktan sonra sipariş alınacaktır.';
         }
 
-        return compact('region', 'trackingUrl', 'offer', 'items', 'subtotal', 'total', 'fee', 'discount', 'coupon', 'method', 'shipping', 'warnings', 'terms');
+        return compact('districts', 'region', 'trackingUrl', 'offer', 'items', 'subtotal', 'total', 'fee', 'discount', 'coupon', 'method', 'shipping', 'warnings', 'terms');
     }
 
     public function options(Request $r)
     {
         abort_if(session('offer'), 409);
-        $v = $r->validate(['coupon' => 'nullable|string|max:40', 'shipping' => 'required|integer|min:0']);
-        session(['coupon' => strtoupper($v['coupon'] ?? ''), 'shipping' => (int) $v['shipping']]);
+        $v = $r->validate(['coupon' => ['nullable', 'string', 'max:220', 'regex:/^[A-Za-z0-9_-]{1,40}(?:, *[A-Za-z0-9_-]{1,40}){0,4}$/D'], 'shipping' => 'required|integer|min:0']);
+        session(['coupon' => strtoupper(str_replace(' ', '', $v['coupon'] ?? '')), 'shipping' => (int) $v['shipping']]);
 
         return redirect('/sepet');
     }
@@ -271,16 +281,24 @@ class Shop
             if ($r->user() && $r->user()->email !== $data['email']) {
                 throw ValidationException::withMessages(['email' => 'Hesabınızdaki e-posta adresini kullanın.']);
             }
+            if ($summary['districts'] && ! in_array($data['district'], explode(', ', $summary['districts']), true)) {
+                throw ValidationException::withMessages(['shipping' => 'Bu teslimat yöntemi seçilen ilçeye hizmet vermiyor.']);
+            }
             if ($summary['region'] && $summary['region'] !== $data['city']) {
                 throw ValidationException::withMessages(['shipping' => 'Bu yöntem yalnızca '.$summary['region'].' için geçerlidir.']);
             }
             $details = Arr::except($data, $base) + Arr::only($summary, ['method', 'terms', 'trackingUrl']);
-            if ($summary['coupon']) {
-                DB::table('coupons')->where('code', $summary['coupon'])->decrement('remaining');
+            if (strlen((string) $summary['coupon'])) {
+                DB::table('coupons')->whereIn('code', explode(',', $summary['coupon']))->decrement('remaining');
             }
             $id = DB::table('orders')->insertGetId(Arr::only($data, $base) + Arr::only($summary, ['fee', 'discount', 'total', 'coupon']) + [
                 'user_id' => $r->user()?->id, 'details' => json_encode($details), 'token' => hash('sha256', $token), 'access' => encrypt($token), 'bank_id' => $s->bank_id, 'items' => json_encode($summary['items']), 'created_at' => now(), 'updated_at' => now(),
             ]);
+            if (strlen((string) $summary['coupon'])) {
+                foreach (explode(',', $summary['coupon']) as $code) {
+                    DB::table('order_coupons')->insert(['order_id' => $id, 'code' => $code]);
+                }
+            }
             if ($summary['offer']) {
                 $item = DB::table('inquiries')->find($summary['offer']);
                 if ($data['city'] !== $item->city || strcasecmp($data['email'], $item->email) !== 0) {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\Backup;
+use App\Jobs\Restore;
 use App\Services\Finance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,8 +23,15 @@ class SystemSettings
 
             return view('system', compact('ready', 'settings', 'backups', 'health', 'redirects'));
         }
-        $r->validate(['password' => 'required|current_password', 'action' => 'required|in:backup,save,redirect,remove']);
+        $r->validate(['password' => 'required|current_password', 'action' => 'required|in:restore,backup,save,redirect,remove']);
         switch ($r->action) {
+            case 'restore':
+                $r->validate(['id' => 'required|integer', 'confirm' => 'required|accepted']);
+                abort_unless(Restore::ready() && DB::table('backups')->where('id', $r->integer('id'))->whereNotNull('manifest')->where('status', 'Hazır')->exists(), 409);
+                Restore::dispatch($r->integer('id'), $r->user()->id);
+                Finance::audit($r->user()->id, 'Ayrı ortama geri yükleme #'.$r->integer('id'));
+
+                return back()->with('ok', 'Geri yükleme talebi alındı. Yedek listesinden kontrol edin.');
             case 'backup':
                 if (! $ready) {
                     throw ValidationException::withMessages(['backup' => 'Önce yedek dizinini ve bağlantıyı tanımlayın.']);

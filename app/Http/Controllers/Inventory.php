@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Catalog;
 use App\Services\Finance;
+use App\Services\WebImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -65,7 +66,7 @@ class Inventory
                 }
             }
             if ($r->hasFile('image')) {
-                $path = $r->file('image')->store($type, 'public');
+                $path = WebImage::store($r->file('image'), $type);
                 abort_unless($path, 500);
                 $data[$type === 'brands' ? 'logo' : 'photo'] = $path;
             }
@@ -137,14 +138,14 @@ class Inventory
         try {
             foreach (['photo', 'manual', 'catalog_pdf'] as $field) {
                 if ($r->hasFile($field)) {
-                    $data[$field] = $r->file($field)->store('products', 'public');
+                    $data[$field] = $field === 'photo' ? WebImage::store($r->file($field), 'products') : $r->file($field)->store('products', 'public');
                     abort_unless($data[$field], 500);
                     $files[] = $data[$field];
                 }
             }
             $gallery = [];
             foreach ($r->file('gallery', []) as $file) {
-                $path = $file->store('products', 'public');
+                $path = WebImage::store($file, 'products');
                 abort_unless($path, 500);
                 $files[] = $gallery[] = $path;
             }

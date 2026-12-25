@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Checkout;
 use App\Services\Communications;
 use App\Services\Finance;
+use App\Services\Letters;
 use App\Services\Offer;
 use Dompdf\Dompdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -114,7 +114,7 @@ class Relations
         if (config('mail.default') !== 'smtp') {
             return back()->withErrors(['smtp' => 'Önce SMTP yapılandırın.']);
         }
-        Mail::raw(url('/talep/'.decrypt($item->access)), fn ($m) => $m->to($item->email)->subject("Talep #$id · $item->state"));
+        Letters::send($item->email, $item->state === 'Teklif Hazır' ? 'Kurumsal teklif' : 'Talep yanıtı', url('/talep/'.decrypt($item->access)), ['{talep}' => '#'.$id]);
         Finance::audit($r->user()->id, "Talep #$id e-posta gönderimi");
 
         return back()->with('ok', 'E-posta gönderildi.');

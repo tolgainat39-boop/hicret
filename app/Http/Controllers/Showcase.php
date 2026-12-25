@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Catalog;
 use App\Services\Finance;
+use App\Services\Navigation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -62,6 +63,8 @@ class Showcase
                 $data += $r->validate(['footer_text' => 'nullable|string|max:240', 'support_message' => 'nullable|string|max:240', 'maps' => 'nullable|url:https|max:250', 'instagram' => 'nullable|url:https|max:250', 'linkedin' => 'nullable|url:https|max:250']);
                 $data['support_mobile'] = $r->boolean('support_mobile');
                 $data['support_desktop'] = $r->boolean('support_desktop');
+                $data += $r->validate(['measurement' => ['nullable', 'string', 'regex:/^(G|GTM)-[A-Z0-9]{4,20}$/D'], 'navigation' => 'nullable|string|max:2000']);
+                Navigation::parse($data['navigation'] ?? null);
                 $data['mobile_nav'] = $r->boolean('mobile_nav');
                 $files = ['logo', 'mobile_logo', 'white_logo', 'favicon'];
                 $id = 1;

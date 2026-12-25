@@ -11,3 +11,20 @@ Rol izinleri /panel/roller üzerinden değiştirilebilir. Finans grubu, SMTP, ro
 Teklife ilk ürünün yanına en fazla 49 farklı aktif SKU eklenebilir. Teklif kabul edildiğinde kalemler birlikte sepete alınır. Bir kalemi çıkarmak teklifin tamamını kaldırır.
 
 Toplu ürün işlemlerinde SKU listesini girin ve değişim miktarını belirtin. Yüzde ve TL için iki ondalık basamak, stok için tam sayı kullanın. Önizleme 10 dakika geçerlidir. Arada ürün değişirse yeniden önizleyin.
+
+## Güvenlik ve vitrin
+İkinci adımı etkinleştirdiğinizde sekiz kurtarma kodunu çevrimdışı saklayın. Her kod bir kez geçerlidir. Cihaz kaybında giriş ve ikinci adımı kapatma için ayrı kod gerekir. Önceden etkinleştirilmiş hesaplarda kod üretmek için çalışan doğrulayıcıyla ikinci adımı kapatıp yeniden kurun.
+
+/panel/vitrin üzerinden üst bağlantıları sıralayın. Alt bilgi ve kategori menüsüne kısayol ekleyebilirsiniz. Her satır örnekteki biçimdedir.
+
+    üst | Ürünler | /katalog
+    alt | Bize ulaşın | /iletisim
+
+GA4 veya GTM kimliğini boş bırakmak harici ölçümü kapatır. İzin tercihleri tarayıcıda tutulur. GTM kapsayıcısının içeriğini ve çerez politikasını yayın öncesi inceleyin. Yerel ziyaretçi istatistiklerinin ayrı anahtarı vardır.
+
+## Ticari kurallar
+İşletme panelinde bir paket için 2–20 farklı SKU yazın. Her birinden en az bir ürün gerekir. Kuponlar yalnız tamamında birleştirme açıksa birlikte çalışır. En fazla beş kod, tanımlama sırasıyla kalan uygun tutara uygulanır. İptal sırasında kullanım hakları geri verilir. İlçeleri il seçtikten sonra virgülle ayırın. Boş ilçe listesi ilin tamamını kapsar.
+
+Toplu düzenlemede kategori, yayın durumu veya SEO seçebilirsiniz. SEO başlık ve açıklamasında {urun}, {marka} ve {sku} kullanın. Kapaksız ürün yayınlanamaz. Kapak, galeri, kategori ve marka yüklemelerinde 12 megapiksel sınırı vardır. Görsellerin uzun kenarı en çok 1920 piksel olur.
+
+Pazarlama panelinde iletişim izni olan doğrulanmış hesaplar arasından grup seçin. Gönderimden önce taslağı inceleyin. Şablonlardaki {konu}, {mesaj}, {talep}, {urun} ve {siparis} alanlarını koruyun. İzin ve grup uygunluğu kuyrukta tekrar denetlenir.

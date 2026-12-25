@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 class Coupon
 {
-    public static function discount(object $coupon, array $items, int $fee): ?int
+    public static function discount(object $coupon, array $items, int $fee, array &$used = []): ?int
     {
         if ($coupon->per_user || $coupon->customer_email || $coupon->first_order) {
             $user = auth()->user();
@@ -17,12 +17,20 @@ class Coupon
             if ($coupon->first_order && $past->exists()) {
                 return null;
             }
-            if ($coupon->per_user && $past->where('coupon', $coupon->code)->count() >= $coupon->per_user) {
+            if ($coupon->per_user && $past->where(fn ($q) => $q->where('coupon', $coupon->code)->orWhereIn('id', DB::table('order_coupons')->select('order_id')->where('code', $coupon->code)))->count() >= $coupon->per_user) {
                 return null;
             }
         }
         $eligible = 0;
-        foreach ($items as $item) {
+        $bundle = empty($coupon->bundle) ? [] : json_decode($coupon->bundle, true);
+        if (array_diff($bundle, array_column($items, 'sku'))) {
+            return null;
+        }
+        $amounts = [];
+        foreach ($items as $idx => $item) {
+            if ($bundle && ! in_array($item['sku'], $bundle, true)) {
+                continue;
+            }
             if ($coupon->sku && $coupon->sku !== $item['sku']) {
                 continue;
             }
@@ -32,7 +40,8 @@ class Coupon
             if ($coupon->category_id && $coupon->category_id !== $item['category_id']) {
                 continue;
             }
-            $eligible += $item['qty'] * $item['price'];
+            $amounts[$idx] = $item['qty'] * $item['price'] - ($used[$idx] ?? 0);
+            $eligible += $amounts[$idx];
         }
         if (! $eligible) {
             return null;
@@ -43,6 +52,20 @@ class Coupon
             default => min($eligible, $coupon->amount)
         };
 
-        return min($value, $coupon->cap ?? PHP_INT_MAX);
+        $result = min($value, $coupon->cap ?? PHP_INT_MAX);
+        if ($coupon->type !== 'Kargo') {
+            $remaining = $result;
+            foreach ($amounts as $idx => $amount) {
+                if (! $remaining) {
+                    break;
+                }
+                $part = (int) bcdiv(bcmul((string) $remaining, (string) $amount, 0), (string) $eligible, 0);
+                $used[$idx] = ($used[$idx] ?? 0) + $part;
+                $eligible -= $amount;
+                $remaining -= $part;
+            }
+        }
+
+        return $result;
     }
 }

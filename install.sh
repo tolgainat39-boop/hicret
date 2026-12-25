@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PHP_BIN=${PHP_BIN:-/opt/plesk/php/8.4/bin/php}
 export PATH="$(dirname "$PHP_BIN"):$PATH"
-"$PHP_BIN" -r 'if(PHP_MAJOR_VERSION!==8 || PHP_MINOR_VERSION!==4) exit(1); foreach(["bcmath","pdo_mysql","mbstring","openssl","fileinfo","xml","dom","curl","xmlwriter","xmlreader","simplexml","iconv","zip"] as $e) if(!extension_loaded($e)){echo "Eksik: $e\n";exit(1);}'
+"$PHP_BIN" -r 'if(PHP_MAJOR_VERSION!==8 || PHP_MINOR_VERSION!==4) exit(1); if(!function_exists("imagewebp")){echo "GD WebP desteği gerekli\n";exit(1);} foreach(["gd","bcmath","pdo_mysql","mbstring","openssl","fileinfo","xml","dom","curl","xmlwriter","xmlreader","simplexml","iconv","zip"] as $e) if(!extension_loaded($e)){echo "Eksik: $e\n";exit(1);}'
 command -v composer
 command -v npm
 command -v node

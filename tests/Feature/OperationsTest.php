@@ -47,6 +47,19 @@ class OperationsTest extends TestCase
         $this->assertDatabaseHas('products', ['price' => 12345]);
         $this->post('/panel/aktar/onay', ['key' => $preview(), 'password' => 'password'])->assertSessionDoesntHaveErrors();
         $this->assertDatabaseHas('products', ['price' => 11111]);
+        foreach (['seo', 'category', 'hide'] as $op) {
+            $key = $this->post('/panel/aktar', ['skus' => 'S1', 'operation' => $op, 'category_id' => 2, 'seo_title' => 'Ürün {sku}', 'meta' => '{marka}'])->assertOk()->viewData('key');
+            $this->post('/panel/aktar/onay', compact('key') + ['password' => 'password'])->assertSessionDoesntHaveErrors();
+        }
+        $this->assertDatabaseHas('products', ['seo_title' => 'Ürün S1', 'category_id' => 2, 'active' => false]);
+    }
+
+    public function test_navigation_and_metrics()
+    {
+        $this->post('/panel/vitrin/settings', ['navigation' => 'üst | Kötü | javascript:bad'])->assertSessionHasErrors('navigation');
+        $this->post('/panel/vitrin/settings', ['navigation' => "üst | Ekipman seç | /katalog\nalt | Bize ulaş | /iletisim", 'measurement' => 'G-TEST123'])->assertSessionDoesntHaveErrors();
+        $this->get('/')->assertOk()->assertSee('Ekipman seç')->assertSee('Bize ulaş')->assertSee('G-TEST123');
+        $this->get('/sepet')->assertDontSee('G-TEST123');
     }
 
     public function test_admin_pages_and_mail_config()
@@ -76,6 +89,11 @@ class OperationsTest extends TestCase
         DB::table('users')->where('id', $u->id)->update(['marketing_consent' => now()->subHour()]);
         $job->handle();
         $job->handle();
+        $this->assertTrue(Outreach::audience('İlk alışveriş')->where('id', $u->id)->exists());
+        foreach (['Terk edilmiş sepet', 'Ödeme bekleyen', 'Önceki müşteriler'] as $segment) {
+            $this->assertFalse(Outreach::audience($segment)->where('id', $u->id)->exists());
+        }
+        $this->get('/panel/pazarlama')->assertOk()->assertSee('İzin testi');
         $this->assertDatabaseCount('mail_records', 1);
         $this->assertDatabaseHas('mail_records', ['status' => 'Gönderildi']);
     }

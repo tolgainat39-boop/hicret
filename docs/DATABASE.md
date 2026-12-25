@@ -5,3 +5,5 @@ orders.details teslimat, fatura ve onaylı metinlerin anlık kopyasını içerir
 Ürün family alanı marka içinde varyasyonları gruplar. specs, photos ve prices ürün kimliğine bağlıdır. inquiries doğrulandıktan sonra order_id ile siparişe bağlanır. reviews tablosu her ürün ve kullanıcı için tek kayıt tutar. visits günlük anahtarla güncellenir. baskets için oturum referansı kullanılır. Geçici kayıtlar scheduler ile temizlenir.
 
 inquiries.lines teklif hazırlanırken ürün, SKU, varyasyon, KDV, miktar ve birim fiyat bilgilerini JSON olarak saklar. Eski tek kalemli kayıtları Offer::lines okur.
+
+recovery_codes yalnız kod özetlerini tutar. settings.navigation ve settings.measurement vitrin içindir. coupons.bundle ve combinable paket ve birleştirmeyi, order_coupons sipariş başına kullanılan kodları, shipping.districts ilçeleri saklar. campaigns.segment ve kind alıcı grubu ve şablonu seçer. backups.manifest ile restore_state doğrulama ve geri yükleme durumudur.

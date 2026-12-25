@@ -22,7 +22,9 @@ class CatalogTest extends TestCase
         $this->post('/panel/tanim/brands', ['name' => 'Test'])->assertSessionDoesntHaveErrors();
         $this->post('/panel/tanim/categories', ['name' => 'Test', 'parent_id' => 1])->assertSessionDoesntHaveErrors();
         $data = ['name' => 'Güçlü Jeneratör', 'sku' => 'GX-1', 'brand' => 'Test', 'category_id' => DB::table('categories')->max('id'), 'family' => 'GX', 'variant' => '10 kVA', 'description' => 'Test', 'price' => 500, 'vat' => 20, 'stock' => 5, 'active' => 1, 'purchasable' => 1, 'minimum' => 1, 'maximum' => 5, 'threshold' => 2, 'sale' => 450, 'starts' => today()->toDateString(), 'ends' => today()->addDay()->toDateString(), 'specs' => 'Güç=10 kVA'];
-        $this->post('/panel/urun', $data + ['photo' => UploadedFile::fake()->create('test.jpg', 1, 'image/jpeg')])->assertSessionDoesntHaveErrors();
+        $this->post('/panel/urun', $data + ['photo' => UploadedFile::fake()->image('test.png', 2400, 1200)])->assertSessionDoesntHaveErrors();
+        $path = Storage::disk('public')->path(DB::table('products')->value('photo'));
+        $this->assertSame([1920, 960, IMAGETYPE_WEBP], array_slice(getimagesize($path), 0, 3));
         $this->assertDatabaseHas('products', ['price' => 50000, 'sale' => 45000]);
         $this->get('/panel/katalog/1')->assertOk();
         $this->get('/katalog?q=guclu')->assertSee('450,00');

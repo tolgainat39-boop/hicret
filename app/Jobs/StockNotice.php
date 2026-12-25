@@ -3,10 +3,10 @@
 namespace App\Jobs;
 
 use App\Services\Communications;
+use App\Services\Letters;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 
 class StockNotice implements ShouldQueue
 {
@@ -32,6 +32,6 @@ class StockNotice implements ShouldQueue
         if (! DB::table('stock_alerts')->where('id', $watch->id)->whereNull('sent_at')->update(['sent_at' => now()])) {
             return;
         }
-        Mail::raw($p->name.' yeniden stokta. '.url('/urun/'.$p->slug), fn ($m) => $m->to($u->email)->subject('Stok bildirimi'));
+        Letters::send($u->email, 'Stok bildirimi', url('/urun/'.$p->slug), ['{urun}' => $p->name]);
     }
 }

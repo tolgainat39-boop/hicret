@@ -10,8 +10,8 @@
 @if($items)
 <article>@if($offer)<p>{{$method}} · Teklif #{{$offer}}</p>@else<form method="post" action="/sepet/secim">@csrf
 <label>Teslimat <select name="shipping"><option value="0">Depodan teslim · Ücretsiz</option>
-@foreach($methods as $m)<option value="{{$m->id}}" @selected($shipping==$m->id)>{{$m->name}} {{$m->city}} {{$m->eta}} @if($m->per_kg) + {{$m->per_kg/100}} ₺/kg @endif · {{number_format($m->fee/100,2,',','.')}} ₺ (Alt sınır {{$m->minimum/100}} ₺)</option>@endforeach
-</select></label><label>Kupon <input name="coupon" value="{{$coupon}}"></label><button>Uygula</button></form>@endif
+@foreach($methods as $m)<option value="{{$m->id}}" @selected($shipping==$m->id)>{{$m->name}} {{$m->city}} {{$m->districts}} {{$m->eta}} @if($m->per_kg) + {{$m->per_kg/100}} ₺/kg @endif · {{number_format($m->fee/100,2,',','.')}} ₺ (Alt sınır {{$m->minimum/100}} ₺)</option>@endforeach
+</select></label><label>Kupon (virgülle en fazla 5 kod) <input name="coupon" value="{{$coupon}}"></label><button>Uygula</button></form>@endif
 @foreach(['Ara toplam'=>$subtotal,'Teslimat'=>$fee,'İndirim'=>-$discount,'KDV dahil toplam'=>$total] as $k=>$v)
 <p class="flex justify-between py-2 border-b border-gray-200">{{$k}}<b>{{number_format($v/100,2,',','.')}} ₺</b></p>
 @endforeach</article>

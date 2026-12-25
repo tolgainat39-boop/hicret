@@ -11,6 +11,7 @@
 <link rel="icon"  href="{{$company->favicon?asset('storage/'.$company->favicon):'/mark.svg'}}" >
 @vite(['resources/css/app.css','resources/js/app.js'])</head>
 @php($panel=request()->is('panel','panel/*')&&auth()->check()&&auth()->user()->role!=='Müşteri')
+@php($customLinks=\App\Services\Navigation::parse($company->navigation))
 <body>
 @if($panel)
 <div class="dashboard" x-data="{menu:window.innerWidth>=1024}">
@@ -37,10 +38,15 @@
 <button @click="open=!open" :aria-expanded="open" class="py-2 px-3">☰ Kategoriler</button>
 <div x-cloak x-show="open" class="absolute top-full w-full bg-white shadow-lg grid md:grid-cols-3 gap-6 p-6 max-h-[60vh] overflow-y-auto">
 @foreach($menu->whereNull('parent_id') as $item)<div><a href="/kategori/{{$item->slug}}">{{$item->name}}</a>@foreach($menu->where('parent_id',$item->id) as $sub)<a class="block py-2 font-normal" href="/kategori/{{$sub->slug}}">{{$sub->name}}</a>@endforeach</div>@endforeach
+@foreach($customLinks['menü']??[] as $href=>$label)<a class="block py-2" href="{{$href}}">{{$label}}</a>@endforeach
 @foreach($links->where('show_menu',true) as $link)<a href="/bilgi/{{$link->slug}}">{{$link->title}}</a>@endforeach
 </div>
+@if(isset($customLinks['üst']))
+@foreach($customLinks['üst']??[] as $href=>$label)<a class="max-md:hidden" href="{{$href}}">{{$label}}</a>@endforeach
+@else
 <a class="max-md:hidden"  href="/katalog">Tüm ürünler</a>
 @foreach($menu->whereNull('parent_id')->take(3) as $item)<a class="max-lg:hidden" href="/kategori/{{$item->slug}}">{{$item->name}}</a>@endforeach
+@endif
 <a class="ml-auto" href="/liste/favorites">Favoriler</a><a href="/liste/compare">Karşılaştır</a><a href="{{auth()->check()?'/hesabim':'/giris'}}">Hesabım</a>@if(auth()->check()&&auth()->user()->role!=='Müşteri')<a href="/panel">Yönetim</a>@endif
 </nav></header>
 @endif
@@ -54,10 +60,12 @@
 <div>@if($company->white_logo)<img class="max-h-16" src="/storage/{{$company->white_logo}}" alt="{{$company->title}}">@else<strong class="text-xl">{{$company->title}}</strong>@endif<p class="mt-4">{{$company->footer_text?:$company->slogan}}</p>
 @foreach(['instagram'=>'Instagram','linkedin'=>'LinkedIn','maps'=>'Harita'] as $key=>$label)@if($company->$key)<a class="block my-2" href="{{$company->$key}}" rel="noopener" target="_blank">{{$label}}</a>@endif @endforeach</div>
 <div><h3>Ürünler</h3>@foreach($menu->whereNull('parent_id') as $item)<a class="block mt-3" href="/kategori/{{$item->slug}}">{{$item->name}}</a>@endforeach<a class="block mt-3" href="/katalog?sale=1">Kampanyalar</a></div>
-<div><h3>Kurumsal</h3><a class="block mt-3" href="/takip">Sipariş takibi</a>@if($links->whereNotNull('topic')->count())<a class="block mt-3" href="/rehber">Satın alma rehberleri</a>@endif
+<div><h3>Kurumsal</h3>@foreach($customLinks['alt']??[] as $href=>$label)<a class="block mt-3" href="{{$href}}">{{$label}}</a>@endforeach
+<a class="block mt-3" href="/takip">Sipariş takibi</a>@if($links->whereNotNull('topic')->count())<a class="block mt-3" href="/rehber">Satın alma rehberleri</a>@endif
 @foreach($links->where('show_footer',true) as $link)<a class="block mt-3" href="/bilgi/{{$link->slug}}">{{$link->title}}</a>@endforeach</div>
 <div class="grid gap-3 content-start"><a href="/iletisim">İletişim ve destek</a><p>{{$company->address}}</p><p>{{$company->hours}}</p><p>{{$company->email}} {{$company->phone}}</p>@if($company->whatsapp)<a href="https://wa.me/{{$company->whatsapp}}">WhatsApp</a>@endif</div></div>
-<div class="wrap border-t border-slate-600 py-6 text-xs">© {{date('Y')}} {{$company->company}} · Vergi dairesi ve no {{$company->tax}} · MERSİS {{$company->mersis}}</div></footer>
+<div class="wrap border-t border-slate-600 py-6 text-xs">© {{date('Y')}} {{$company->company}} · Vergi dairesi ve no {{$company->tax}} · MERSİS {{$company->mersis}}</div>@include('metrics')
+</footer>
 @if($company->whatsapp&&($company->support_mobile||$company->support_desktop))
 <a @class(['fixed right-4 bottom-20 md:bottom-5 z-10 bg-green-700 text-white rounded-full px-4 py-3 font-bold text-sm','max-md:hidden'=>!$company->support_mobile,'md:hidden'=>!$company->support_desktop]) href="https://wa.me/{{$company->whatsapp}}?text={{rawurlencode($company->support_message??'')}}">WhatsApp</a>
 @endif

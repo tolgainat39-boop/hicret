@@ -12,7 +12,12 @@
 <article><h2>Yedekler</h2>
 @if($ready)<form method="post">@csrf<input name="password" type="password" required placeholder="Yönetici parolası"><button name="action" value="backup">Yedek al</button></form>
 @else<p>Sunucuda BACKUP_DIR ve MYSQL_CNF ayarları gereklidir.</p>@endif
-@foreach($backups as $b)<p>{{$b->created_at}} · {{$b->folder}} · {{$b->status}} · {{number_format($b->bytes/1048576,2)}} MB</p>@endforeach{{$backups->links()}}</article>
+@foreach($backups as $b)<p>{{$b->created_at}} · {{$b->folder}} · {{$b->status}} · {{number_format($b->bytes/1048576,2)}} MB · {{$b->restore_state}}</p>
+@if($b->status==='Hazır' && $b->manifest && \App\Jobs\Restore::ready())
+<form method="post">@csrf<input type="hidden" name="id" value="{{$b->id}}"><label><input type="checkbox" name="confirm" required> Ayrı ve boş {{config('hicret.restore_database')}} veritabanına geri yükle</label>
+<input required type="password" name="password" placeholder="Yönetici parolası"><button name="action" value="restore">Kopyayı oluştur</button></form>
+@endif
+@endforeach{{$backups->links()}}</article>
 <article><h2>301 yönlendirmeleri</h2>
 <p>Yalnızca bulunamayan eski yollar yönlendirilir. Başlangıç eğik çizgisini yazmayın.</p>
 <form method="post">@csrf<input name="source" required placeholder="eski-urun"><input name="destination" required placeholder="urun/yeni-urun"><input name="password" type="password" required placeholder="Parola"><button name="action" value="redirect">Ekle</button></form>

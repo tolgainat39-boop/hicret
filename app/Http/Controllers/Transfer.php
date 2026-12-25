@@ -80,14 +80,14 @@ class Transfer
 
     private function bulk(Request $r)
     {
-        $v = $r->validate(['skus' => 'required|string|max:62000', 'operation' => 'required|in:percent,fixed,stock', 'amount' => 'required|numeric|decimal:0,2|between:-99999999,99999999']);
+        $v = $r->validate(['skus' => 'required|string|max:62000', 'operation' => 'required|in:percent,fixed,stock,category,publish,hide,seo', 'category_id' => 'exclude_unless:operation,category|required|integer|exists:categories,id', 'seo_title' => 'exclude_unless:operation,seo|required|string|max:160', 'meta' => 'exclude_unless:operation,seo|required|string|max:250', 'amount' => 'exclude_unless:operation,percent,fixed,stock|required|numeric|decimal:0,2|between:-99999999,99999999']);
         $skus = array_unique(preg_split('/[\s,;]+/', trim($v['skus']), -1, PREG_SPLIT_NO_EMPTY));
         if (! $skus || count($skus) > 1000) {
             return back()->withErrors(['skus' => '1–1000 ürün kodu girin.']);
         }
         $products = DB::table('products')->whereIn('sku', $skus)->get()->keyBy('sku');
         $rows = $before = [];
-        $delta = (int) bcmul($v['amount'], '100', 0);
+        $delta = (int) bcmul($v['amount'] ?? '0', '100', 0);
         foreach ($skus as $sku) {
             $p = $products->get($sku);
             if (! $p) {
@@ -102,8 +102,17 @@ class Transfer
             if ($price < 1 || $price > 9999999900 || ($p->sale && $price <= $p->sale && $v['operation'] !== 'stock') || $stock < 0 || $stock > 1000000 || ($v['operation'] === 'stock' && $delta % 100)) {
                 return back()->withErrors(['amount' => "Fiyat, kampanya veya stok sınırı geçersiz · $sku"]);
             }
+            $extra = match ($v['operation']) {
+                'category' => ['category_id' => (int) $v['category_id']],
+                'publish','hide' => ['active' => $v['operation'] === 'publish' ? 1 : 0],
+                'seo' => array_map(fn ($text) => strtr($text, ['{urun}' => $p->name, '{sku}' => $p->sku, '{marka}' => $p->brand]), Arr::only($v, ['seo_title', 'meta'])),
+                default => []
+            };
+            if ((! empty($extra['active']) && ! $p->photo) || mb_strlen($extra['seo_title'] ?? '') > 160 || mb_strlen($extra['meta'] ?? '') > 250) {
+                return back()->withErrors(['skus' => "Kapak görseli eksik veya SEO metni çok uzun · $sku"]);
+            }
             $before[$sku] = $p;
-            $rows[] = ['sku' => $sku, 'name' => $p->name, 'price' => $price, 'stock' => $stock, 'version' => hash('sha256', json_encode(Arr::except((array) $p, ['views'])))];
+            $rows[] = $extra + ['sku' => $sku, 'name' => $p->name, 'price' => $price, 'stock' => $stock, 'version' => hash('sha256', json_encode(Arr::except((array) $p, ['views'])))];
         }
         $updates = count($rows);
         $key = Str::random(48);
@@ -202,7 +211,10 @@ class Transfer
                 unset($data['version']);
                 $bulk = ! isset($data['brand']);
                 if ($bulk) {
-                    $data = Arr::only($data, ['price', 'stock']);
+                    $data = Arr::only($data, ['price', 'stock', 'category_id', 'active', 'seo_title', 'meta']);
+                    if (isset($data['category_id']) && ! DB::table('categories')->where('id', $data['category_id'])->lockForUpdate()->exists()) {
+                        throw ValidationException::withMessages(['category_id' => 'Kategori artık mevcut değil.']);
+                    }
                 } else {
                     $data['search'] = Catalog::normalize(implode(' ', [$data['name'], $data['sku'], $data['brand'], $old->model ?? '', $old->barcode ?? '', $old->variant ?? '']));
                 }
@@ -216,7 +228,7 @@ class Transfer
                 if (! $old || $data['price'] !== $old->price) {
                     DB::table('prices')->insert(['product_id' => $id, 'price' => $data['price'], 'sale' => $old->sale ?? null, 'created_at' => now()]);
                 }
-                Finance::audit($r->user()->id, $bulk ? "Toplu düzenleme #$id · $old->price → {$data['price']} kuruş · $old->stock → {$data['stock']} adet" : "İçe aktarılan ürün #$id");
+                Finance::audit($r->user()->id, $bulk ? "Toplu düzenleme #$id ".implode(',', array_keys(array_diff_assoc($data, (array) $old)))." · $old->price → {$data['price']} kuruş · $old->stock → {$data['stock']} adet" : "İçe aktarılan ürün #$id");
             }
         });
         Cache::forget($key);

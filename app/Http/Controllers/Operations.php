@@ -40,6 +40,16 @@ class Operations
         };
         if ($type === 'coupons') {
             $data += $r->validate(['sku' => 'nullable|string|exists:products,sku', 'category_id' => 'nullable|integer|exists:categories,id', 'brand' => 'nullable|string|exists:brands,name', 'customer_email' => 'nullable|email|max:150', 'per_user' => 'nullable|integer|min:1|max:100000', 'cap' => 'nullable|integer|min:1|max:99999999']);
+            $data['combinable'] = $r->boolean('combinable');
+            if ($r->filled('bundle')) {
+                $r->validate(['bundle' => 'string|max:1200']);
+                $skus = array_values(array_unique(array_map('trim', explode(',', $r->bundle))));
+                $found = DB::table('products')->whereIn('sku', $skus)->pluck('sku')->all();
+                if (count($skus) < 2 || count($skus) > 20 || array_diff($skus, $found)) {
+                    return back()->withErrors(['bundle' => 'Paket için 2–20 farklı geçerli SKU girin.']);
+                }
+                $data['bundle'] = json_encode($skus);
+            }
             $data['first_order'] = $r->boolean('first_order');
             if (! empty($data['cap'])) {
                 $data['cap'] *= 100;
@@ -54,6 +64,14 @@ class Operations
         }
         if ($type === 'shipping') {
             $data += $r->validate(['per_kg' => 'nullable|numeric|decimal:0,2|min:0|max:9999', 'city' => ['nullable', Rule::in(array_keys(Checkout::cities()))], 'eta' => 'nullable|string|max:140', 'tracking_url' => ['nullable', 'regex:~^https://[a-zA-Z0-9.-]+/[^ ]*\{code\}[^ ]*$~D', 'max:250']]);
+            if ($r->filled('districts')) {
+                $r->validate(['districts' => 'string|max:2000']);
+                $districts = array_values(array_unique(array_map('trim', explode(',', $r->districts))));
+                if (array_diff($districts, Checkout::cities()[$data['city'] ?? ''] ?? [])) {
+                    return back()->withErrors(['districts' => 'İl ve ilçeleri kontrol edin.']);
+                }
+                $data['districts'] = implode(', ', $districts);
+            }
             $data['per_kg'] = bcmul($data['per_kg'] ?? 0, '100', 0);
             $data['fee'] = bcmul($data['fee'], '100', 0);
         }

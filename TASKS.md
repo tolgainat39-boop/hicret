@@ -11,15 +11,19 @@
 ## Tamamlandı
 - Laravel proje yapısı, başlangıç kategorileri, ortam örneği, GitHub kaynakları ve Çınar için ayrı bağlantı paketi.
 
+## Test Edildi · son geliştirmeler
+1. TOTP kurtarma kodları ve sekiz hesap türünün altı temel izni.
+2. Üst, alt ve kategori menüsü için kontrollü bağlantılar.
+3–4. Ürün kapak fotoğrafının WebP biçimine dönüştürülmesi ve boyut sınırı.
+5. Beş eşzamanlı siparişte tek ürün rezervasyonu ve ödeme öncesi hazırlık engeli.
+6. İl ve ilçe bazlı nakliye kontrolü.
+7. Birleştirilebilir kuponlar, SKU paketi, iptalde hak iadesi ve alıcı grupları.
+8. GA4 izin akışı ve geçersiz menü bağlantısının reddi.
+9. Toplu kategori, SEO ve yayın durumu. Ayrı boş veritabanına geri yükleme betiği.
+
 ## Devam Ediyor
-1. Rol atama, izinler, TOTP ve parola yönetimi var. Güvenlik kurtarma ve kapsamlı rol denetimi sürüyor.
-2. Yönetilebilir bannerlar, bölüm sırası, logo alanları ve mobil menü var. Header, footer ve menülerin tam düzenlenmesi eksik.
-3–4. SKU, varyasyon grubu, stok, teknik filtre, canlı arama, karşılaştırma ve favoriler var. Aksesuarlar ve kategoriye özel alan şablonları eklendi. Görsel optimizasyonu eksik.
-5. Ödeme, stok rezervasyonu, durum geçmişi, dekont ve manuel ödeme doğrulaması var. Yoğun eşzamanlı sipariş ve geciken ödeme senaryoları için genişletilmiş testler gerekli.
-6. Çok kalemli teklif, PDF, adresler, destek, fatura, iadeler ve ağırlık bazlı nakliye var. İleri teslimat bölge kuralları eksik.
-7. Kupon kapsamı, ürün kampanyası, izinli iletişim ve hatırlatıcı mevcut. Kupon birleştirme, paket kampanyası, tüm e-posta şablonları ve gelişmiş segmentler eksik.
-8. Kurumsal sayfalar, ürün şeması, yönlendirmeler, sitemap, Merchant XML ve günlük oturum kaydı var. Rehber konuları ve içerik SEO yönetimi eklendi. Harici analitik entegrasyonları eksik.
-9. Dosya içe ve dışa aktarımı, raporlar, sistem ve yedekleme paneli var. Tarih aralıklı grafikler eklendi. SKU listesiyle fiyat ve stok düzenleme eklendi. Toplu kategori, SEO, yayın durumu ve panelden geri yükleme eksik.
+- Marka ve galeri görselleri, tüm e-posta şablonlarının gerçek istemcilerde görünümü, GTM kapsayıcısı ve panelden geri yükleme işçisi için uçtan uca kabul kontrolü.
+- Menü kısayolları izinli hedeflerle sınırlı. Paket indirimi kupon ile çalışır. Tam şartnameye göre otomatik paket kampanyaları, ayrıntılı vitrin özelleştirmeleri ve uzun süreli yük testleri ayrıca ele alınmalı.
 
 ## Bekliyor
 10. Plesk aboneliği, DNS, HTTPS, gerçek SMTP, ayrı Çınar sunucusu ve finans grubu bağlantısı. Firma tarafından doğrulanmış ürünler, hesaplar, iletişim bilgileri, satış ve hukuk metinleri gerekli. Canlı kabul öncesi güvenlik, performans, tarayıcı ve fonksiyon matrisinin bütünü doğrulanmalı.

@@ -21,3 +21,9 @@ Kategori ve marka düzenleme, kategori döngüsü kontrolü, aksesuar bağlantı
 
 - Çok kalemli kurumsal teklif, PDF, sepet ve sipariş desteği eklendi.
 - SKU listesi ile önizlemeli fiyat ve stok düzenlemesi eklendi. Eşzamanlı stok değişimi sınandı.
+
+## Güvenlik ve mağaza yönetimi
+- Tek kullanımlık kurtarma kodları, menü düzeni ve izinli GA4 veya GTM yükleme eklendi.
+- GD ile WebP dönüşümü, toplu kategori, SEO ve yayın işlemleri eklendi.
+- İlçe bazlı teslimat, paket kuponları, kupon birleştirme, alıcı grupları ve e-posta şablonları genişletildi.
+- Panelden ayrı boş hedefe doğrulamalı geri yükleme eklendi.

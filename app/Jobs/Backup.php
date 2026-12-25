@@ -44,7 +44,7 @@ class Backup implements ShouldBeUnique, ShouldQueue
                 throw new \RuntimeException('Yedek yolu doğrulanamadı.');
             }
             $bytes = filesize($dir.'/data.sql.gz') + filesize($dir.'/site.tar.gz');
-            DB::table('backups')->where('id', $id)->update(['status' => 'Hazır', 'folder' => basename($dir), 'bytes' => $bytes, 'updated_at' => now()]);
+            DB::table('backups')->where('id', $id)->update(['status' => 'Hazır', 'folder' => basename($dir), 'bytes' => $bytes, 'manifest' => hash_file('sha256', $dir.'/checksums'), 'updated_at' => now()]);
         } catch (Throwable $e) {
             DB::table('backups')->where('id', $id)->update(['status' => 'Hata', 'updated_at' => now()]);
             Communications::alert('Yedekleme başarısız', '/panel/sistem');

@@ -5,6 +5,10 @@ Cloud ortamında PHP 8.4 ile boş MariaDB şemasına kurulum, yerel Git kaynağ�
 
 bash tests/cinar-integration.sh bağımsız SQLite dosyası, geçici HTTPS sertifikası ve simüle edilmiş WhatsApp istemcisiyle Çınar modülünü gerçek Laravel API üzerinde sınar. PHP 8.4, SQLite, Node 22+, OpenSSL ve boş 18967 yerel portunu kullanır. Gerçek gruba mesaj göndermez.
 
-Son yerel doğrulama 20 PHP testi ve 268 doğrulama içerdi. 390 piksel Chromium akışında test ürünüyle sepet, Tokat ilçe seçimi, sipariş, IBAN kopyalama, WebP dekont, giriş ve yönetim sayfaları kontrol edildi. Son temiz kurulumda install.sh update ile etkileşimli yönetici oluşturma atlandı. Bu kip mevcut kurulumu güncellemek içindir. Gerçek ilk kurulumda bash install.sh kullanın. Web güvenlik incelemesi ve canlı kabul testleri tamamlanmış sayılmaz.
+Son yerel doğrulama 23 PHP testi ve 385 doğrulama içerdi. 390 piksel Chromium akışında test ürünüyle sepet, Tokat ilçe seçimi, sipariş, IBAN kopyalama, WebP dekont, giriş ve yönetim sayfaları kontrol edildi. Son temiz kurulumda install.sh update ile etkileşimli yönetici oluşturma atlandı. Bu kip mevcut kurulumu güncellemek içindir. Gerçek ilk kurulumda bash install.sh kullanın. Web güvenlik incelemesi ve canlı kabul testleri tamamlanmış sayılmaz.
 
 MariaDB üzerinde aynı son ürün için ayrı oturumlarla iki PHP sürecine eşzamanlı sipariş gönderildi. Bir sipariş kaydedildi, ikinci istek 422 aldı ve stok sıfır kaldı. Bu kontrol yüksek yük testini kapsamaz.
+
+Son sürümde temiz MariaDB şemasında 25 migration ve install.sh update çalıştırıldı. Beş ayrı PHP süreci tek ürüne aynı anda sipariş verdi. Bir istek başarılı oldu, dört istek 422 döndürdü. Yedek SQL ve dosya geri yükleme betiği boş hedefe çalıştı ve dolu hedefi reddetti. Panelden gerçek sunucu işçisiyle uçtan uca geri yükleme ayrıca doğrulanmalıdır.
+
+Chromium ile 375, 768 ve 1440 pikselde altı sayfa ve kategori menüsü kontrol edildi. 390 pikselde test siparişi, IBAN kopyalama, WebP dekont, giriş ve panel akışı geçti. GA4 istekleri tarayıcıda yakalanıp durduruldu. İzin öncesi, sepet ve izin geri çekme sonrasında etiket çağrılmadı. Composer ve npm üretim bağımlılıkları denetiminde bilinen açık raporlanmadı.

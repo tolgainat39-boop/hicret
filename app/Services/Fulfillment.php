@@ -58,8 +58,8 @@ class Fulfillment
             abort_unless($o && in_array($state, self::next($o), true), 409);
             if (in_array($state, self::STOP)) {
                 self::move($id, json_decode($o->items, true), 1, $state);
-                if ($o->coupon) {
-                    DB::table('coupons')->where('code', $o->coupon)->increment('remaining');
+                if (strlen((string) $o->coupon)) {
+                    DB::table('coupons')->whereIn('code', explode(',', $o->coupon))->increment('remaining');
                 }
             }
             $data = ['delivery' => $state, 'updated_at' => now()];
