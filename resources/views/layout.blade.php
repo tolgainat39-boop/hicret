@@ -34,16 +34,23 @@
 </header>
 @else
 <div class="bg-[#17212b] text-white text-xs"><div class="wrap py-2 flex gap-6 max-sm:hidden"><span>{{$company->slogan}}</span><a class="ml-auto" href="/takip">Sipariş takibi</a><a href="/iletisim">İletişim</a>@if($company->phone)<span>{{$company->phone}}</span>@endif</div></div>
-<header class="bg-white sticky top-0 z-10 border-b border-gray-200"><div class="wrap flex items-center gap-3 py-4 flex-wrap">
+<header class="shop-head bg-white sticky top-0 z-10 border-b border-gray-200">
+<div class="wrap flex items-center gap-3 py-4 flex-wrap">
+<button class="phone-action md:hidden" aria-label="Menüyü aç" aria-controls="shop-menu" aria-haspopup="dialog" onclick="document.getElementById('shop-menu').showModal()">@include('symbol',['icon'=>'menu'])</button>
 @include('brand')
 @hasSection('store')
-<form x-data="{q:'',results:[]}" @click.outside="results=[]" @keydown.escape="results=[]" class="relative grow max-md:order-last basis-1/3 max-md:basis-full" action="/katalog"><input class="grow min-w-0" type="search" placeholder="Ürün, model veya SKU ara" name="q" x-model="q" @input.debounce.300ms="let term=$event.target.value;if(term.length<2){results=[];return}fetch('/oneri?q='+encodeURIComponent(term)).then(r=>r.ok?r.json():[]).then(data=>{if(term===q)results=data})"><button>Ara</button>
+<form x-data="{q:'',results:[]}" @click.outside="results=[]" @keydown.escape="results=[]" class="shop-search relative grow max-md:order-last basis-1/3 max-md:basis-full" action="/katalog"><input class="grow min-w-0" type="search" aria-label="Ürün ara" placeholder="Ürün, model veya SKU ara" name="q" x-model="q" @input.debounce.300ms="let term=$event.target.value;if(term.length<2){results=[];return}fetch('/oneri?q='+encodeURIComponent(term)).then(r=>r.ok?r.json():[]).then(data=>{if(term===q)results=data})"><button aria-label="Ara"><span class="max-md:hidden">Ara</span><span class="md:hidden">@include('symbol',['icon'=>'search'])</span></button>
 <div class="absolute bg-white shadow-lg w-full top-full z-20"><template x-for="item in results"><a :href="'/urun/'+item.slug" class="flex items-center gap-3 p-3 hover:bg-gray-100"><img width="48" :src="'/storage/'+item.photo" alt=""><span x-text="item.name"></span><b class="ml-auto" x-text="item.price"></b></a></template></div></form>
-<a href="/sepet" class="ml-auto font-bold text-sm">Sepet ({{array_sum(session('cart',[]))}})</a>
+<a href="/liste/compare" class="phone-action ml-auto md:hidden" aria-label="Karşılaştır">@include('symbol',['icon'=>'compare'])</a>
+<a href="/sepet" class="phone-action phone-cart md:ml-auto font-bold text-sm" aria-label="Sepet, {{array_sum(session('cart',[]))}} ürün">
+<span class="md:hidden">@include('symbol',['icon'=>'cart'])</span>
+<span class="max-md:hidden">Sepet ({{array_sum(session('cart',[]))}})</span>
+@if(array_sum(session('cart',[])))<span class="cart-count md:hidden">{{array_sum(session('cart',[]))}}</span>@endif
+</a>
 @endif
-@auth<form action="/cikis" method="post">@csrf<button>Çıkış</button></form>@endauth
+@auth<form class="max-md:hidden" action="/cikis" method="post">@csrf<button>Çıkış</button></form>@endauth
 </div>
-<nav class="wrap flex items-center flex-wrap gap-4 pb-3 text-sm font-bold relative" x-data="{open:false}" @keydown.escape="open=false" @click.outside="open=false">
+<nav class="wrap max-md:hidden flex items-center flex-wrap gap-4 pb-3 text-sm font-bold relative" x-data="{open:false}" @keydown.escape="open=false" @click.outside="open=false">
 <button @click="open=!open" :aria-expanded="open" class="py-2 px-3">☰ Kategoriler</button>
 <div x-cloak x-show="open" class="absolute top-full w-full bg-white shadow-lg grid md:grid-cols-3 gap-6 p-6 max-h-[60vh] overflow-y-auto">
 @foreach($menu->whereNull('parent_id') as $item)<div><a href="/kategori/{{$item->slug}}">{{$item->name}}</a>@foreach($menu->where('parent_id',$item->id) as $sub)<a class="block py-2 font-normal" href="/kategori/{{$sub->slug}}">{{$sub->name}}</a>@endforeach</div>@endforeach
@@ -57,7 +64,9 @@
 @foreach($menu->whereNull('parent_id')->take(3) as $item)<a class="max-lg:hidden" href="/kategori/{{$item->slug}}">{{$item->name}}</a>@endforeach
 @endif
 <a class="ml-auto" href="/liste/favorites">Favoriler</a><a href="/liste/compare">Karşılaştır</a><a href="{{auth()->check()?'/hesabim':'/giris'}}">Hesabım</a>@if(auth()->check()&&auth()->user()->role!=='Müşteri')<a href="/panel">Yönetim</a>@endif
-</nav></header>
+</nav>
+@include('phone-menu')
+</header>
 @endif
 <main class="min-h-[62vh]">
 @if($errors->any())<p class="wrap py-4 text-red-700">{{$errors->first()}}</p>@endif
@@ -87,11 +96,15 @@
 @if($company->whatsapp&&($company->support_mobile||$company->support_desktop))
 <a @class(['fixed right-4 bottom-20 md:bottom-5 z-10 bg-green-700 text-white rounded-full px-4 py-3 font-bold text-sm','max-md:hidden'=>!$company->support_mobile,'md:hidden'=>!$company->support_desktop]) href="https://wa.me/{{$company->whatsapp}}?text={{rawurlencode($company->support_message??'')}}">WhatsApp</a>
 @endif
-@if($company->mobile_nav)<nav class="mobile-bar md:hidden">
-@if(isset($customLinks['mobil']))
-@foreach($customLinks['mobil'] as $href=>$label)<a href="{{$href}}">{{$label}}</a>@endforeach
-@else
-<a href="/">Ana sayfa</a><a href="/katalog">Kategoriler</a><a href="/liste/favorites">Favoriler</a><a href="{{auth()->check()?'/hesabim':'/giris'}}">Hesabım</a><a href="/sepet">Sepet</a>@endif</nav>@endif
+@if($company->mobile_nav)
+<nav class="mobile-bar md:hidden" aria-label="Alt menü">
+@php($accountUrl=auth()->check()?'/hesabim':'/giris')
+@foreach($customLinks['mobil']??['/'=>'Ana sayfa','/katalog'=>'Kategoriler','/liste/favorites'=>'Favoriler',$accountUrl=>'Hesabım','/sepet'=>'Sepet'] as $href=>$label)
+<a href="{{$href}}" @if(request()->getPathInfo()===$href || ($href==='/katalog' && request()->is('kategori/*','urun/*','marka/*'))) aria-current="location" @endif>
+@include('symbol',['icon'=>match($href){'/'=>'home','/katalog'=>'grid','/liste/favorites'=>'heart','/liste/compare'=>'compare','/hesabim','/giris'=>'user','/sepet'=>'cart','/iletisim'=>'chat','/takip'=>'box',default=>'file'}])
+{{$label}}</a>
+@endforeach
+</nav>@endif
 @endif
 @endif
 </body></html>

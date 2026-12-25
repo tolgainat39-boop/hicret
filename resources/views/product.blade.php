@@ -27,10 +27,11 @@ if($p->purchasable)$schema['offers']=['@type'=>'Offer','url'=>url()->current(),'
 <div>{{$p->brand}} · {{$p->model}} / {{$p->sku}}<h1 class="my-6">{{$p->name}}</h1>
 @foreach($variants as $v)<a href="/urun/{{$v->slug}}" @class(['inline-block p-3 mr-2 mb-4 border','border-orange-500'=>$v->id===$p->id])>{{$v->variant}}</a>@endforeach
 <div>@include('buy')</div>
+@if($p->quotable)<a class="product-quote btn block my-3" href="#teklif">{{$p->freight_quote?'Nakliye dahil teklif iste':'Kurumsal teklif al'}}</a>@endif
 @if($p->purchasable&&$p->stock<$p->minimum)
 @auth<form action="/stok/{{$p->id}}" method="post">@csrf<button>Stokta olunca haber ver</button><button name="cancel" value="1">Bildirimi kaldır</button></form>@else<a href="/giris">Stok bildirimi için giriş yapın</a>@endauth
 @endif
-@if($contact)<a class="underline" href="https://wa.me/{{$contact}}?text={{rawurlencode('Merhaba, '.$p->name.' hakkında bilgi almak istiyorum. '.url()->current())}}">WhatsApp ile bilgi al</a>@endif
+@if($contact)<a class="product-contact underline" href="https://wa.me/{{$contact}}?text={{rawurlencode('Merhaba, '.$p->name.' hakkında bilgi almak istiyorum. '.url()->current())}}">WhatsApp ile bilgi al</a>@endif
 <p class="mt-6 whitespace-pre-line">{{$p->description}}</p>
 @foreach(['warranty'=>'Garanti','service'=>'Servis','lead_time'=>'Teslimat'] as $field=>$label)@if($p->$field)<h2>{{$label}}</h2><p>{{$p->$field}}</p>@endif @endforeach
 @if($p->kg)<p>Ağırlık · {{floatval($p->kg)}} kg</p>@endif
@@ -38,7 +39,6 @@ if($p->purchasable)$schema['offers']=['@type'=>'Offer','url'=>url()->current(),'
 @if($p->origin)<p>Menşei · {{$p->origin}}</p>@endif
 @if($p->catalog_pdf)<a class="block underline" href="/storage/{{$p->catalog_pdf}}" download>Teknik katalog (PDF)</a>@endif
 @if($p->video)<a class="block underline" target="_blank" rel="noopener" href="{{$p->video}}">Ürün videosu</a>@endif
-@if($p->quotable)<a class="btn block my-3" href="#teklif">{{$p->freight_quote?'Nakliye dahil teklif iste':'Kurumsal teklif al'}}</a>@endif
 @if($p->manual)<a class="underline" href="/storage/{{$p->manual}}" download>Kılavuz (PDF)</a>@endif
 </div></div>
 @include('feedback')

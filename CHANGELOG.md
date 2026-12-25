@@ -50,3 +50,4 @@ Altı jeneratör ve altı kompresör için kaynaklı fiyat verileri, teknik çiz
 Teklifli ürün kartlarında görünen yanlış stok bilgisi ve Blade metni düzeltildi.
 
 Ürün detayında teknik tablo, teklif ve yorum bölümleri ayrıldı. Yıldızla puanlama ve fotoğraf seçimi eklendi.
+- Mobil mağaza menüsü, arama, sepet ve ürün işlem düğmeleri yenilendi.
