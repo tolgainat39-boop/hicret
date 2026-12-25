@@ -1,14 +1,7 @@
 @extends('layout')
 @section('content')
 <div class="wrap py-8"><a href="/panel">← Yönetim</a><h1>Katalog yönetimi</h1><a class="btn my-3" href="/panel/aktar">Toplu ürün işlemleri</a>
-<div class="grid md:grid-cols-2 gap-4">
-@foreach(['brands'=>'Marka','categories'=>'Kategori'] as $type=>$name)
-<article><details><summary class="font-bold cursor-pointer">{{$name}} ekle</summary>
-<form action="/panel/tanim/{{$type}}" method="post" enctype="multipart/form-data" class="mt-5">@csrf
-<input name="name" required placeholder="{{$name}} adı">
-@if($type==='categories')<select name="parent_id"><option value="">Ana kategori</option>@foreach($categories as $cat)<option value="{{$cat->id}}">{{$cat->name}}</option>@endforeach</select>@endif
-<textarea name="description" placeholder="Açıklama"></textarea><input type="file" name="image" accept="image/jpeg,image/png,image/webp"><button>Ekle</button></form></details></article>
-@endforeach</div>
+@include('taxonomy')
 <article><details @if($product||$errors->any()) open @endif><summary class="font-bold cursor-pointer">{{$product?'Ürünü düzenle':'Yeni ürün ekle'}}</summary>
 <form action="/panel/urun{{$product?'/'.$product->id:''}}" class="grid md:grid-cols-2 lg:grid-cols-3 py-5" method="post" enctype="multipart/form-data">@csrf
 <input type="hidden" name="previous" value="{{$product?->stock}}">
@@ -17,11 +10,11 @@
 <label class="grid min-w-0">{{$label}}<input name="{{$key}}" type="{{in_array($key,['starts','ends'])?'date':'text'}}" value="{{old($key,$value&&in_array($key,['sale','price','surcharge'])?$value/100:$value)}}" @required(in_array($key,['name','sku','price','vat','stock','minimum','maximum','threshold']))></label>
 @endforeach
 <label class="grid">Marka<select name="brand" required><option value="">Marka seçin</option>@foreach($brands as $brand)<option @selected(old('brand',$product?->brand)===$brand->name)>{{$brand->name}}</option>@endforeach</select></label>
-<label class="grid">Kategori<select name="category_id" required>@foreach($categories as $cat)<option value="{{$cat->id}}" @selected(old('category_id',$product?->category_id)==$cat->id)>{{$cat->name}}</option>@endforeach</select></label>
+<label class="grid">Kategori<select name="category_id" onchange="const t=this.form.elements.specs;if(!t.value)t.value=(this.selectedOptions[0].dataset.fields||'').split(/\r?\n/).filter(Boolean).map(k=>k+'=').join('\n')"  required>@foreach($categories as $cat)<option data-fields="{{$cat->fields}}" value="{{$cat->id}}" @selected(old('category_id',$product?->category_id)==$cat->id)>{{$cat->name}}</option>@endforeach</select></label>
 @foreach(['description'=>'Açıklama','specs'=>'Teknik bilgiler (her satırda Özellik=Değer)','warranty'=>'Garanti','service'=>'Servis'] as $key=>$title)
 <label class="grid">{{$title}}<textarea rows="5" name="{{$key}}" @required($key==='description')>{{old($key,$key==='specs'?$specs:$product?->$key)}}</textarea></label>
 @endforeach
-<label class="grid min-w-0">Kapak<input type="file" name="photo" @required(!$product)></label>
+<label class="grid">Aksesuar SKU’ları (virgülle)<input name="accessories" value="{{$accessoryCodes}}"></label><label class="grid min-w-0">Kapak<input type="file" name="photo" @required(!$product)></label>
 <label class="grid min-w-0">Galeriye ekle<input type="file" multiple name="gallery[]"></label>
 @if(auth()->user()->role==='Süper Yönetici')<label class="grid">Maliyet (₺)<input name="cost" value="{{$product?->cost!==null?$product->cost/100:''}}"></label>@endif
 <label class="grid min-w-0">Teknik katalog<input type="file" name="catalog_pdf" accept="application/pdf"></label>

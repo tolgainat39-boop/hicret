@@ -89,9 +89,10 @@ class Shop
         session(['recent' => array_slice(array_unique([$p->id, ...session('recent', [])]), 0, 6)]);
         $contact = DB::table('settings')->value('whatsapp');
 
+        $accessories = (clone $q)->whereIn('id', DB::table('accessories')->where('product_id', $p->id)->select('accessory_id'))->get();
         $reviews = DB::table('reviews')->join('users', 'users.id', '=', 'reviews.user_id')->where('product_id', $p->id)->where('state', 'Yayında')->select('reviews.*', 'users.name')->latest('reviews.id')->paginate(10);
 
-        return view('product', compact('reviews', 'p', 'specs', 'variants', 'photos', 'category', 'related', 'recent', 'contact'));
+        return view('product', compact('accessories', 'reviews', 'p', 'specs', 'variants', 'photos', 'category', 'related', 'recent', 'contact'));
     }
 
     public function add(Request $r)
@@ -438,7 +439,7 @@ class Shop
             return back()->withErrors(['cart' => 'E-postanızı kontrol edin ve sepetinizi boşaltın.']);
         }
         session()->forget(['review', 'checkout_id', 'offer', 'coupon', 'shipping']);
-        session(['draft' => $draft->id, 'cart' => json_decode($draft->items,true)]);
+        session(['draft' => $draft->id, 'cart' => json_decode($draft->items, true)]);
 
         return redirect('/sepet');
     }

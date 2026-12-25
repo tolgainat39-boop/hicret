@@ -1,9 +1,14 @@
 @extends('layout')
 @section('store','1')
 @section('title',request('brand')?:($categories->firstWhere('slug',request('category'))->name??'Katalog'))
+@php($scope=request('brand')?$brands->firstWhere('name',request('brand')):$categories->firstWhere('slug',request('category')))
+@section('meta')
+@if($scope?->description)<meta name="description" content="{{Str::limit($scope->description,155)}}">@endif
+@endsection
 @section('content')
 <div class="wrap py-6">
 <h2>{{request('brand')?:($categories->firstWhere('slug',request('category'))->name??'Tüm ürünler')}}</h2>
+@if($scope?->description)<p class="mb-4">{{$scope->description}}</p>@endif
 <div class="flex gap-3 flex-wrap">@foreach($categories->where('parent_id',$categories->firstWhere('slug',request('category'))->id??null) as $cat)<a class="p-4 bg-white font-bold border-l-4 border-orange-500 grow" href="/kategori/{{$cat->slug}}">{{$cat->name}} →</a>@endforeach</div>
 @if(!request()->is('/'))
 <details open class="my-6"><summary class="cursor-pointer font-bold">Filtreler · {{$products->total()}} ürün</summary>

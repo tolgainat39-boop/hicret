@@ -14,12 +14,12 @@
 ## Devam Ediyor
 1. Rol atama, izinler, TOTP ve parola yönetimi var. Güvenlik kurtarma ve kapsamlı rol denetimi sürüyor.
 2. Yönetilebilir bannerlar, bölüm sırası, logo alanları ve mobil menü var. Header, footer ve menülerin tam düzenlenmesi eksik.
-3–4. SKU, varyasyon grubu, stok, teknik filtre, canlı arama, karşılaştırma ve favoriler var. Marka ve kategori düzenleme, aksesuar eşleştirme, görsel optimizasyonu ve kategoriye özel alan şablonları eksik.
+3–4. SKU, varyasyon grubu, stok, teknik filtre, canlı arama, karşılaştırma ve favoriler var. Aksesuarlar ve kategoriye özel alan şablonları eklendi. Görsel optimizasyonu eksik.
 5. Ödeme, stok rezervasyonu, durum geçmişi, dekont ve manuel ödeme doğrulaması var. Yoğun eşzamanlı sipariş ve geciken ödeme senaryoları için genişletilmiş testler gerekli.
 6. Tek ürün teklifi, PDF, adresler, destek, fatura, iadeler ve ağırlık bazlı nakliye var. Çok kalemli teklifler ve ileri teslimat bölge kuralları eksik.
 7. Kupon kapsamı, ürün kampanyası, izinli iletişim ve hatırlatıcı mevcut. Kupon birleştirme, paket kampanyası, tüm e-posta şablonları ve gelişmiş segmentler eksik.
-8. Kurumsal sayfalar, ürün şeması, yönlendirmeler, sitemap, Merchant XML ve günlük oturum kaydı var. Blog kategorileri, gelişmiş SEO yönetimi ve analitik entegrasyonları eksik.
-9. Dosya içe ve dışa aktarımı, raporlar, sistem ve yedekleme paneli var. Grafikler, kapsamlı tarih filtreleri, toplu değişiklik sihirbazı ve panelden geri yükleme eksik.
+8. Kurumsal sayfalar, ürün şeması, yönlendirmeler, sitemap, Merchant XML ve günlük oturum kaydı var. Rehber konuları ve içerik SEO yönetimi eklendi. Harici analitik entegrasyonları eksik.
+9. Dosya içe ve dışa aktarımı, raporlar, sistem ve yedekleme paneli var. Tarih aralıklı grafikler eklendi. Toplu değişiklik sihirbazı ve panelden geri yükleme eksik.
 
 ## Bekliyor
 10. Plesk aboneliği, DNS, HTTPS, gerçek SMTP, ayrı Çınar sunucusu ve finans grubu bağlantısı. Firma tarafından doğrulanmış ürünler, hesaplar, iletişim bilgileri, satış ve hukuk metinleri gerekli. Canlı kabul öncesi güvenlik, performans, tarayıcı ve fonksiyon matrisinin bütünü doğrulanmalı.

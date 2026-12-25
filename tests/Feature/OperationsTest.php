@@ -97,4 +97,14 @@ class OperationsTest extends TestCase
         $coupon->customer_email = 'other@example.org';
         $this->assertNull(Coupon::discount($coupon, $items, 0));
     }
+
+    public function test_guide_visibility_and_seo()
+    {
+        $this->post('/panel/isletme/pages', ['title' => 'Kapasite seçimi', 'topic' => 'Teknik', 'body' => 'Deneme içeriği', 'show_menu' => 1, 'published' => 1, 'noindex' => 1])->assertSessionDoesntHaveErrors();
+        $page = DB::table('pages')->where('topic', 'Teknik')->first();
+        $this->get('/rehber?konu=Teknik')->assertOk()->assertSee('Kapasite seçimi');
+        $this->get('/bilgi/'.$page->slug)->assertOk()->assertSee('noindex,follow');
+        $this->assertStringNotContainsString('/bilgi/'.$page->slug, $this->get('/sitemap.xml')->streamedContent());
+        $this->get('/')->assertOk()->assertSee('Kapasite seçimi');
+    }
 }

@@ -30,29 +30,60 @@ class Inventory
             $q->whereColumn('stock', '<=', 'threshold');
         }
 
-        return view('inventory', compact('product', 'specs') + ['products' => $q->latest('id')->paginate(25)->withQueryString(), 'categories' => DB::table('categories')->orderBy('name')->get(), 'brands' => DB::table('brands')->orderBy('name')->get(), 'moves' => DB::table('stock_movements')->when($id, fn ($q) => $q->where('product_id', $id))->latest('id')->limit(30)->get()]);
+        return view('inventory', compact('product', 'specs') + ['accessoryCodes' => $id ? DB::table('products')->whereIn('id', DB::table('accessories')->where('product_id', $id)->select('accessory_id'))->pluck('sku')->implode(', ') : '', 'products' => $q->latest('id')->paginate(25)->withQueryString(), 'categories' => DB::table('categories')->orderBy('name')->get(), 'brands' => DB::table('brands')->orderBy('name')->get(), 'moves' => DB::table('stock_movements')->when($id, fn ($q) => $q->where('product_id', $id))->latest('id')->limit(30)->get()]);
     }
 
     public function taxonomy(Request $r, string $type)
     {
         $this->authorize($r);
         abort_unless(in_array($type, ['brands', 'categories']), 404);
-        $data = $r->validate(['name' => 'required|string|max:120|unique:'.$type, 'description' => 'nullable|string|max:5000']);
+        $r->validate(['id' => 'nullable|integer|min:1']);
+        $id = $r->integer('id');
+        $data = $r->validate(['name' => ['required', 'string', 'max:120', Rule::unique($type)->ignore($id)], 'description' => 'nullable|string|max:5000', 'image' => 'nullable|image|mimes:jpg,png,webp|max:4096']);
+        unset($data['image']);
+        if ($type === 'categories' && $r->has('navigation')) {
+            $data += $r->validate(['fields' => 'nullable|string|max:1500', 'position' => 'required|integer|min:0|max:999']);
+            $data['show_menu'] = $r->boolean('show_menu');
+            $data['show_home'] = $r->boolean('show_home');
+        }
         if ($type === 'categories') {
             $data += $r->validate(['parent_id' => 'nullable|integer|exists:categories,id']);
         }
-        $r->validate(['image' => 'nullable|image|mimes:jpg,png,webp|max:4096']);
-        if ($r->hasFile('image')) {
-            $path = $r->file('image')->store($type, 'public');
-            abort_unless($path, 500);
-            $data[$type === 'brands' ? 'logo' : 'photo'] = $path;
-        }
-        $slug = Str::slug($data['name']);
-        if (! $slug || DB::table($type)->where('slug', $slug)->exists()) {
-            $slug .= '-'.bin2hex(random_bytes(4));
-        }
-        $id = DB::table($type)->insertGetId($data + compact('slug'));
-        Finance::audit($r->user()->id, "Eklendi $type #$id");
+        DB::transaction(function () use ($r, $type, $id, $data) {
+            DB::table('settings')->lockForUpdate()->find(1);
+            $node = $id ? DB::table($type)->where('id', $id)->lockForUpdate()->firstOrFail() : null;
+            if ($type === 'categories' && $id) {
+                $parents = DB::table('categories')->pluck('parent_id', 'id');
+                $cursor = $data['parent_id'] ?? null;
+                $visited = [$id => true];
+                while ($cursor) {
+                    if (isset($visited[$cursor])) {
+                        throw ValidationException::withMessages(['parent_id' => 'Alt kategori kendi üst kategorisi olamaz.']);
+                    }
+                    $visited[$cursor] = true;
+                    $cursor = $parents[$cursor] ?? null;
+                }
+            }
+            if ($r->hasFile('image')) {
+                $path = $r->file('image')->store($type, 'public');
+                abort_unless($path, 500);
+                $data[$type === 'brands' ? 'logo' : 'photo'] = $path;
+            }
+            if ($node) {
+                DB::table($type)->where('id', $id)->update($data);
+                if ($type === 'brands' && $node->name !== $data['name']) {
+                    DB::table('products')->where('brand', $node->name)->update(['brand' => $data['name']]);
+                    DB::table('coupons')->where('brand', $node->name)->update(['brand' => $data['name']]);
+                }
+            } else {
+                $slug = Str::slug($data['name']);
+                if (! $slug || DB::table($type)->where('slug', $slug)->exists()) {
+                    $slug .= '-'.bin2hex(random_bytes(4));
+                }
+                $id = DB::table($type)->insertGetId($data + compact('slug'));
+            }
+            Finance::audit($r->user()->id, "Katalog tanımı $type #$id");
+        });
 
         return back()->with('ok', 'Kaydedildi.');
     }
@@ -78,6 +109,7 @@ class Inventory
             }
         }
         $r->validate(['catalog_pdf' => 'nullable|file|mimes:pdf|max:10240']);
+        $r->validate(['accessories' => 'nullable|string|max:1200']);
         $specs = [];
         foreach (preg_split('/\R/', $r->input('specs') ?? '') as $line) {
             if (! trim($line)) {
@@ -126,6 +158,17 @@ class Inventory
                     DB::table('specs')->where('product_id', $id)->delete();
                 } else {
                     $id = DB::table('products')->insertGetId($data + ['slug' => Str::slug($data['name']).'-'.bin2hex(random_bytes(3))]);
+                }
+                if ($r->has('accessories')) {
+                    $codes = array_unique(preg_split('/[\s,]+/', trim($r->input('accessories') ?? ''), -1, PREG_SPLIT_NO_EMPTY));
+                    $accessories = DB::table('products')->whereIn('sku', $codes)->where('id', '!=', $id)->pluck('id');
+                    if ($accessories->count() !== count($codes)) {
+                        throw ValidationException::withMessages(['accessories' => 'Aksesuar SKU listesi geçersiz.']);
+                    }
+                    DB::table('accessories')->where('product_id', $id)->delete();
+                    foreach ($accessories as $other) {
+                        DB::table('accessories')->insert(['product_id' => $id, 'accessory_id' => $other]);
+                    }
                 }
                 foreach ($gallery as $path) {
                     DB::table('photos')->insert(['product_id' => $id, 'path' => $path]);

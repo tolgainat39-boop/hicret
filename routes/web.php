@@ -164,6 +164,14 @@ Route::post('/stok/{id}', function (Request $r, int $id) {
     return back()->with('ok', $r->boolean('cancel') ? 'Bildirim kaldırıldı.' : 'Ürün stokta olduğunda size e-posta göndereceğiz.');
 })->middleware(['auth', 'throttle:10,1,stock']);
 
+Route::get('/rehber', function (Request $r) {
+    $r->validate(['konu' => 'nullable|string|max:100']);
+    $q = DB::table('pages')->where('published', true)->whereNotNull('topic');
+    $topics = (clone $q)->distinct()->orderBy('topic')->pluck('topic');
+    $posts = $q->when($r->filled('konu'), fn ($q) => $q->where('topic', $r->konu))->latest('updated_at')->paginate(12)->withQueryString();
+
+    return view('guides', compact('posts', 'topics'));
+});
 Route::fallback(function (Request $r) {
     $target = DB::table('redirects')->where('source', $r->path())->value('destination');
     abort_unless($target, 404);

@@ -14,7 +14,7 @@ class Showcase
         $today = today()->toDateString();
         $sections = DB::table('sections')->where('active', true)->orderBy('position')->orderBy('id')->get();
         $banners = DB::table('banners')->where('active', true)->where(fn ($q) => $q->whereNull('starts')->orWhere('starts', '<=', $today))->where(fn ($q) => $q->whereNull('ends')->orWhere('ends', '>=', $today))->orderBy('position')->orderBy('id')->get();
-        $cats = DB::table('categories')->get();
+        $cats = DB::table('categories')->orderBy('position')->orderBy('id')->get();
         $brands = DB::table('brands')->orderBy('name')->get();
         $pages = DB::table('pages')->where('published', true)->get()->keyBy('slug');
         $blocks = [];
@@ -59,6 +59,9 @@ class Showcase
         switch ($type) {
             case 'settings':
                 $data = $r->validate(['slogan' => 'nullable|string|max:140', 'hours' => 'nullable|string|max:140']);
+                $data += $r->validate(['footer_text' => 'nullable|string|max:240', 'support_message' => 'nullable|string|max:240', 'maps' => 'nullable|url:https|max:250', 'instagram' => 'nullable|url:https|max:250', 'linkedin' => 'nullable|url:https|max:250']);
+                $data['support_mobile'] = $r->boolean('support_mobile');
+                $data['support_desktop'] = $r->boolean('support_desktop');
                 $data['mobile_nav'] = $r->boolean('mobile_nav');
                 $files = ['logo', 'mobile_logo', 'white_logo', 'favicon'];
                 $id = 1;

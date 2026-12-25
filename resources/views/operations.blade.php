@@ -31,7 +31,12 @@
 <form class="mt-4" action="/panel/isletme/pages" method="post">@csrf
 @if($p)<input type="hidden" name="id" value="{{$p->id}}">@endif
 <input name="title" required placeholder="Başlık" value="{{$p?->title}}">
-<textarea name="body" class="w-full" rows="12" required>{{$p?->body}}</textarea>
+<input name="topic" value="{{$p?->topic}}" placeholder="Rehber konusu (isteğe bağlı)">
+<input name="seo_title" value="{{$p?->seo_title}}" placeholder="SEO başlığı">
+<input name="meta" value="{{$p?->meta}}" placeholder="Meta açıklaması">
+<label>Sıra <input type="number" name="position" min="0" value="{{$p?->position??0}}"></label>
+@foreach(['show_footer'=>'Alt menü','show_menu'=>'Kategori menüsü','noindex'=>'Arama dizininden gizle'] as $k=>$label)<label><input type="checkbox" value="1" name="{{$k}}" @checked($p?->$k)> {{$label}}</label>@endforeach
+<textarea name="body"  class="w-full" rows="12" required>{{$p?->body}}</textarea>
 <label><input type="checkbox" name="published" value="1" @checked($p?->published)> İnceledim, yayımla</label><button>Kaydet</button>
 @if($p?->published)<a href="/bilgi/{{$p->slug}}">Görüntüle</a>@endif</form></details></article>
 @endforeach

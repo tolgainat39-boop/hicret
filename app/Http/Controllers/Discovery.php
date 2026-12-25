@@ -52,7 +52,7 @@ class Discovery
                 $link('/');
                 $link('/katalog');
                 $link('/iletisim');
-                foreach (DB::table('pages')->where('published', true)->lazyById() as $p) {
+                foreach (DB::table('pages')->where('published', true)->where('noindex', false)->lazyById() as $p) {
                     $link('/bilgi/'.$p->slug);
                 }
                 foreach (DB::table('categories')->lazyById() as $c) {

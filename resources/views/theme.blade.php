@@ -3,6 +3,8 @@
 <div class="wrap py-8"><a href="/panel">← Yönetim</a><h1>Vitrin ayarları</h1>
 <article><form method="post" action="/panel/vitrin/settings" enctype="multipart/form-data">@csrf
 @foreach(['logo'=>'Ana logo','white_logo'=>'Beyaz logo','mobile_logo'=>'Mobil logo','favicon'=>'Favicon'] as $k=>$label)<label class="grid min-w-0">{{$label}}<input name="{{$k}}" type="file"></label>@endforeach
+@foreach(['footer_text'=>'Alt bilgi','support_message'=>'WhatsApp mesajı','instagram'=>'Instagram URL','linkedin'=>'LinkedIn URL','maps'=>'Harita URL'] as $k=>$label)<label class="grid">{{$label}}<input name="{{$k}}" value="{{$settings->$k}}"></label>@endforeach
+@foreach(['support_mobile'=>'Mobil WhatsApp','support_desktop'=>'Masaüstü WhatsApp'] as $k=>$label)<label><input type="checkbox" value="1" name="{{$k}}" @checked($settings->$k)> {{$label}}</label>@endforeach
 <label>Slogan <input name="slogan" value="{{$settings->slogan}}"></label><label>Çalışma saatleri <input name="hours" value="{{$settings->hours}}"></label>
 <label><input name="mobile_nav" type="checkbox" value="1" @checked($settings->mobile_nav)> Mobil alt menü</label><button>Kaydet</button></form></article>
 <h2>Bannerlar</h2>

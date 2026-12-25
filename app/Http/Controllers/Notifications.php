@@ -81,11 +81,32 @@ class Notifications
             $q = DB::table('orders')->where('created_at', '>=', $since);
             $summary[$title] = ['orders' => $q->count(), 'sales' => $q->where('status', 'Ödeme Onaylandı')->where('delivery', '!=', 'İade Edildi')->sum('total')];
         }
+        $r->validate(['start' => 'nullable|date_format:Y-m-d', 'end' => 'nullable|date_format:Y-m-d']);
+        $start = $r->filled('start') ? $r->date('start')->startOfDay() : today()->subDays(29);
+        $end = $r->filled('end') ? $r->date('end')->endOfDay() : now()->endOfDay();
+        if ($end < $start || $start->diffInDays($end) > 366) {
+            return redirect('/panel/rapor')->withErrors(['range' => 'En fazla 366 günlük geçerli aralık seçin.']);
+        }
+        $range = [$start, $end];
+        $orders = DB::table('orders')->whereBetween('created_at', $range);
+        $paid = (clone $orders)->where('status', 'Ödeme Onaylandı')->where('delivery', '!=', 'İade Edildi');
+        $visitors = DB::table('visits')->whereBetween('day', [$start->toDateString(), $end->toDateString()]);
+        $graphs = [
+            'Günlük satış (₺)' => (clone $paid)->selectRaw('DATE(created_at) as day, SUM(total)/100.0 as amount')->groupByRaw('DATE(created_at)')->orderBy('day')->pluck('amount', 'day'),
+            'Günlük oturum' => (clone $visitors)->selectRaw('day, COUNT(*) as amount')->groupBy('day')->orderBy('day')->pluck('amount', 'day'),
+            'Trafik kaynağı' => (clone $visitors)->selectRaw('source, COUNT(*) as amount')->groupBy('source')->orderByDesc('amount')->limit(10)->pluck('amount', 'source'),
+            'Ödeme durumu' => (clone $orders)->selectRaw('status, COUNT(*) as amount')->groupBy('status')->pluck('amount', 'status'),
+            'Teslimat durumu' => (clone $orders)->selectRaw('delivery, COUNT(*) as amount')->groupBy('delivery')->pluck('amount', 'delivery'),
+        ];
+        $lines = DB::table('stock_movements as m')->join('orders as o', 'o.id', '=', 'm.order_id')->join('products as p', 'p.id', '=', 'm.product_id')->join('categories as c', 'c.id', '=', 'p.category_id')->where('o.status', 'Ödeme Onaylandı')->where('o.delivery', '!=', 'İade Edildi')->where('m.quantity', '<', 0)->whereBetween('o.created_at', $range);
+        foreach (['Marka satış adedi' => 'p.brand', 'Kategori satış adedi' => 'c.name', 'Ürün satış adedi' => 'p.sku'] as $label => $field) {
+            $graphs[$label] = (clone $lines)->selectRaw("$field as label,SUM(-m.quantity) as amount")->groupBy($field)->orderByDesc('amount')->limit(10)->pluck('amount', 'label');
+        }
         $daily = DB::table('visits')->where('day', today()->toDateString())->count();
         $baskets = DB::table('baskets')->leftJoin('users', 'users.id', '=', 'baskets.user_id')->select('baskets.*', 'users.name', 'users.email', 'users.marketing_consent', 'users.email_verified_at')->where('baskets.updated_at', '<', now()->subHour())->latest('baskets.updated_at')->paginate(30);
         $waiting = DB::table('orders')->where('status', 'Ödeme Bekleniyor')->where('delivery', 'Beklemede')->latest('id')->paginate(30, ['id', 'email', 'customer', 'total', 'created_at'], 'orders');
 
-        return view('stats', compact('summary', 'daily', 'visits', 'baskets', 'waiting'));
+        return view('stats', compact('graphs', 'start', 'end', 'summary', 'daily', 'visits', 'baskets', 'waiting'));
     }
 
     public function remind(Request $r, string $reference)

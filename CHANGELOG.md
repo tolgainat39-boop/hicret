@@ -15,3 +15,6 @@ Ayrı Çınar sunucusu için bağlantı testi, HTTPS entegrasyon testi, işlem b
 
 ## Lojistik ve satış
 Kg ve bölge bazlı kargo, zorunlu nakliye teklifi, manuel sipariş taslağı, teknik özellik karşılaştırması, stok bildirimi, dosya önizlemesi ve yükleme ilerlemesi eklendi.
+
+## İçerik ve raporlar
+Kategori ve marka düzenleme, kategori döngüsü kontrolü, aksesuar bağlantıları, teknik alan şablonları, rehber konuları, içerik görünürlüğü ve tarih aralıklı grafikler eklendi.

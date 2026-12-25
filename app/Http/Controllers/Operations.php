@@ -59,6 +59,15 @@ class Operations
         }
         DB::transaction(function () use ($r, $data, $type) {
             if ($type === 'pages') {
+                $data += $r->validate(['topic' => 'nullable|string|max:100', 'seo_title' => 'nullable|string|max:150', 'meta' => 'nullable|string|max:250']);
+                $r->validate(['position' => 'nullable|integer|min:0|max:999']);
+                $data['position'] = $r->integer('position');
+                foreach (['show_menu', 'show_footer', 'noindex'] as $flag) {
+                    $data[$flag] = $r->boolean($flag);
+                }
+                if (! empty($data['id']) && DB::table('pages')->where('id', $data['id'])->whereIn('slug', ['mesafeli-satis', 'on-bilgilendirme'])->exists()) {
+                    $data['topic'] = null;
+                }
                 $data['published'] = $r->boolean('published');
                 $data['updated_at'] = now();
                 if (! empty($data['id'])) {

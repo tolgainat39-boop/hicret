@@ -35,4 +35,15 @@ class CatalogTest extends TestCase
         $this->travel(2)->days();
         $this->get('/katalog')->assertSee('500,00')->assertDontSee('450,00');
     }
+
+    public function test_taxonomy_cycle_and_report_range()
+    {
+        $this->withoutVite();
+        $this->actingAs(User::factory()->create(['role' => 'Süper Yönetici']));
+        $this->post('/panel/tanim/categories', ['id' => 1, 'parent_id' => 2, 'name' => 'Ana grup'])->assertSessionHasErrors('parent_id');
+        $this->post('/panel/tanim/categories', ['id' => 2, 'parent_id' => 1, 'name' => 'Yeni başlık', 'description' => 'Yeni açıklama'])->assertSessionDoesntHaveErrors();
+        $this->get('/kategori/benzinli-jeneratorler')->assertOk()->assertSee('Yeni açıklama');
+        $this->get('/panel/rapor?start=2026-01-01&end=2026-01-15')->assertOk()->assertSee('Günlük satış');
+        $this->get('/panel/rapor?start=2026-01-15&end=2026-01-01')->assertSessionHasErrors('range');
+    }
 }
