@@ -40,3 +40,6 @@ Yerel SMTP için 587 STARTTLS, sertifika adı seçenekleri ve ayrıntılı bağl
 
 ## Ürün girişi, üyelik ve arama
 Ürün formuna hızlı marka kaydı, e-postaya tek kullanımlık doğrulama kodu, parola değişikliği bildirimi ve yönetilebilir ana sayfa SEO alanları eklendi. Kategori metinleri, satın alma rehberleri, sayfalama bağlantıları ve yapılandırılmış veriler güncellendi.
+
+## Kurumsal içerikler
+Firma ve güvenli ödeme sayfaları, üç rehber, dokuz hukuki ve ticari taslak, yayın komutu ve siparişe özel belge kopyaları eklendi.

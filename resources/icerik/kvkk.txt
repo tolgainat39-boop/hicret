@@ -1,0 +1,25 @@
+6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 10. maddesi kapsamında, aşağıda unvanı ve iletişim bilgileri belirtilen şirket veri sorumlusudur. Bu metin bilgilendirme amaçlıdır. Aydınlatma metnini okumanız pazarlama izni verdiğiniz anlamına gelmez.
+
+## Verileri nasıl topluyoruz?
+
+Üyelik, sepet, sipariş, teklif, yorum, destek ve iade formları, yüklediğiniz belgeler, e-posta ve telefon görüşmeleri ile site kullanımı sırasında oluşan teknik kayıtlar üzerinden veri topluyoruz. İşlemler elektronik ortamda otomatik veya kısmen otomatik yollarla, ayrıca bir veri kayıt sisteminin parçası olan belge ve yazışmalarla yürütülebilir.
+
+## Amaçlar ve hukuki sebepler
+
+Ad, soyad, iletişim ve adres bilgileri, müşteri hesabı, ürün seçimleri, sipariş, teklif ve teslimat bilgileri sözleşmenin kurulması veya ifası için gerekli olduğu ölçüde Kanun’un 5/2-c maddesi uyarınca işlenir. Ödeme tutarı, banka işlem bilgisi ve dekont ödeme kontrolünde kullanılır.
+
+Fatura, vergi kimliği, işlem ve muhasebe kayıtları mevzuatta öngörülmesi ve hukuki yükümlülüklerin yerine getirilmesi için 5/2-a ve 5/2-ç kapsamında işlenir. İade, servis, şikâyet ve yazışma kayıtları bir hakkın tesisi, kullanılması veya korunması için 5/2-e kapsamında da saklanabilir.
+
+Oturum ve güvenlik kayıtları, IP bilgisi, cihaz ve ziyaret bilgileri hizmet güvenliği, kötüye kullanımın önlenmesi ve gerekli işletim kontrolleri için temel haklarınıza zarar vermemek kaydıyla 5/2-f kapsamında işlenebilir. İsteğe bağlı ölçüm ve açık rıza gerektiren pazarlama işlemleri için 5/1 kapsamında ayrıca rızanız alınır. Rızanızı ileriye yönelik olarak geri çekebilirsiniz.
+
+## Aktarım ve saklama
+
+İşlemin gerektirdiği ölçüde banka ve ödeme kuruluşları, kargo ve nakliye firmaları, teknik servisler, barındırma ve e-posta sağlayıcıları, muhasebe ve hukuk hizmeti sunanlar ile yetkili kamu kurumlarına Kanun’un 8. maddesindeki şartlarla bilgi aktarılabilir. Yurt dışındaki altyapı veya analiz sağlayıcılarına aktarım söz konusu olduğunda Kanun’un 9. maddesinde düzenlenen uygun aktarım şartlarının sağlanması gerekir.
+
+Veriler, işleme amacı için gerekli süreler ile ilgili yasal saklama ve zamanaşımı süreleri dikkate alınarak saklanır. İşleme sebepleri ortadan kalktığında yasal yükümlülükler doğrultusunda silinir, yok edilir veya anonim hâle getirilir.
+
+## Haklar ve başvuru
+
+Kanun’un 11. maddesi uyarınca verilerinizin işlenip işlenmediğini öğrenebilir, bilgi isteyebilir, işleme amacını ve amaca uygun kullanılıp kullanılmadığını, yurt içi ve yurt dışındaki alıcıları öğrenebilirsiniz. Yanlış veya eksik bilgilerin düzeltilmesini, şartları varsa silinmesini veya yok edilmesini ve bu işlemlerin verilerin aktarıldığı kişilere bildirilmesini isteyebilirsiniz. Yalnızca otomatik analiz sonucu aleyhinize bir sonucun ortaya çıkmasına itiraz edebilir ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep edebilirsiniz.
+
+Başvurunuzu aşağıdaki adrese imzalı olarak veya daha önce bildirip sistemimize kaydettirdiğiniz e-posta adresinden aşağıdaki e-posta adresine iletebilirsiniz. Başvuruda adınız, soyadınız, mevzuatta öngörülen kimlik bilgileriniz, tebligat adresiniz, varsa iletişim bilgileriniz ve talebiniz yer almalıdır. Gereksiz kimlik belgesi veya parola göndermeyin. Başvurular en kısa sürede ve en geç 30 gün içinde sonuçlandırılır. İşlem ayrıca maliyet gerektirirse Kurulun tarifesindeki ücret alınabilir.

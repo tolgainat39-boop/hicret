@@ -29,12 +29,16 @@
 @endforeach
 @if($o->discount)<div class="line item">İndirim <b>−{{number_format($o->discount/100,2,',','.')}} ₺</b></div>@endif
 <div class="line item">Teslimat ücreti <b>{{number_format($o->fee/100,2,',','.')}} ₺</b></div>
+@foreach(json_decode($o->details??'{}')->terms??[] as $term)
+<details class="my-4"><summary class="cursor-pointer font-bold">{{$term->title}} · Sipariş tarihindeki metin</summary>
+<p class="whitespace-pre-line leading-7">{{$term->body}}</p></details>
+@endforeach
 <h3>Teslimat bilgileri</h3>
 @include('shipment',['root'=>false])
 <div class="flex gap-4 mt-4 flex-wrap">
 @if($o->invoice_file)<a href="?invoice=1" class="btn">Fatura indir</a>@endif
 @if($o->receipt)<a class="underline" href="?download=1">Dekontumu indir</a>@endif
-@if($o->delivery==='Teslim Edildi')<form method="post" action="{{url()->current()}}/iade">@csrf<input required name="note" placeholder="İade nedeni"><button>İade talebi oluştur</button></form>@endif
+@if($o->delivery==='Teslim Edildi')<form method="post" action="{{url()->current()}}/iade">@csrf<input required name="note" placeholder="İade veya cayma beyanınız"><button>İade talebi oluştur</button></form>@endif
 </div></article></section>
 <aside><article><h2>Sipariş geçmişi</h2>
 <ol class="history">@foreach($events->reverse() as $event)<li><b>{{$event->state}}</b><small>{{date('d.m.Y · H:i',strtotime($event->created_at))}}</small></li>@endforeach</ol>

@@ -30,7 +30,7 @@
 @elseif($kind==='guide'&&$pages->whereNotNull('topic')->count())
 <section class="wrap section"><h2><a href="/rehber">{{$section->title}}</a></h2><div class="grid md:grid-cols-3 gap-4">@foreach($pages->whereNotNull('topic')->sortByDesc('updated_at')->take(3) as $post)<article><small>{{$post->topic}}</small><h3 class="mt-3"><a href="/bilgi/{{$post->slug}}">{{$post->title}}</a></h3></article>@endforeach</div></section>
 @elseif(isset($pages[$kind])||$section->content)
-<section class="wrap section"><h2>{{$section->title}}</h2><p class="whitespace-pre-line">{{$section->content?:Str::limit($pages[$kind]->body,350)}}</p>@if(isset($pages[$kind]))<a href="/bilgi/{{$kind}}" class="underline">Devamını oku</a>@endif</section>
+<section class="wrap section"><h2>{{$section->title}}</h2><p class="whitespace-pre-line">{{$section->content?:Str::limit(str_replace('## ', '',$pages[$kind]->body),350)}}</p>@if(isset($pages[$kind]))<a href="/bilgi/{{$kind}}" class="underline">Devamını oku</a>@endif</section>
 @endif
 @endforeach
 @endsection

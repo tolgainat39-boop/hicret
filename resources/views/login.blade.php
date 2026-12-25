@@ -18,6 +18,7 @@
 @else
 <details @if($errors->any()) open @endif><summary>İki aşamalı doğrulama kodu</summary><label>Doğrulama veya kurtarma kodu<input name="otp" autocomplete="one-time-code" maxlength="24"></label></details>
 @endif
+@if($signup) @include('privacy-links') @endif
 <button>{{$signup?'Hesap oluştur':'Giriş yap'}} @include('symbol',['icon'=>'arrow'])</button>
 </form>
 <a class="cross-link" href="/takip">@include('symbol',['icon'=>'box']) Üye olmadan sipariş takibi</a>

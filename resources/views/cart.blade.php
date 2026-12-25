@@ -37,6 +37,7 @@
 @endforeach
 <label class="grid">Fatura adresi (farklıysa veya kurumsal)<textarea name="billing" :required="invoice==='Kurumsal'">{{old('billing')}}</textarea></label>
 <label class="grid">Sipariş notu<textarea name="note">{{old('note')}}</textarea></label>
+@include('privacy-links')
 @foreach($terms as $term)<details class="md:col-span-2"><summary class="cursor-pointer underline">{{$term->title}}</summary><p class="whitespace-pre-line">{{$term->body}}</p></details>@endforeach
 <label><input type="checkbox" name="accepted" required> Ön bilgilendirmeyi okudum, mesafeli satış sözleşmesini ve sipariş özetini kabul ediyorum.</label>
 <button>Ödeme yükümlülüğüyle sipariş ver</button></form></article>

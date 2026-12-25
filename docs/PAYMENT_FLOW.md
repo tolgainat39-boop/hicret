@@ -7,3 +7,5 @@ Mevcut siparişin hesap kimliği değişmez. İzni kaldırılan hesap gizlenir. 
 İki yasal metin de firma tarafından hazırlanıp yayımlandığında sepet siparişe açılır. Fiyatlar, kupon, kargo ve metinler transaction içinde tekrar doğrulanır. Ödeme onayından sonra hazırlık ve teslimat ilerletilir. Bekleyen siparişin iptali veya iade tamamlanması stoğu geri verir. Bildirim için SMTP ve queue worker kurun. Log sürücüsünde sipariş e-postası gönderilmez.
 
 Reddedilen dekont değiştirildiğinde önceki dosya siparişe bağlı rejected_receipts kaydında kalır. Yalnız ödeme yetkisiyle erişilebilir. Önceki dosyanın onay sürümü yeni dosya için kullanılamaz.
+
+Sipariş sırasında satış metinlerinin firma bilgileri dahil kopyası orders.details içinde tutulur. Bu kopyalar ilk ödeme bekleniyor bildiriminde ve özel takip sayfasında gösterilir.

@@ -91,6 +91,9 @@ class Operations
                     $data['topic'] = null;
                 }
                 $data['published'] = $r->boolean('published');
+                if ($data['published'] && str_contains($data['body'], '{tasiyici}')) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['body'=>'Yayımlamadan önce {tasiyici} alanını anlaşmalı iade taşıyıcısının adıyla değiştirin.']);
+                }
                 $data['updated_at'] = now();
                 if (! empty($data['id'])) {
                     $id = $data['id'];

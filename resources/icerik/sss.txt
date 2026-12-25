@@ -1,0 +1,27 @@
+## Üye olmadan sipariş verebilir miyim?
+
+Misafir alışverişi açıkken teslimat ve fatura bilgilerinizi girerek sipariş oluşturabilirsiniz. Sipariş bağlantısına erişmek için kullandığınız e-posta adresini saklayın.
+
+## Hangi jeneratörü seçmeliyim?
+
+Aynı anda çalışan cihazların giriş güçlerini, faz sayılarını ve motorların kalkış akımlarını kontrol edin. Karşılaştırırken sürekli güç ile acil durum gücünü ayırın. Satın alma rehberlerinde örnek bir kVA hesabı bulabilirsiniz.
+
+## Kompresörde tank hacmi yeterli bir ölçüt mü?
+
+Tank, kısa süreli hava ihtiyacını karşılamaya yardımcı olur. Sürekli kullanım için istenen çalışma basıncındaki serbest hava debisini ve cihazın çalışma çevrimini inceleyin.
+
+## Ödemeyi nasıl yaparım?
+
+Siparişinizin ödeme ekranındaki hesap sahibini, IBAN’ı, açıklamayı ve toplamı kontrol edin. Havale veya EFT sonrasında dekontu aynı sayfaya yükleyin. Ödeme banka hareketleriyle karşılaştırıldıktan sonra sipariş durumu güncellenir.
+
+## Sipariş bağlantımı kaybettim. Ne yapabilirim?
+
+Sipariş takibi sayfasına sipariş numaranızı ve alışveriş sırasında kullandığınız e-postayı girin. Gelen kutusunu ve spam klasörünü kontrol edin. Size özel takip bağlantısını başkalarıyla paylaşmayın.
+
+## Kurumsal fatura ve özel nakliye nasıl seçilir?
+
+Sepette kurumsal faturayı seçip unvan, vergi bilgileri ve fatura adresini girin. Özel taşıma gereken ürünler için siparişten önce teslimat ilini ve indirme koşullarını belirterek teklif isteyin.
+
+## Doğrulama kodum gelmedi. Ne yapmalıyım?
+
+Hesabım sayfasında e-posta adresini kontrol edin. Spam klasöründe de ileti yoksa yeni kod isteyin. Son gönderilen altı haneli kodu 10 dakika içinde girin.

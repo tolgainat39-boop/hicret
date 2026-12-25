@@ -5,6 +5,8 @@ use App\Jobs\Outreach;
 use App\Jobs\StockNotice;
 use App\Models\User;
 use App\Services\Communications;
+use App\Services\Finance;
+use App\Services\SiteContent;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
@@ -121,4 +123,54 @@ Artisan::command('hicret:posta', function () {
     $this->error('Ayarlar değiştirilmedi.');
 
     return 1;
+});
+
+Artisan::command('hicret:icerik', function () {
+    $s = DB::table('settings')->find(1);
+    $drafts = DB::table('pages')->whereIn('slug', SiteContent::LEGAL)->where('published', false)->get();
+    $pending = $drafts->filter(fn ($page) => $page->body === SiteContent::text($page->slug));
+    foreach ($drafts->except($pending->keys()->all()) as $page) {
+        $this->warn("Özel taslak korundu. Panelden inceleyin · $page->title");
+    }
+    if ($pending->isEmpty()) {
+        $this->info('Yayımlanacak standart taslak yok.');
+
+        return 0;
+    }
+    $this->line(SiteContent::seller($s));
+    if (! filter_var($s->email, FILTER_VALIDATE_EMAIL)) {
+        $this->error('Panelden firma e-posta adresini tamamlayın.');
+
+        return 1;
+    }
+    $phone = $s->phone ?: $this->ask('Firmanın müşteriler için telefon numarası');
+    $carrier = $pending->contains(fn ($p) => str_contains($p->body, '{tasiyici}')) ? $this->ask('Tüketici iadelerinde ücretsiz gönderim için anlaşmalı taşıyıcı adı') : null;
+    if (! preg_match('/^\+?[0-9 ()-]{10,24}$/D', (string) $phone) || strlen(preg_replace('/\D/', '', $phone)) < 10 || ($pending->contains(fn ($p) => str_contains($p->body, '{tasiyici}')) && ! preg_match('/^[\pL\d][\pL\d .&()\x27-]{1,119}$/uD', (string) $carrier))) {
+        $this->error('Telefon veya taşıyıcı eksik ya da geçersiz. Taslaklar korunuyor.');
+
+        return 1;
+    }
+    $this->line($pending->pluck('title')->implode(' · '));
+    $this->line("Telefon · $phone   İade taşıyıcısı · $carrier");
+    if (! $this->confirm('Metinleri firma adına inceleyip onayladınız mı? Yayına alınsın mı?')) {
+        $this->info('Taslaklar korunuyor. /panel/isletme?bolum=sayfa üzerinden düzenleyebilirsiniz.');
+
+        return 0;
+    }
+    DB::transaction(function () use ($s, $phone, $carrier, $pending) {
+        $current = DB::table('settings')->lockForUpdate()->find(1);
+        if (SiteContent::seller($s) !== SiteContent::seller($current)) {
+            throw new RuntimeException('Firma bilgileri değişti. Yeniden kontrol edin.');
+        }
+        DB::table('settings')->where('id', 1)->update(['phone' => $phone]);
+        foreach ($pending as $p) {
+            $row = DB::table('pages')->where('id', $p->id)->lockForUpdate()->first();
+            if ($row != $p) {
+                throw new RuntimeException('Taslak değişti. Yeniden kontrol edin.');
+            }
+            DB::table('pages')->where('id', $p->id)->update(['published' => true, 'body' => str_replace('{tasiyici}', (string) $carrier, $p->body), 'updated_at' => now()]);
+            Finance::audit(0, 'SSH firma onayı · '.$p->slug);
+        }
+    });
+    $this->info($pending->count().' sayfa yayımlandı.');
 });

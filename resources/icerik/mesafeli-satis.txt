@@ -1,0 +1,21 @@
+## Taraflar ve kapsam
+
+Satıcı aşağıda kimliği ve adresi belirtilen şirkettir. Alıcı, sipariş formunda adı veya ticaret unvanı yer alan kişidir. Bu sözleşme elektronik ortamda verilen siparişteki malların satışı, ödemesi ve teslimini düzenler. Ticari veya mesleki olmayan amaçlarla hareket eden alıcılar için 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği uygulanır.
+
+## Siparişin kurulması
+
+Alıcı, ürünün temel niteliklerini, seçilen modeli, varsa varyasyonu, miktarı, vergiler dahil fiyatı, indirimi, teslimat yöntemini, taşıma ücretini ve genel toplamı inceleyerek sipariş verir. Ön bilgilendirme formu, sipariş özeti ve kabul edilen özel teklif bu sözleşmenin parçasıdır. Alıcı siparişi onaylamadan önce giriş hatalarını düzeltebilir. Ödeme yükümlülüğü doğuran onay ile sipariş kayda alınır.
+
+## Ödeme ve ifa
+
+Alıcı sipariş toplamını ödeme ekranında belirtilen hesaba sipariş numarasını kullanarak havale veya EFT ile öder. Dekont tek başına ödeme onayı sayılmaz. Satıcı ödemeyi kontrol eder ve malı siparişte belirtilen niteliklere uygun olarak, kararlaştırılan sürede teslim eder.
+
+Tüketiciye mal teslimi, kişisel istek veya ihtiyaçlara göre hazırlanan mallar için mevzuattaki istisna saklı kalmak üzere, siparişin satıcıya ulaştığı tarihten itibaren 30 günü aşamaz. Süresinde ifa edilmemesi halinde tüketicinin sözleşmeyi feshetme ve kanuni iade hakları saklıdır. İfa imkânsız hâle gelirse satıcı durumu öğrendiği tarihten itibaren üç gün içinde yazılı olarak veya kalıcı veri saklayıcısıyla bildirir ve tüm ödemeleri teslimat masraflarıyla birlikte bildirimden itibaren en geç 14 gün içinde iade eder. Stokta bulunmama tek başına imkânsızlık sayılmaz.
+
+## Taşıma ve sorumluluk
+
+Satıcının sunduğu taşıyıcının kullanıldığı tüketici işlemlerinde mal tüketiciye veya belirlediği üçüncü kişiye teslim edilene kadar kayıp ve hasardan satıcı sorumludur. Tüketici satıcının belirlediği dışında bir taşıyıcı isterse kanundaki özel sorumluluk hükümleri uygulanır. Montaj ve devreye alma kapsamı sipariş veya kabul edilen teklifte belirtilir.
+
+## Uyuşmazlık ve kayıt
+
+Siparişe ilişkin başvurular aşağıdaki satıcı adresine iletilebilir. Tüketici, güncel parasal sınırlar uyarınca yetkili tüketici hakem heyetine veya dava şartı arabuluculuk hükümleri saklı kalmak üzere tüketici mahkemesine başvurabilir. Tüketici işlemi olmayan alımlarda ilgili genel hükümler uygulanır. Sözleşme, alıcının elektronik onayıyla yürürlüğe girer. Sipariş anında kabul edilen metinler o siparişle birlikte saklanır.

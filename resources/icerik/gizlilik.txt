@@ -1,0 +1,15 @@
+Sipariş, hesap ve destek işlemlerinde yalnızca ilgili işlem için istenen bilgileri paylaşın. İletişim formuna banka şifresi, kart güvenlik kodu veya tek kullanımlık parola yazmayın.
+
+## Hesap ve sipariş güvenliği
+
+Parolalar tek yönlü özetlenerek saklanır. Hesap doğrulama kodları süreli ve kullanıcıya özeldir. Sipariş bağlantısı sipariş bilgilerine erişim sağladığı için bu bağlantıyı ve e-posta hesabınızı koruyun. Ortak cihazlarda işlem sonunda çıkış yapın.
+
+## Ödeme belgeleri
+
+Dekontlar herkese açık ürün görsellerinden ayrı saklanır. Yetkili çalışanlar ve ilgili siparişe erişim hakkı olan kişiler belgeyi görüntüleyebilir. Dekont yüklerken diğer işlemlerinizi veya bakiyenizi içeren hesap dökümlerini kullanmayın.
+
+## İletişim ve tercihler
+
+Sipariş, parola ve güvenlik bildirimleri hizmetin bir parçasıdır. Kampanya tercihlerinizi Hesabım bölümünden değiştirebilirsiniz. Harita, sosyal medya ve WhatsApp bağlantılarını açtığınızda ilgili sağlayıcının kendi gizlilik koşulları uygulanır.
+
+Verilerin hangi amaçlarla işlendiğini ve haklarınızı KVKK aydınlatma metninde, tarayıcı tercihlerini ise çerez politikasında inceleyebilirsiniz.

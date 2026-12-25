@@ -1,0 +1,21 @@
+Bu sayfa, mağazayı kullanırken tarayıcınızda tutulan bilgileri ve tercihlerinizi nasıl yönetebileceğinizi açıklar. Veri sorumlusunun iletişim bilgileri aşağıda yer alır.
+
+## Zorunlu oturum ve güvenlik çerezleri
+
+Oturum çerezi girişinizi, sepetinizi, misafir favorilerinizi ve karşılaştırma listenizi aynı ziyaretle ilişkilendirir. XSRF-TOKEN, sizin adınıza izinsiz form gönderilmesini önlemeye yardımcı olur. Oturumun yapılandırılmış hareketsizlik süresi {oturum} dakikadır. Tarayıcınız bu çerezleri engellerse giriş, sepet ve ödeme adımları çalışmayabilir.
+
+Bu işlemler, amacına göre sözleşmenin kurulması veya ifası ve temel haklarınıza zarar vermeden hizmet güvenliğinin sağlanmasına ilişkin meşru menfaat kapsamında yürütülür.
+
+## İsteğe bağlı ölçüm
+
+Google analiz entegrasyonu etkinleştirildiğinde mağaza, ölçüm etiketini yalnızca izin verirseniz yükler. Tercihiniz analytics-choice adıyla tarayıcınızın yerel depolama alanında tutulur. Tercihi değiştirene veya site verilerini silene kadar aynı tarayıcıda geçerlidir. İzin vermeden de alışveriş yapabilirsiniz.
+
+Ölçüm açıkken görüntülenen sayfa, tarayıcı ve cihaz bilgileri Google tarafından işlenebilir. Google Analytics yapılandırmasına bağlı olarak _ga ve _ga_ ile başlayan çerezler ziyaretleri ayırt etmek için kullanılabilir. Varsayılan süre iki yıla kadar çıkabilir. Tarayıcı ayarları süreyi kısaltabilir.
+
+## Tercihleri değiştirme
+
+Ölçüm seçeneği açıksa sayfanın altındaki analiz tercihinden izninizi geri alabilirsiniz. Önceden oluşmuş çerezleri kaldırmak için tarayıcınızın site verileri bölümünden bu alan adına ait kayıtları silin. Bu işlem oturumunuzu sonlandırabilir.
+
+## Sunucu kayıtları
+
+Site içi ziyaret istatistiği etkinse oturuma bağlı takma adlı bir tanımlayıcı, ziyaret günü, sayfa yolu, cihaz ve tarayıcı türü ile yönlendiren sitenin alan adı sunucuda kaydedilebilir. Bu özellik Google analiz tercihinden bağımsızdır. Güvenlik ve trafik yönetiminde kullanılan altyapı hizmetleri de otomatik trafiği ayırt etmek için gerekli teknik kayıtları tutabilir.

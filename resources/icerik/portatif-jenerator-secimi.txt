@@ -1,0 +1,17 @@
+Portatif jeneratör seçerken önce hangi cihazların aynı anda çalışacağını belirleyin. Bir şantiyedeki elektrikli el aletleriyle kısa süreli aydınlatma ihtiyacı aynı güç ve taşıma özelliklerini gerektirmeyebilir.
+
+## Sürekli güç ve priz sınırı
+
+Katalogdaki en yüksek güç değeri her zaman sürekli kullanılabilir gücü göstermez. Sürekli güç değerinin yanında her bir prizin gerilim ve akım sınırını kontrol edin. Birden fazla priz bulunması jeneratörün toplam kapasitesini artırmaz.
+
+## Taşıma ve çalışma süresi
+
+Ürünün kuru ağırlığına yakıt ve aksesuarların ağırlığı da eklenir. Cihazı araca nasıl yükleyeceğinizi, tekerleklerin zemine uygunluğunu ve depolama alanını değerlendirin. Yakıt deposu büyük olan bir model her koşulda daha uzun çalışmaz. Üreticilerin çalışma sürelerini aynı yük oranında karşılaştırın.
+
+## Gürültü değerlerini karşılaştırma
+
+Ses basınç seviyesi ile ses gücü seviyesi farklı ölçümlerdir. Katalogdaki değerleri karşılaştırırken ölçüm türü, mesafe ve yük oranının aynı olup olmadığına bakın.
+
+## Güvenli kullanım
+
+Yakıtlı portatif jeneratörü yalnızca açık havada ve egzozu kapı, pencere ve havalandırma girişlerinden uzağa bakacak biçimde kullanın. Açık garaj kapısı karbonmonoksit tehlikesini ortadan kaldırmaz. Cihazı bina tesisatına duvar prizi üzerinden bağlamayın. Şebekeden güvenli ayırma ve bağlantı için yetkili elektrik uzmanına başvurun.

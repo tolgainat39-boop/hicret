@@ -1,0 +1,15 @@
+## Sipariş öncesinde
+
+Bu form, satıcının aşağıdaki kimlik ve iletişim bilgileri ile sipariş ekranında gösterilen ürün bilgileri ve ücret özetiyle birlikte değerlendirilir. Alıcı, teslimat ve fatura bilgilerini sipariş formunda belirtir. Bilgilerinizi ve seçili ürünleri sipariş vermeden önce değiştirebilirsiniz.
+
+## Ürün, fiyat ve masraflar
+
+Ürün adı, marka, model, varsa varyasyon, adet, KDV dahil birim fiyat, indirimler, teslimat ücreti ve ödenecek toplam Türk lirası olarak sipariş özetinde yer alır. Ürün sayfasındaki teknik özellikleri kontrol edin. Özel nakliye gerektiren alımlarda nihai bedel ve hizmet kapsamı onaylanmadan ödeme yapmayın. Sipariş için olağan internet bağlantı bedeli dışında ayrıca uzaktan iletişim ücreti alınmaz.
+
+## Ödeme ve teslim
+
+Sipariş verme düğmesi ödeme yükümlülüğü doğurur. Havale veya EFT bilgileri siparişe özel ödeme ekranında gösterilir. Bankanızın uygulayacağı işlem ücretini bankanızdan öğrenebilirsiniz. Ödeme, banka hareketinden doğrulanır. Teslim, seçtiğiniz yöntemle siparişinizdeki adrese veya belirlenen teslim noktasında yapılır. Taahhüt edilen süre esas alınır. Kişisel ihtiyaçlara göre hazırlanan mallar için yasal istisna saklı kalmak üzere tüketiciye mal teslimi siparişin satıcıya ulaşmasından itibaren en geç 30 gün içinde yapılır.
+
+## Başvuru ve uyuşmazlık
+
+Teslimat, garanti ve şikâyetler için aşağıdaki satıcı iletişim kanallarını kullanabilirsiniz. Tüketiciler uyuşmazlığın değerine göre yürürlükteki parasal sınırlar kapsamında tüketici hakem heyetine veya zorunlu arabuluculuk hükümleri saklı kalmak üzere tüketici mahkemesine başvurabilir. Tüketicinin yerleşim yeri veya tüketici işleminin yapıldığı yerdeki yetkili mercilere başvuru hakkı saklıdır.

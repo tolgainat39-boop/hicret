@@ -1,0 +1,17 @@
+Uzun süre çalışmayan bir jeneratörün hazır olup olmadığını yalnızca yakıt göstergesinden anlayamazsınız. Kontrolü, cihazın modeline ait kullanım ve bakım kılavuzundaki takvimle başlatın. Üretici hem çalışma saati hem takvim süresi veriyorsa hangisinin önce dolacağını takip edin.
+
+## Bir bakım kaydı oluşturun
+
+Model, seri numarası, çalışma saati ve son servis tarihini aynı kayıtta tutun. Örneğin cihaz ayda yalnızca birkaç saat çalışsa bile bazı parçaların kontrol zamanı takvim süresine göre gelebilir. Yapılan her işlemin tarihini ve bir sonraki kontrolü kaydedin.
+
+## Çalıştırmadan önce çevreyi gözden geçirin
+
+Cihaz soğukken ve güvenli durumdayken dışarıdan gözle görülebilen kaçak, kablo hasarı ve hava girişini kapatan cisim olup olmadığına bakın. Yakıt kokusu veya sızıntı varsa cihazı çalıştırmayın. Otomatik transfer sistemli bir cihaz kendiliğinden devreye girebilir. Muhafazaları açmadan ve müdahale etmeden yetkili servise başvurun.
+
+## Test çalışmasını planlayın
+
+Testin ne kadar süreceğini ve hangi yükte yapılacağını servis ve üretici talimatlarıyla belirleyin. Boşta çalışan bir cihazın tesis yükünü de kaldıracağını varsaymayın. Transfer panosu ve şebeke bağlantısıyla ilgili işlemleri yetkili elektrik uzmanına bırakın.
+
+## Servise hangi bilgileri iletmelisiniz?
+
+Alarm kodu, ortaya çıkma zamanı, yaklaşık yük, son bakım kaydı ve cihazın bulunduğu ortam arızanın değerlendirilmesine yardımcı olur. Sorunu yeniden oluşturmak için cihazı art arda çalıştırmayın.

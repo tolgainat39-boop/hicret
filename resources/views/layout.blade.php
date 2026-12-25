@@ -75,8 +75,13 @@
 @foreach($menu->whereNull('parent_id') as $item)<a class="block mt-3" href="/kategori/{{$item->slug}}">{{$item->name}}</a>@endforeach<a class="block mt-3" href="/katalog?sale=1">Kampanyalar</a>@endif</div>
 <div><h3>Kurumsal</h3>@foreach($customLinks['alt']??[] as $href=>$label)<a class="block mt-3" href="{{$href}}">{{$label}}</a>@endforeach
 <a class="block mt-3" href="/takip">Sipariş takibi</a>@if($links->whereNotNull('topic')->count())<a class="block mt-3" href="/rehber">Satın alma rehberleri</a>@endif
-@foreach($links->where('show_footer',true) as $link)<a class="block mt-3" href="/bilgi/{{$link->slug}}">{{$link->title}}</a>@endforeach</div>
+@foreach($links->where('show_footer',true)->whereNotIn('slug',App\Services\SiteContent::LEGAL) as $link)<a class="block mt-3" href="/bilgi/{{$link->slug}}">{{$link->title}}</a>@endforeach</div>
 <div class="grid gap-3 content-start"><a href="/iletisim">İletişim ve destek</a><p>{{$company->address}}</p><p>{{$company->hours}}</p><p>{{$company->email}} {{$company->phone}}</p>@if($company->whatsapp)<a href="https://wa.me/{{$company->whatsapp}}">WhatsApp</a>@endif</div></div>
+<nav aria-label="Politikalar ve satış koşulları" class="wrap flex flex-wrap gap-4 text-sm py-4">
+@foreach($links->where('show_footer',true)->whereIn('slug',App\Services\SiteContent::LEGAL) as $link)
+<a href="/bilgi/{{$link->slug}}">{{$link->title}}</a>
+@endforeach
+</nav>
 <div class="wrap border-t border-slate-600 py-6 text-xs">© {{date('Y')}} {{$company->company}} · Vergi dairesi ve no {{$company->tax}} · MERSİS {{$company->mersis}}</div>@include('metrics')
 </footer>
 @if($company->whatsapp&&($company->support_mobile||$company->support_desktop))

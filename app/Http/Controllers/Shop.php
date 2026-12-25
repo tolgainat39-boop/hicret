@@ -250,6 +250,12 @@ class Shop
         $total = $subtotal + $fee - $discount;
         $q = DB::table('pages')->whereIn('slug', ['mesafeli-satis', 'on-bilgilendirme'])->where('published', true)->orderBy('id');
         $terms = ($lock ? $q->lockForUpdate() : $q)->get(['title', 'body', 'slug'])->all();
+        if ($terms) {
+            $seller = \App\Services\SiteContent::seller(DB::table('settings')->find(1));
+            foreach ($terms as $term) {
+                $term->body = str_replace('## ', '', $term->body)."\n\nSatıcı\n".$seller;
+            }
+        }
         if (count($terms) !== 2) {
             $warnings[] = 'Satış sözleşmesi ve ön bilgilendirme yayımlandıktan sonra sipariş alınacaktır.';
         }

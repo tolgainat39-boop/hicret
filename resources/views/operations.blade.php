@@ -32,6 +32,7 @@ $active=collect($tabs)->keys()->containsStrict(request('bolum'))?request('bolum'
 @endif
 @if($active==='sayfa')
 <h2>Kurumsal sayfalar ve rehberler</h2>
+<p>Alt başlıklar için satır başında ## kullanın. Firma iletişim bilgileri kurumsal sayfalara otomatik eklenir. İade taşıyıcısını sözleşme, ön bilgilendirme ve iade sayfalarında aynı şekilde belirtin.</p>
 <p>Satış sözleşmesi ve ön bilgilendirme firma kontrolünden geçip yayımlanana kadar sipariş alınmaz.</p>
 @foreach($pages->push(null) as $p)
 <article><details><summary class="cursor-pointer font-bold">{{$p?->title??'Yeni içerik'}} · {{$p?->published?'Yayında':'Taslak'}}</summary>

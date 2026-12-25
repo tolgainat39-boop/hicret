@@ -36,3 +36,5 @@ Menü hedeflerine mevcut kategori, marka ve yayımlanmış içerik yolları dahi
 Süper yönetici Bildirim ve e-posta → E-posta testi bölümünde tek şablonu veya tümünü yalnızca girilen adrese gönderebilir. Toplu testte sayfayı açık tutun. Sonuçlar SMTP kabulünü gösterir. Rutin işlemler mevcut oturum ve rol izinlerini kullanır. Parola değişikliği ve iki aşamalı doğrulama ayarları ayrıca korunur.
 
 Ürün eklerken veya düzenlerken Marka altında Yeni marka ekle seçeneğini kullanın. Kaydet ve seç markayı hemen oluşturur. Ürünü kaydetmeden çıkarsanız marka katalogda kalır. Sistem → Genel ayarlar altında ana sayfa SEO başlığı, meta açıklaması ve Search Console doğrulama kodu bulunur.
+
+İçerik güncellemesi yalnızca boş taslakları doldurur. /panel/isletme?bolum=sayfa üzerinden metinleri düzenleyebilirsiniz. Satış ve iade koşullarında {tasiyici} alanını değiştirin. Bu sayfalarda firma bilgileri merkezden gelir. ## ile başlayan satırlar alt başlıktır.

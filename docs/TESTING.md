@@ -22,3 +22,5 @@ MariaDB üzerinde yalnız test oturumunda explicit_defaults_for_timestamp=0 ile 
 PanelExperienceTest her şablonu bellek içi posta taşıyıcısıyla sınar. Gerçek SMTP teslimi ayrıca doğrulanmalıdır.
 
 CustomerJourneyTest bellek içi posta kutusunda kod, bağlantı, karşılama ve parola yenilemeyi sınar. Canlı teslimi ayrı bir test hesabıyla doğrulayın.
+
+2026_01_24 geçişi ve hicret:icerik için SiteContentTest yayın onayı, taslak koruması, bağlantılar ve site haritasını denetler.

@@ -1,0 +1,17 @@
+Basınçlı hava hattında görülen su, boya yüzeyinde kusurlara ve pnömatik ekipmanlarda sorunlara yol açabilir. Hava kurutucu seçerken yalnızca kompresörün motor gücüne bakmak yeterli olmaz. Önce kullanım noktasında gereken hava kalitesini belirleyin.
+
+## Basınç çiy noktası neyi gösterir?
+
+Basınçlı havanın, çalışma basıncında su buharının yoğuşmaya başladığı sıcaklığıdır. Boru hattı bu sıcaklığın altına düşerse yoğuşma görülebilir. Örneğin hattın bir kısmı kışın soğuyan bir dış alandan geçiyorsa yalnızca kompresör odasının sıcaklığını dikkate almak yanıltıcı olur.
+
+## Soğutmalı ve adsorpsiyonlu kurutucu farkı
+
+Soğutmalı kurutucular havayı soğutarak suyun yoğuşmasını ve ayrılmasını sağlar. Daha düşük basınç çiy noktası isteyen uygulamalarda nemi yüzeyinde tutan malzemeler kullanan adsorpsiyonlu sistemler değerlendirilebilir. Karşılaştırmada yenileme için tüketilen hava veya elektrik miktarını da hesaba katın.
+
+## Katalog kapasitesi nasıl okunur?
+
+Üreticinin debi değerini hangi giriş sıcaklığı, ortam sıcaklığı ve çalışma basıncı için verdiğini bulun. Tesisinizdeki değerler farklıysa aynı katalogdaki düzeltme tablosunu kullanın. Farklı markaların katsayılarını birbirinin yerine kullanmayın.
+
+## Teklif öncesi kontrol listesi
+
+Maksimum debiyi, çalışma basıncını, hava giriş sıcaklığını, hattın göreceği en düşük sıcaklığı ve istediğiniz basınç çiy noktasını not edin. Kurutucu nem kontrolü içindir. Yağ ve katı parçacık sınırları için gereken filtreleri ayrıca belirleyin.

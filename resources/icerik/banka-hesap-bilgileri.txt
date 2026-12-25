@@ -1,0 +1,9 @@
+Havale ve EFT için yalnızca siparişinizin güvenli ödeme ekranında gösterilen banka bilgilerini kullanın. Daha önce kaydettiğiniz bir IBAN’a veya mesajla iletilen farklı bir hesaba ödeme yapmayın.
+
+## Ödeme öncesi kontrol
+
+Sipariş numarasını, hesap sahibini, IBAN’ı ve tutarı karşılaştırın. Alıcı adı eşleşmiyorsa veya hesap görünmüyorsa işlemi durdurun ve iletişim sayfamızdan bize ulaşın. Nakliye teklifi bekliyorsanız nihai tutar belirlenmeden para göndermeyin.
+
+## Ödeme sonrası
+
+Havale açıklamasını ödeme ekranından kopyalayın. Dekontu siparişinizin takip bağlantısından yükleyin. Dekont gönderimi tek başına ödeme onayı sağlamaz. Banka parolanızı, kart bilgilerinizi veya tek kullanımlık banka kodunuzu paylaşmayın.
