@@ -3,6 +3,7 @@
 Şartname ana kapsamdır. Aşağıdaki özet tüm kabul maddelerinin tamamlandığı anlamına gelmez.
 
 ## Test Edildi
+- 12 ürünün fiyatı, teknik özellikleri, stok koruması ve tekrar aktarımı yerel olarak kontrol edildi.
 - Kurumsal içerik geçişi, firma onaylı yayın ve özel taslakların korunması (yerel).
 - Ürün ekranında hızlı marka kaydı, üyelik e-postaları ve katalog SEO kontrolleri (yerel).
 - Giriş, takip, kategori, yönetim ekranları ve şablonların test adresine gönderimi (yerel).
@@ -15,6 +16,7 @@
 - Laravel proje yapısı, başlangıç kategorileri, ortam örneği, GitHub kaynakları ve Çınar için ayrı bağlantı paketi.
 
 ## Test Edildi · son geliştirmeler
+- 12 ürünün fiyatı, teknik özellikleri, stok koruması ve tekrar aktarımı yerel olarak kontrol edildi.
 - Kurumsal içerik geçişi, firma onaylı yayın ve özel taslakların korunması (yerel).
 - Ürün ekranında hızlı marka kaydı, üyelik e-postaları ve katalog SEO kontrolleri (yerel).
 - Giriş, takip, kategori, yönetim ekranları ve şablonların test adresine gönderimi (yerel).

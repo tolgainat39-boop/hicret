@@ -6,6 +6,7 @@ use App\Jobs\StockNotice;
 use App\Models\User;
 use App\Services\Communications;
 use App\Services\Finance;
+use App\Services\MarketCatalogue;
 use App\Services\SiteContent;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -174,3 +175,9 @@ Artisan::command('hicret:icerik', function () {
     });
     $this->info($pending->count().' sayfa yayımlandı.');
 });
+
+Artisan::command('hicret:katalog-20261225', function () {
+    foreach (MarketCatalogue::import() as $sku => $result) {
+        $this->line("$sku · $result");
+    }
+})->purpose('25 Aralık 2026 fiyat araştırmasındaki ürünleri stok tanımlamadan teklif için yayımla');

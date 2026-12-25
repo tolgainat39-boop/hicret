@@ -43,3 +43,6 @@ Yerel SMTP için 587 STARTTLS, sertifika adı seçenekleri ve ayrıntılı bağl
 
 ## Kurumsal içerikler
 Firma ve güvenli ödeme sayfaları, üç rehber, dokuz hukuki ve ticari taslak, yayın komutu ve siparişe özel belge kopyaları eklendi.
+
+## 25 Aralık 2026 kataloğu
+Altı jeneratör ve altı kompresör için kaynaklı fiyat verileri, teknik çizimler ve mükerrerleri atlayan teklif kataloğu komutu eklendi.
