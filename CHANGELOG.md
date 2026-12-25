@@ -27,3 +27,4 @@ Kategori ve marka düzenleme, kategori döngüsü kontrolü, aksesuar bağlantı
 - GD ile WebP dönüşümü, toplu kategori, SEO ve yayın işlemleri eklendi.
 - İlçe bazlı teslimat, paket kuponları, kupon birleştirme, alıcı grupları ve e-posta şablonları genişletildi.
 - Panelden ayrı boş hedefe doğrulamalı geri yükleme eklendi.
+- Kod girmeden en yüksek uygun kampanyayı seçme, paket kapsamı ve mobil bağlantı sıralaması eklendi.

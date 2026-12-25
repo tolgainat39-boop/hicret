@@ -20,8 +20,8 @@
 <label>Hesap başına <input name="per_user" type="number" min="1"></label>
 <label>En yüksek indirim (₺) <input name="cap" type="number" min="1"></label>
 <label>Paket SKU listesi (virgülle ayırın)<input name="bundle"></label><label><input type="checkbox" name="combinable" value="1"> Diğer izinli kodlarla birleştir</label><label><input type="checkbox" name="first_order" value="1"> Yalnız ilk sipariş</label></div></details>
-<button>Kupon oluştur</button></form></article>
-@foreach($coupons as $c)<article>{{$c->code}} · {{$c->type}} · {{$c->starts}} – {{$c->ends}} · Kalan {{$c->remaining}} @include('toggle',['type'=>'coupons','record'=>$c])</article>@endforeach
+<label><input type="checkbox" name="automatic" value="1"> Kod girilmeden otomatik uygula. Kişisel kurallarla ve diğer kuponlarla birleşmez.</label><button>Kupon veya kampanya oluştur</button></form></article>
+@foreach($coupons as $c)<article>{{$c->code}} · {{$c->automatic?'Otomatik':'Kupon'}} · {{$c->type}} · {{$c->starts}} – {{$c->ends}} · Kalan {{$c->remaining}} @include('toggle',['type'=>'coupons','record'=>$c])</article>@endforeach
 {{$coupons->links()}}
 @if(auth()->user()->role==='Süper Yönetici')
 <h2>Kurumsal sayfalar ve rehberler</h2>

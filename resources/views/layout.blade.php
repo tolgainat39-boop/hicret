@@ -11,7 +11,7 @@
 <link rel="icon"  href="{{$company->favicon?asset('storage/'.$company->favicon):'/mark.svg'}}" >
 @vite(['resources/css/app.css','resources/js/app.js'])</head>
 @php($panel=request()->is('panel','panel/*')&&auth()->check()&&auth()->user()->role!=='Müşteri')
-@php($customLinks=\App\Services\Navigation::parse($company->navigation))
+@php($customLinks=\App\Services\Navigation::parse($company->navigation,false))
 <body>
 @if($panel)
 <div class="dashboard" x-data="{menu:window.innerWidth>=1024}">
@@ -59,7 +59,11 @@
 <footer id="iletisim" class="mt-16 bg-[#17212b] text-white pb-16"><div class="wrap py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
 <div>@if($company->white_logo)<img class="max-h-16" src="/storage/{{$company->white_logo}}" alt="{{$company->title}}">@else<strong class="text-xl">{{$company->title}}</strong>@endif<p class="mt-4">{{$company->footer_text?:$company->slogan}}</p>
 @foreach(['instagram'=>'Instagram','linkedin'=>'LinkedIn','maps'=>'Harita'] as $key=>$label)@if($company->$key)<a class="block my-2" href="{{$company->$key}}" rel="noopener" target="_blank">{{$label}}</a>@endif @endforeach</div>
-<div><h3>Ürünler</h3>@foreach($menu->whereNull('parent_id') as $item)<a class="block mt-3" href="/kategori/{{$item->slug}}">{{$item->name}}</a>@endforeach<a class="block mt-3" href="/katalog?sale=1">Kampanyalar</a></div>
+<div><h3>Ürünler</h3>
+@if(isset($customLinks['ürünler']))
+@foreach($customLinks['ürünler'] as $href=>$label)<a class="block mt-3" href="{{$href}}">{{$label}}</a>@endforeach
+@else
+@foreach($menu->whereNull('parent_id') as $item)<a class="block mt-3" href="/kategori/{{$item->slug}}">{{$item->name}}</a>@endforeach<a class="block mt-3" href="/katalog?sale=1">Kampanyalar</a>@endif</div>
 <div><h3>Kurumsal</h3>@foreach($customLinks['alt']??[] as $href=>$label)<a class="block mt-3" href="{{$href}}">{{$label}}</a>@endforeach
 <a class="block mt-3" href="/takip">Sipariş takibi</a>@if($links->whereNotNull('topic')->count())<a class="block mt-3" href="/rehber">Satın alma rehberleri</a>@endif
 @foreach($links->where('show_footer',true) as $link)<a class="block mt-3" href="/bilgi/{{$link->slug}}">{{$link->title}}</a>@endforeach</div>
@@ -69,5 +73,9 @@
 @if($company->whatsapp&&($company->support_mobile||$company->support_desktop))
 <a @class(['fixed right-4 bottom-20 md:bottom-5 z-10 bg-green-700 text-white rounded-full px-4 py-3 font-bold text-sm','max-md:hidden'=>!$company->support_mobile,'md:hidden'=>!$company->support_desktop]) href="https://wa.me/{{$company->whatsapp}}?text={{rawurlencode($company->support_message??'')}}">WhatsApp</a>
 @endif
-@if($company->mobile_nav)<nav class="mobile-bar md:hidden"><a href="/">Ana sayfa</a><a href="/katalog">Kategoriler</a><a href="/liste/favorites">Favoriler</a><a href="{{auth()->check()?'/hesabim':'/giris'}}">Hesabım</a><a href="/sepet">Sepet</a></nav>@endif
+@if($company->mobile_nav)<nav class="mobile-bar md:hidden">
+@if(isset($customLinks['mobil']))
+@foreach($customLinks['mobil'] as $href=>$label)<a href="{{$href}}">{{$label}}</a>@endforeach
+@else
+<a href="/">Ana sayfa</a><a href="/katalog">Kategoriler</a><a href="/liste/favorites">Favoriler</a><a href="{{auth()->check()?'/hesabim':'/giris'}}">Hesabım</a><a href="/sepet">Sepet</a>@endif</nav>@endif
 @endif</body></html>

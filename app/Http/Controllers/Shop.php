@@ -195,10 +195,23 @@ class Shop
                 $method = $m->name;
             }
         }
-        if (strlen((string) $coupon)) {
+        $automatic = false;
+        $available = DB::table('coupons')->where('remaining', '>', 0)->where('active', true)->where('minimum', '<=', $total)->where('starts', '<=', today()->toDateString())->where('ends', '>=', today()->toDateString())->orderBy('id');
+        if ($lock) {
+            $available->lockForUpdate();
+        }
+        if (! $offer && $items && ! strlen((string) $coupon)) {
+            foreach ($available->where('automatic', true)->get() as $candidate) {
+                $saving = Coupon::discount($candidate, $items, $fee);
+                if ($saving > $discount && $saving < $total + $fee) {
+                    $automatic = true;
+                    $discount = $saving;
+                    $coupon = $candidate->code;
+                }
+            }
+        } elseif (strlen((string) $coupon)) {
             $codes = explode(',', $coupon);
-            $q = DB::table('coupons')->whereIn('code', $codes)->where('remaining', '>', 0)->where('active', true)->where('minimum', '<=', $total)->where('starts', '<=', today()->toDateString())->where('ends', '>=', today()->toDateString())->orderBy('id');
-            $rules = ($lock ? $q->lockForUpdate() : $q)->get();
+            $rules = $available->where('automatic', false)->whereIn('code', $codes)->get();
             $used = [];
             $freight = $fee;
             if (count($codes) !== $rules->count() || (count($codes) > 1 && $rules->contains(fn ($c) => ! $c->combinable))) {
@@ -235,7 +248,7 @@ class Shop
             $warnings[] = 'Satış sözleşmesi ve ön bilgilendirme yayımlandıktan sonra sipariş alınacaktır.';
         }
 
-        return compact('districts', 'region', 'trackingUrl', 'offer', 'items', 'subtotal', 'total', 'fee', 'discount', 'coupon', 'method', 'shipping', 'warnings', 'terms');
+        return compact('automatic', 'districts', 'region', 'trackingUrl', 'offer', 'items', 'subtotal', 'total', 'fee', 'discount', 'coupon', 'method', 'shipping', 'warnings', 'terms');
     }
 
     public function options(Request $r)

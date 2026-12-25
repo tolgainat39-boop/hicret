@@ -59,6 +59,11 @@ class CommerceTest extends TestCase
         $apply('BUNDLE, SECOND')->assertViewHas('discount', 3800);
         $apply('BUNDLE,SOLO')->assertViewHas('discount', 0);
         $apply('SECOND,SECOND')->assertViewHas('discount', 0);
+        $this->post('/panel/isletme/coupons', ['code' => 'AUTO', 'automatic' => 1, 'type' => 'Yüzde', 'amount' => 15, 'minimum' => 0, 'remaining' => 2, 'starts' => today()->toDateString(), 'ends' => today()->addDay()->toDateString(), 'bundle' => 'test1,test2'])->assertSessionDoesntHaveErrors();
+        $apply('')->assertViewHas('discount', 3000)->assertSee('Otomatik kampanya');
+        $apply('SECOND')->assertViewHas('discount', 2000)->assertViewHas('automatic', false);
+        $this->travel(2)->days();
+        $apply('')->assertViewHas('discount', 0);
     }
 
     public function test_checkout_coupon_shipping_and_cancellation()

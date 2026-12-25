@@ -28,3 +28,7 @@ GA4 veya GTM kimliğini boş bırakmak harici ölçümü kapatır. İzin tercihl
 Toplu düzenlemede kategori, yayın durumu veya SEO seçebilirsiniz. SEO başlık ve açıklamasında {urun}, {marka} ve {sku} kullanın. Kapaksız ürün yayınlanamaz. Kapak, galeri, kategori ve marka yüklemelerinde 12 megapiksel sınırı vardır. Görsellerin uzun kenarı en çok 1920 piksel olur.
 
 Pazarlama panelinde iletişim izni olan doğrulanmış hesaplar arasından grup seçin. Gönderimden önce taslağı inceleyin. Şablonlardaki {konu}, {mesaj}, {talep}, {urun} ve {siparis} alanlarını koruyun. İzin ve grup uygunluğu kuyrukta tekrar denetlenir.
+
+Otomatik kampanya için kişisel kısıt kullanmadan otomatik uygulamayı seçin. Paket, SKU, kategori, marka veya tüm sepet kapsamı belirleyebilirsiniz. Kod girilmezse uygun kampanyalardan en yüksek indirimi veren tek kampanya uygulanır. Toplamı sıfırlayan otomatik kampanyalar havale akışına alınmaz. Müşteri kod girerse manuel kuponlar önceliklidir. Teklif fiyatları ayrı tutulur.
+
+Menü hedeflerine mevcut kategori, marka ve yayımlanmış içerik yolları dahildir. Ürünler sütunu için ürünler, mobil alt çubuk için mobil bölgesini kullanın. Yayından kaldırılan hedefler otomatik gizlenir.

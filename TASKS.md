@@ -3,7 +3,7 @@
 Şartname ana kapsamdır. Aşağıdaki özet tüm kabul maddelerinin tamamlandığı anlamına gelmez.
 
 ## Test Edildi
-- PHP 8.4 ve MariaDB ile boş şemada 20 migration, Vite üretim derlemesi ve önbellekli HTTP kontrolleri.
+- PHP 8.4 ve MariaDB ile boş şemada 25 migration, Vite üretim derlemesi ve önbellekli HTTP kontrolleri.
 - Yetkisiz erişim, TOTP, ayrı bot için yerel HTTPS, izinli hesap, süre aşımı ve yinelenen onayın reddi.
 - Ürün, teknik özellik, stok, dosya aktarımı, kupon sınırları, sepet, sipariş, dekont, ödeme, teslimat, iade, teklif ve PDF. Ayrıntılar docs/TESTING.md dosyasındadır.
 - Cloud ortamında ayrı veritabanında yedek, geri yükleme ve yerel Git ile güncelleme denemesi.
@@ -13,17 +13,17 @@
 
 ## Test Edildi · son geliştirmeler
 1. TOTP kurtarma kodları ve sekiz hesap türünün altı temel izni.
-2. Üst, alt ve kategori menüsü için kontrollü bağlantılar.
+2. Üst, alt, ürünler, mobil ve kategori menüsü için kontrollü bağlantılar.
 3–4. Ürün kapak fotoğrafının WebP biçimine dönüştürülmesi ve boyut sınırı.
 5. Beş eşzamanlı siparişte tek ürün rezervasyonu ve ödeme öncesi hazırlık engeli.
 6. İl ve ilçe bazlı nakliye kontrolü.
-7. Birleştirilebilir kuponlar, SKU paketi, iptalde hak iadesi ve alıcı grupları.
+7. Birleştirilebilir kuponlar, SKU paketleri, kodsuz otomatik kampanyalar, iptalde hak iadesi ve alıcı grupları.
 8. GA4 izin akışı ve geçersiz menü bağlantısının reddi.
 9. Toplu kategori, SEO ve yayın durumu. Ayrı boş veritabanına geri yükleme betiği.
 
 ## Devam Ediyor
 - Marka ve galeri görselleri, tüm e-posta şablonlarının gerçek istemcilerde görünümü, GTM kapsayıcısı ve panelden geri yükleme işçisi için uçtan uca kabul kontrolü.
-- Menü kısayolları izinli hedeflerle sınırlı. Paket indirimi kupon ile çalışır. Tam şartnameye göre otomatik paket kampanyaları, ayrıntılı vitrin özelleştirmeleri ve uzun süreli yük testleri ayrıca ele alınmalı.
+- Menü kısayolları izinli hedeflerle sınırlı. Uzun süreli yük testi ve şartnamenin tam kabul matrisi açık.
 
 ## Bekliyor
 10. Plesk aboneliği, DNS, HTTPS, gerçek SMTP, ayrı Çınar sunucusu ve finans grubu bağlantısı. Firma tarafından doğrulanmış ürünler, hesaplar, iletişim bilgileri, satış ve hukuk metinleri gerekli. Canlı kabul öncesi güvenlik, performans, tarayıcı ve fonksiyon matrisinin bütünü doğrulanmalı.

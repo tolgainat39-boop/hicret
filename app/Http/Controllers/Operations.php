@@ -40,6 +40,10 @@ class Operations
         };
         if ($type === 'coupons') {
             $data += $r->validate(['sku' => 'nullable|string|exists:products,sku', 'category_id' => 'nullable|integer|exists:categories,id', 'brand' => 'nullable|string|exists:brands,name', 'customer_email' => 'nullable|email|max:150', 'per_user' => 'nullable|integer|min:1|max:100000', 'cap' => 'nullable|integer|min:1|max:99999999']);
+            $data['automatic'] = $r->boolean('automatic');
+            if ($data['automatic'] && ($r->boolean('combinable') || $r->boolean('first_order') || $r->filled('customer_email') || $r->filled('per_user'))) {
+                return back()->withErrors(['automatic' => 'Otomatik kampanyalarda kişisel kısıt veya kupon birleştirme kullanılamaz.']);
+            }
             $data['combinable'] = $r->boolean('combinable');
             if ($r->filled('bundle')) {
                 $r->validate(['bundle' => 'string|max:1200']);

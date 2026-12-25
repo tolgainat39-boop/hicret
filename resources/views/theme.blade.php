@@ -5,8 +5,8 @@
 @foreach(['logo'=>'Ana logo','white_logo'=>'Beyaz logo','mobile_logo'=>'Mobil logo','favicon'=>'Favicon'] as $k=>$label)<label class="grid min-w-0">{{$label}}<input name="{{$k}}" type="file"></label>@endforeach
 <label class="grid">Google Analytics veya Tag Manager kimliği<input name="measurement" value="{{$settings->measurement}}" placeholder="G-… veya GTM-…"></label>
 <label class="grid">Bağlantı sırası<textarea rows="5" name="navigation" placeholder="üst | Ürünler | /katalog">{{$settings->navigation}}</textarea></label>
-<p>Her satıra bölge (üst, alt veya menü), başlık ve hedefi | ile ayırarak yazın. Üst bağlantılar varsayılan ürün bağlantılarının yerini alır. Alt ve menü bağlantıları mevcut listeye eklenir.</p>
-<p class="break-words">Hedefler {{implode(', ',array_keys(\App\Services\Navigation::TARGETS))}}</p>
+<p>Her satıra bölge (üst, alt, ürünler, mobil veya menü), başlık ve hedefi | ile ayırarak yazın. Üst, ürünler ve mobil bölgelerinde varsayılan bağlantılar değişir. Mobilde en çok 5 bağlantı ve 12 karakterlik başlık kullanın. Alt ve menü bağlantıları mevcut listeye eklenir.</p>
+<p class="break-words">Hedefler {{implode(', ',array_keys(\App\Services\Navigation::targets()))}}</p>
 @foreach(['footer_text'=>'Alt bilgi','support_message'=>'WhatsApp mesajı','instagram'=>'Instagram URL','linkedin'=>'LinkedIn URL','maps'=>'Harita URL'] as $k=>$label)<label class="grid">{{$label}}<input name="{{$k}}" value="{{$settings->$k}}"></label>@endforeach
 @foreach(['support_mobile'=>'Mobil WhatsApp','support_desktop'=>'Masaüstü WhatsApp'] as $k=>$label)<label><input type="checkbox" value="1" name="{{$k}}" @checked($settings->$k)> {{$label}}</label>@endforeach
 <label>Slogan <input name="slogan" value="{{$settings->slogan}}"></label><label>Çalışma saatleri <input name="hours" value="{{$settings->hours}}"></label>

@@ -57,8 +57,8 @@ class OperationsTest extends TestCase
     public function test_navigation_and_metrics()
     {
         $this->post('/panel/vitrin/settings', ['navigation' => 'üst | Kötü | javascript:bad'])->assertSessionHasErrors('navigation');
-        $this->post('/panel/vitrin/settings', ['navigation' => "üst | Ekipman seç | /katalog\nalt | Bize ulaş | /iletisim", 'measurement' => 'G-TEST123'])->assertSessionDoesntHaveErrors();
-        $this->get('/')->assertOk()->assertSee('Ekipman seç')->assertSee('Bize ulaş')->assertSee('G-TEST123');
+        $this->post('/panel/vitrin/settings', ['navigation' => "üst | Ekipman seç | /katalog\nalt | Bize ulaş | /iletisim\nürünler | Güç kaynakları | /kategori/jeneratorler\nmobil | Mağaza | /katalog", 'measurement' => 'G-TEST123'])->assertSessionDoesntHaveErrors();
+        $this->get('/')->assertOk()->assertSee('Ekipman seç')->assertSee('Bize ulaş')->assertSee('G-TEST123')->assertSee('Güç kaynakları');
         $this->get('/sepet')->assertDontSee('G-TEST123');
     }
 
