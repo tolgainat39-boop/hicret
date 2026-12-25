@@ -26,6 +26,10 @@ class MarketCatalogueTest extends TestCase
             Storage::disk('public')->assertExists($p->photo);
             $this->get('/urun/'.$p->slug)->assertOk()->assertSee('id="teklif"', false)->assertDontSee('Sepete ekle');
         }
+        foreach (['/', '/katalog', '/kategori/jeneratorler', '/urun/'.DB::table('products')->value('slug')] as $url) {
+            $this->get($url)->assertOk()->assertSee('%20 KDV dahil · Stok ve teslim süresi için teklif isteyin')
+                ->assertDontSee('@else')->assertDontSee('Stok 0');
+        }
         $this->get('/kategori/jeneratorler')->assertSee('AAP 8000E');
         $this->get('/kategori/hava-kompresorleri')->assertSee('SC 1050');
         DB::table('products')->where('id', 1)->update(['price' => 9000000, 'stock' => 3]);
@@ -33,5 +37,8 @@ class MarketCatalogueTest extends TestCase
         $this->assertDatabaseCount('products', 12);
         $this->assertDatabaseCount('prices', 12);
         $this->assertDatabaseHas('products', ['id' => 1, 'price' => 9000000, 'stock' => 3]);
+        DB::table('products')->where('id', 1)->update(['purchasable' => true]);
+        $this->get('/urun/'.DB::table('products')->find(1)->slug)->assertSee('%20 KDV dahil · Stok 3')
+            ->assertSee('Sepete ekle')->assertDontSee('Stok ve teslim süresi için teklif isteyin');
     }
 }
