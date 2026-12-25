@@ -1,9 +1,16 @@
 @extends('layout')
 @section('store','1')
-@section('title',request('brand')?:($categories->firstWhere('slug',request('category'))->name??'Katalog'))
-@php $scope=request('brand')?$brands->firstWhere('name',request('brand')):$categories->firstWhere('slug',request('category')); @endphp
+@php
+$scope=request('brand')?$brands->firstWhere('name',request('brand')):$categories->firstWhere('slug',request('category'));
+$topic=$scope?->name ?: 'Jeneratör ve Kompresör';
+$summary=$scope?->description ?: "$topic ürünlerini fiyat, stok ve teknik özelliklerine göre karşılaştırın. İhtiyacınıza uygun ekipmanı seçin veya kurumsal teklif isteyin.";
+@endphp
+@section('title',$topic.(request('category')?' | Modeller ve Fiyatlar':' Modelleri ve Fiyatları'))
+@section('description',Str::limit($summary,155))
 @section('meta')
-@if($scope?->description)<meta name="description" content="{{Str::limit($scope->description,155)}}">@endif
+@if($scope)
+@include('breadcrumbs',['trail'=>['Katalog'=>url('/katalog'),$topic=>url()->current()]])
+@endif
 @endsection
 @section('content')
 @php
@@ -18,6 +25,7 @@ $parent=$category?->parent_id?$categories->firstWhere('id',$category->parent_id)
 @if($category) / {{$category->name}}@endif</div>
 <h1>{{$category?->name ?: (request('brand') ?: 'Tüm ürünler')}}</h1>
 @if($scope?->description)<p class="text-slate-600 mt-2">{{$scope->description}}</p>@endif
+@if($category)<a class="inline-block mt-3 text-sm underline" href="/rehber">Satın alma rehberlerini inceleyin</a>@endif
 @if($children->count())
 <div class="subcategories">
 @foreach($children as $cat)<a href="/kategori/{{$cat->slug}}">@if($cat->photo??null)<img src="/storage/{{$cat->photo}}" alt="">@endif{{$cat->name}} @include('symbol',['icon'=>'arrow'])</a>@endforeach

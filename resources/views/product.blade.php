@@ -1,9 +1,15 @@
 @extends('layout')
-@section('title',$p->seo_title?:$p->name)
+@php
+$label=Str::contains($p->name,$p->brand,true)?$p->name:$p->brand.' '.$p->name;
+if($p->model && !Str::contains($label,$p->model,true)) $label.=' '.$p->model;
+$details=$specs->take(3)->map(fn($spec)=>$spec->name.' '.$spec->value)->implode(', ');
+$excerpt=Str::limit(Str::squish($label.' · '.($details?$details.'. ':'').$p->description),155);
+@endphp
+@section('title',$p->seo_title?:$label)
+@section('description',$p->meta?:$excerpt)
 @section('store','1')
 @section('meta')
-<meta name="description" content="{{$p->meta?:Str::limit($p->description,155)}}">
-<meta property="og:title" content="{{$p->name}}"><meta property="og:image" content="{{asset('storage/'.$p->photo)}}">
+@include('breadcrumbs',['trail'=>[$category->name=>url('/kategori/'.$category->slug),$p->name=>url()->current()]])
 @php
 $schema=['@context'=>'https://schema.org','@type'=>'Product','name'=>$p->name,'sku'=>$p->sku,'description'=>$p->description,'image'=>asset('storage/'.$p->photo),'brand'=>['@type'=>'Brand','name'=>$p->brand]];
 if($rating!==null)$schema['aggregateRating']=['@type'=>'AggregateRating','ratingValue'=>round($rating,2),'reviewCount'=>$reviews->total()];

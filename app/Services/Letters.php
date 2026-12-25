@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class Letters
 {
@@ -27,10 +28,27 @@ class Letters
         Mail::send('letter', compact('company', 'subject', 'body', 'url', 'preferences'), fn ($m) => $m->to($email)->subject($subject));
     }
 
-    public static function auth(string $state, string $url): MailMessage
+    public static function attempt(string $purpose, callable $send): bool
+    {
+        try {
+            $send();
+
+            return true;
+        } catch (TransportExceptionInterface $e) {
+            Communications::alert("E-posta gönderilemedi · $purpose", '/panel/bildirim?bolum=test');
+
+            return false;
+        }
+    }
+
+    public static function auth(string $state, string $url, ?string $code = null): MailMessage
     {
         [$subject,$body] = self::render($state);
 
-        return (new MailMessage)->subject($subject)->view('letter', ['company' => DB::table('settings')->find(1), 'preferences' => false] + compact('subject','body','url'));
+        if ($code) {
+            $body .= "\n\nDoğrulama kodunuz: ".$code."\nKod 10 dakika geçerlidir. Hesabım sayfasında kodu girin veya aşağıdaki bağlantıyı açın. Kodu kimseyle paylaşmayın.";
+        }
+
+        return (new MailMessage)->subject($subject)->view('letter', ['company' => DB::table('settings')->find(1), 'preferences' => false] + compact('subject', 'body', 'url'));
     }
 }

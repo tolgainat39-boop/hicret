@@ -1,5 +1,7 @@
 @extends('layout')
-@section('title','Satın alma rehberleri')
+
+@section('title','Jeneratör ve Kompresör Satın Alma Rehberleri')
+@section('description','Güç, hava debisi ve çalışma koşullarına göre endüstriyel ekipman seçimi için teknik rehberleri inceleyin.')
 @section('store','1')
 @section('content')
 <div class="wrap py-10"><h1>Satın alma rehberleri</h1><nav class="flex flex-wrap gap-4 py-5"><a href="/rehber">Tümü</a>@foreach($topics as $topic)<a href="/rehber?konu={{urlencode($topic)}}">{{$topic}}</a>@endforeach</nav>

@@ -1,13 +1,10 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@yield('title',$company->title) | {{$company->title}}</title>
+@include('search-head')
 @if($company->verification)<meta name="google-site-verification" content="{{$company->verification}}">@endif
 @yield('meta')
 @if(request()->is('/'))
 <script type="application/ld+json">{!! json_encode(['@context'=>'https://schema.org','@type'=>'Organization','name'=>$company->company,'url'=>url('/'),'address'=>$company->address],JSON_HEX_TAG|JSON_UNESCAPED_UNICODE) !!}</script>
 @endif
-@if(request()->is('/','urun/*','bilgi/*','iletisim','rehber')||request()->is('kategori/*','marka/*')&&!request()->getQueryString()||request()->is('katalog')&&!request()->query())
-<link rel="canonical" href="{{url()->current()}}">
-@else<meta name="robots" content="noindex,follow">@endif
 <link rel="icon"  href="{{$company->favicon?asset('storage/'.$company->favicon):'/mark.svg'}}" >
 @vite(['resources/css/app.css','resources/js/app.js'])</head>
 @php($panel=request()->is('panel','panel/*')&&auth()->check()&&auth()->user()->role!=='Müşteri')

@@ -3,3 +3,5 @@
 Yorum fotoğrafları özel diskte tutulur. İnceleme sırasında yalnız yorum yetkilisi erişebilir. Onay sonrası aktif ürünlerde gösterilir. Düzenleme yeni onay gerektirir. Puan ortalaması yalnız yayındaki yorumlardan hesaplanır.
 
 /giris?islem=kayit üyelik, /takip sipariş erişimi, /takip?islem=parola parola kurtarma içindir. Kategorilerde liste ve ızgara görünümü seçilebilir.
+
+Üyelik doğrulaması imzalı bağlantıyla veya Hesabım ekranındaki altı haneli kodla tamamlanır. Son kod 10 dakika geçerlidir. Kalıcı önbellek gerekir. Yönetici iki aşamalı giriş kodu ayrı çalışır. Ürünlerde özel SEO alanları önceliklidir. Kategori ve marka açıklamaları arama sonuçları için özetlenir. Filtre sayfaları noindex, saf sayfalama adresleri kendi canonical bağlantısını kullanır.

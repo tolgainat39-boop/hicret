@@ -39,7 +39,7 @@ class SystemSettings
                 Backup::dispatch();
                 break;
             case 'save':
-                $data = $r->validate(['keep_days' => 'nullable|integer|min:7|max:3650', 'verification' => 'nullable|alpha_dash:ascii|max:160']);
+                $data = $r->validate(['home_title' => 'nullable|string|max:150', 'home_meta' => 'nullable|string|max:250', 'keep_days' => 'nullable|integer|min:7|max:3650', 'verification' => 'nullable|alpha_dash:ascii|max:160']);
                 foreach (['maintenance', 'daily_backup', 'sales_enabled', 'guest_orders', 'registration'] as $key) {
                     $data[$key] = $r->boolean($key);
                 }

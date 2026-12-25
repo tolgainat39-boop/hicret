@@ -34,3 +34,5 @@ Otomatik kampanya için kişisel kısıt kullanmadan otomatik uygulamayı seçin
 Menü hedeflerine mevcut kategori, marka ve yayımlanmış içerik yolları dahildir. Ürünler sütunu için ürünler, mobil alt çubuk için mobil bölgesini kullanın. Yayından kaldırılan hedefler otomatik gizlenir.
 
 Süper yönetici Bildirim ve e-posta → E-posta testi bölümünde tek şablonu veya tümünü yalnızca girilen adrese gönderebilir. Toplu testte sayfayı açık tutun. Sonuçlar SMTP kabulünü gösterir. Rutin işlemler mevcut oturum ve rol izinlerini kullanır. Parola değişikliği ve iki aşamalı doğrulama ayarları ayrıca korunur.
+
+Ürün eklerken veya düzenlerken Marka altında Yeni marka ekle seçeneğini kullanın. Kaydet ve seç markayı hemen oluşturur. Ürünü kaydetmeden çıkarsanız marka katalogda kalır. Sistem → Genel ayarlar altında ana sayfa SEO başlığı, meta açıklaması ve Search Console doğrulama kodu bulunur.

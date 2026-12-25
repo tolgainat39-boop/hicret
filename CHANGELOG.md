@@ -37,3 +37,6 @@ Kategori ve marka düzenleme, kategori döngüsü kontrolü, aksesuar bağlantı
 Giriş, takip, kategori ve yönetim ekranları sadeleştirildi. Rutin yönetim işlemlerinde tekrar parola istemi kaldırıldı. SMTP kurulum komutu ve tekli veya toplu şablon testi eklendi.
 
 Yerel SMTP için 587 STARTTLS, sertifika adı seçenekleri ve ayrıntılı bağlantı tanısı eklendi. Kurulum SMTP 235 onayını bekler.
+
+## Ürün girişi, üyelik ve arama
+Ürün formuna hızlı marka kaydı, e-postaya tek kullanımlık doğrulama kodu, parola değişikliği bildirimi ve yönetilebilir ana sayfa SEO alanları eklendi. Kategori metinleri, satın alma rehberleri, sayfalama bağlantıları ve yapılandırılmış veriler güncellendi.

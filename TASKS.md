@@ -3,6 +3,7 @@
 Şartname ana kapsamdır. Aşağıdaki özet tüm kabul maddelerinin tamamlandığı anlamına gelmez.
 
 ## Test Edildi
+- Ürün ekranında hızlı marka kaydı, üyelik e-postaları ve katalog SEO kontrolleri (yerel).
 - Giriş, takip, kategori, yönetim ekranları ve şablonların test adresine gönderimi (yerel).
 - PHP 8.4 ve MariaDB ile boş şemada 26 migration, Vite üretim derlemesi ve önbellekli HTTP kontrolleri.
 - Yetkisiz erişim, TOTP, ayrı bot için yerel HTTPS, izinli hesap, süre aşımı ve yinelenen onayın reddi.
@@ -13,6 +14,7 @@
 - Laravel proje yapısı, başlangıç kategorileri, ortam örneği, GitHub kaynakları ve Çınar için ayrı bağlantı paketi.
 
 ## Test Edildi · son geliştirmeler
+- Ürün ekranında hızlı marka kaydı, üyelik e-postaları ve katalog SEO kontrolleri (yerel).
 - Giriş, takip, kategori, yönetim ekranları ve şablonların test adresine gönderimi (yerel).
 1. TOTP kurtarma kodları ve sekiz hesap türünün altı temel izni.
 2. Üst, alt, ürünler, mobil ve kategori menüsü için kontrollü bağlantılar.

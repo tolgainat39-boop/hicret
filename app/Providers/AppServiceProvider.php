@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Services\Access;
+use App\Services\Communications;
+use App\Services\EmailVerification;
 use App\Services\Letters;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -28,11 +30,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        VerifyEmail::toMailUsing(fn ($user, $url) => Letters::auth('E-posta doğrulama', $url));
+        VerifyEmail::toMailUsing(fn ($user, $url) => Letters::auth('E-posta doğrulama', $url, EmailVerification::issue($user)));
         ResetPassword::toMailUsing(fn ($user, $token) => Letters::auth('Şifre sıfırlama', route('password.reset', ['token' => $token, 'email' => $user->email])));
         Event::listen(Verified::class, function ($event) {
+            Communications::configure();
             if (in_array(config('mail.default'), ['smtp', 'array'])) {
-                Letters::send($event->user->email, 'Hoş geldiniz', url('/hesabim'));
+                Letters::attempt('Hoş geldiniz', fn () => Letters::send($event->user->email, 'Hoş geldiniz', url('/hesabim'), ['{isim}' => $event->user->name]));
             }
         });
         foreach (array_keys(Access::ABILITIES) as $ability) {

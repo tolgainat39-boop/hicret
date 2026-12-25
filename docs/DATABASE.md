@@ -12,3 +12,5 @@ coupons.automatic alanı manuel kuponları kodsuz kampanyalardan ayırır.
 reviews.photo özel disk yolunu, revision moderasyon sürümünü tutar. rejected_receipts geçmiş dekontları order_id ile bağlar.
 
 İletişim migration dosyası, MySQL kısmi DDL işlemlerinden sonra var olan sütunları, tabloları ve özelleştirilmiş şablonları koruyarak devam eder. Zorunlu zaman alanları açık CURRENT_TIMESTAMP varsayılanı kullanır.
+
+settings.home_title ve settings.home_meta isteğe bağlıdır. 2026_01_23 tarihli geçişler boş kategori açıklamalarını ve iki satın alma rehberini ekler. Mevcut rehberler başlık ve adres üzerinden korunur.

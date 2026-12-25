@@ -1,8 +1,10 @@
+import quickBrand from './quick-brand'
 import mailTest from './mail-test'
 import receipt from "./receipt"
 import Alpine from 'alpinejs'
 import '@fontsource-variable/manrope'
 window.Alpine=Alpine
+Alpine.data('quickBrand', quickBrand)
 Alpine.data("receipt",receipt)
 Alpine.data('copyField', () => ({
     text: 'Kopyala',

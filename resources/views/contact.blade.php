@@ -1,4 +1,6 @@
 @extends('layout')
+@section('title','İletişim ve Teknik Destek')
+@section('description','Jeneratör, kompresör ve endüstriyel ekipmanlar hakkında bilgi ve teklif almak için iletişim formunu kullanın.')
 @section('store','1')
 @section('content')
 <div class="wrap py-8"><h1>İletişim ve destek</h1>

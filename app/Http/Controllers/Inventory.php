@@ -86,6 +86,10 @@ class Inventory
             Finance::audit($r->user()->id, "Katalog tanımı $type #$id");
         });
 
+        if ($type === 'brands' && $r->expectsJson()) {
+            return response()->json(['name' => $data['name']], $id ? 200 : 201);
+        }
+
         return back()->with('ok', 'Kaydedildi.');
     }
 

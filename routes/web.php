@@ -99,13 +99,8 @@ Route::middleware('auth')->group(function () {
 
         return redirect('/hesabim')->with('ok', 'E-posta doğrulandı.');
     })->middleware('signed')->name('verification.verify');
-    Route::post('/dogrula', function (Request $r) {
-        if (! $r->user()->hasVerifiedEmail()) {
-            $r->user()->sendEmailVerificationNotification();
-        }
-
-        return back()->with('ok', 'Doğrulama istendi.');
-    })->middleware('throttle:2,5,verify');
+    Route::post('/dogrula/kod', [Account::class, 'confirmCode'])->middleware('throttle:5,10,verifycode');
+    Route::post('/dogrula', [Account::class, 'resend'])->middleware('throttle:2,5,verify');
 });
 Route::get('/liste/{list}', [Account::class, 'listing']);
 Route::post('/liste/{list}/{id}', [Account::class, 'toggle'])->whereNumber('id');

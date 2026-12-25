@@ -63,7 +63,11 @@ class Shop
         }
         $products = $q->orderByRaw(match ($r->sort) {
             'low' => "$price ASC",'high' => "$price DESC",'popular' => 'views DESC','new' => 'id DESC',default => 'featured DESC'
-        })->orderByDesc('id')->paginate(16)->withQueryString();
+        })->orderByDesc('id')->paginate(16)->appends($r->except(match (true) {
+            $r->is('kategori/*') => ['category', 'page'],
+            $r->is('marka/*') => ['brand', 'page'],
+            default => ['page'],
+        }));
         $highlights = DB::table('specs')->whereIn('product_id', $products->pluck('id'))->get()->groupBy('product_id');
 
         return view('home', compact('categories', 'products', 'brands', 'specs', 'highlights'));

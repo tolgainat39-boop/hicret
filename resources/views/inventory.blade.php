@@ -20,7 +20,14 @@ $active=collect($tabs)->keys()->containsStrict(request('bolum'))?request('bolum'
 @php($value=$product?->$key??(['threshold'=>0,'minimum'=>1,'maximum'=>10000][$key]??null))
 <label class="grid min-w-0">{{$label}}<input name="{{$key}}" type="{{in_array($key,['starts','ends'])?'date':'text'}}" value="{{old($key,$value&&in_array($key,['sale','price','surcharge'])?$value/100:$value)}}" @required(in_array($key,['name','sku','price','vat','stock','minimum','maximum','threshold']))></label>
 @endforeach
-<label class="grid">Marka<select name="brand" required><option value="">Marka seçin</option>@foreach($brands as $brand)<option @selected(old('brand',$product?->brand)===$brand->name)>{{$brand->name}}</option>@endforeach</select></label>
+<div x-data="quickBrand" class="grid gap-2 min-w-0">
+<label class="grid">Marka<select x-ref="brands" name="brand" required><option value="">Marka seçin</option>@foreach($brands as $brand)<option @selected(old('brand',$product?->brand)===$brand->name)>{{$brand->name}}</option>@endforeach</select></label>
+<button type="button" x-show="!open" @click="open=true; $nextTick(()=>$refs.name.focus())">+ Yeni marka ekle</button>
+<div x-show="open" x-cloak class="grid gap-2" @keydown.escape.prevent="open=false">
+<label>Marka adı<input x-ref="name" maxlength="120" x-model="name" :disabled="busy" @keydown.enter.prevent="save()" placeholder="Yeni markanın adı"></label>
+<div><button type="button" :disabled="busy" @click="save()" x-text="busy?'Kaydediliyor…':'Kaydet ve seç'"></button>
+<button type="button" :disabled="busy" @click="open=false;message=''">İptal</button></div></div>
+<small role="status" x-text="message"></small></div>
 <label class="grid">Kategori<select name="category_id" onchange="const t=this.form.elements.specs;if(!t.value)t.value=(this.selectedOptions[0].dataset.fields||'').split(/\r?\n/).filter(Boolean).map(k=>k+'=').join('\n')"  required>@foreach($categories as $cat)<option data-fields="{{$cat->fields}}" value="{{$cat->id}}" @selected(old('category_id',$product?->category_id)==$cat->id)>{{$cat->name}}</option>@endforeach</select></label>
 @foreach(['description'=>'Açıklama','specs'=>'Teknik bilgiler (her satırda Özellik=Değer)','warranty'=>'Garanti','service'=>'Servis'] as $key=>$title)
 <label class="grid">{{$title}}<textarea rows="5" name="{{$key}}" @required($key==='description')>{{old($key,$key==='specs'?$specs:$product?->$key)}}</textarea></label>

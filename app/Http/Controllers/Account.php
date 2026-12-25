@@ -6,6 +6,8 @@ use App\Http\Requests\Checkout;
 use App\Models\User;
 use App\Services\Catalog;
 use App\Services\Communications;
+use App\Services\EmailVerification;
+use App\Services\Letters;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
@@ -34,9 +36,33 @@ class Account
         $r->session()->regenerate();
         self::merge($u);
         Communications::alert("Yeni müşteri #$u->id", '/panel/roller');
-        event(new Registered($u));
+        if (! Letters::attempt('Üyelik doğrulama', fn () => event(new Registered($u)))) {
+            return redirect('/hesabim')->withErrors(['mail' => 'Hesabınız açıldı ancak doğrulama iletisi gönderilemedi. Tekrar kod isteyin.']);
+        }
 
-        return redirect('/hesabim');
+        return redirect('/hesabim')->with('ok', 'Doğrulama kodu ve bağlantısı e-postanıza gönderildi.');
+    }
+
+    public function resend(Request $r)
+    {
+        if ($r->user()->hasVerifiedEmail()) {
+            return back()->with('ok', 'E-posta zaten doğrulanmış.');
+        }
+        if (! Letters::attempt('Doğrulama kodu', fn () => $r->user()->sendEmailVerificationNotification())) {
+            return back()->withErrors(['mail' => 'Kod gönderilemedi. Lütfen daha sonra tekrar deneyin.']);
+        }
+
+        return back()->with('ok', 'Yeni kod gönderildi. Son gelen kodu kullanın.');
+    }
+
+    public function confirmCode(Request $r)
+    {
+        $code = $r->validate(['code' => 'required|string|regex:/^[0-9]{6}$/D'])['code'];
+        if (! $r->user()->hasVerifiedEmail() && ! EmailVerification::confirm($r->user(), $code)) {
+            return back()->withErrors(['code' => 'Kod hatalı veya süresi doldu. Son gönderilen kodu kullanın.']);
+        }
+
+        return redirect('/hesabim')->with('ok', 'E-posta doğrulandı.');
     }
 
     public function account(Request $r)
@@ -71,7 +97,7 @@ class Account
                 Mail::raw(url('/siparis/'.decrypt($o->access)), fn ($m) => $m->to($o->email)->subject("HE-$o->id sipariş takibi"));
             }
         } else {
-            Password::sendResetLink(['email' => $data['email']]);
+            Letters::attempt('Parola sıfırlama', fn () => Password::sendResetLink(['email' => $data['email']]));
         }
 
         return back()->with('ok', 'Bilgiler eşleşiyorsa bağlantı e-posta adresinize gönderilecektir.');
@@ -88,6 +114,10 @@ class Account
                 DB::table('sessions')->where('user_id', $user->id)->delete();
             }
             event(new PasswordReset($user));
+            Communications::configure();
+            if (in_array(config('mail.default'), ['smtp', 'array'])) {
+                Letters::attempt('Parola değişikliği', fn () => Letters::deliver($user->email, 'Parolanız değiştirildi', 'Hesabınızın parolası yenilendi. Bu işlemi siz yapmadıysanız hemen yeni parola isteyin ve mağazayla iletişime geçin.', url('/takip?islem=parola'), false));
+            }
         });
         if ($status !== Password::PASSWORD_RESET) {
             return back()->withErrors(['token' => 'Bağlantı geçersiz veya süresi doldu.']);

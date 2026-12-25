@@ -12,6 +12,8 @@ $active=collect($tabs)->keys()->containsStrict(request('bolum'))?request('bolum'
 @foreach(['sales_enabled'=>'Sipariş al','guest_orders'=>'Misafir siparişi','registration'=>'Üyelik kaydı','maintenance'=>'Mağaza bakımda','daily_backup'=>'Her gün 03.15’te yedekle'] as $field=>$label)
 <label><input type="checkbox" name="{{$field}}" value="1" @checked($settings->$field)> {{$label}}</label>@endforeach
 <label class="grid">Yedek saklama günü (boş bırakılırsa silinmez)<input type="number" name="keep_days" value="{{$settings->keep_days}}" min="7" max="3650"></label>
+<label class="grid">Ana sayfa SEO başlığı<input name="home_title" maxlength="150" value="{{$settings->home_title}}" placeholder="Jeneratör, Hava Kompresörü ve Endüstriyel Ekipman"></label>
+<label class="grid">Ana sayfa meta açıklaması<textarea maxlength="250" name="home_meta" placeholder="Boş bırakırsanız katalog açıklaması kullanılır.">{{$settings->home_meta}}</textarea></label>
 <label class="grid">Search Console doğrulama kodu<input name="verification" value="{{$settings->verification}}"></label>
 <button name="action" value="save">Kaydet</button></form>
 <p class="mt-4">Saklama süresi girilirse başarılı yeni yedekten sonra süresi geçen panel yedekleri silinir. Bakımda mevcut siparişlere erişim devam eder.</p></article>
